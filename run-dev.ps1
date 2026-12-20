@@ -30,6 +30,8 @@ foreach ($f in @($hostJar, $replJar, $moduleJar)) {
     if (-not (Test-Path $f)) { throw "missing artifact: $f" }
 }
 $jvm = @("-javaagent:$hostJar", '-Xmx2g', '-Dwm.dev=1', "-Dwm.dev.port=$Port", "-Dwm.module=$moduleJar", "-Djna.library.path=$prismDir")
+# Internals of the game's own Java 8 that a newer JDK closes: its string lookup reads this one.
+$jvm += @('--add-exports=java.base/sun.util=ALL-UNNAMED', '--add-opens=java.base/java.util=ALL-UNNAMED')
 if ($Dlc) { $jvm += '-Dwm.dev.dlc=1' }
 if ($NoSpeech) { $jvm += '-Dwm.nospeech=true' }
 

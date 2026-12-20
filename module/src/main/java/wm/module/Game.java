@@ -54,6 +54,19 @@ public final class Game {
         }
     }
 
+    /** Set a field of owner, whatever its access. */
+    public static void set(Object target, Class<?> owner, String name, Object value) {
+        field(target, owner, name); // resolves and keeps the handle, or reports it
+        Field f = FIELDS.get(owner.getName() + "#" + name);
+        if (f != null) {
+            try {
+                f.set(target, value);
+            } catch (IllegalAccessException e) {
+                report(owner.getName() + "#" + name, e);
+            }
+        }
+    }
+
     /** Call a method of owner by name and argument count. */
     @SuppressWarnings("unchecked")
     public static <T> T call(Object target, Class<?> owner, String name, Object... args) {

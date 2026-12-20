@@ -2,12 +2,12 @@ package wm.module;
 
 import java.util.function.IntConsumer;
 
-import wm.contracts.speech.SpeechPipeline;
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
 import wm.core.input.KeyChord;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.NavAction;
+import wm.module.screens.BattleScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
 
@@ -27,7 +27,7 @@ final class WmKeys {
     }
 
     static InputRegistry build(final HelpScreen help, final ModMenuScreen menu, final GraphNavigator nav,
-            final Buffers buffers, final SpeechPipeline speech) {
+            final Buffers buffers, final BattleScreen battle) {
         InputRegistry keys = new InputRegistry();
 
         keys.register(InputAction.of("menu", "help.menu")
@@ -113,6 +113,35 @@ final class WmKeys {
                     }
                 }));
 
+        keys.register(InputAction.of("target.next", "help.target.next")
+                .bind(KeyChord.of(56, "key.period"))
+                .when(inBattle(nav, battle))
+                .yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.cycle(1);
+                    }
+                }));
+        keys.register(InputAction.of("target.prev", "help.target.prev")
+                .bind(KeyChord.of(55, "key.comma"))
+                .when(inBattle(nav, battle))
+                .yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.cycle(-1);
+                    }
+                }));
         return keys;
+    }
+
+    private static java.util.function.BooleanSupplier inBattle(final GraphNavigator nav, final BattleScreen battle) {
+        return new java.util.function.BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return nav.screen() == battle;
+            }
+        };
     }
 }

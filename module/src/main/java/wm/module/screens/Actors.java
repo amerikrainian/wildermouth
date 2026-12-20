@@ -112,6 +112,11 @@ public final class Actors {
         return sb.toString();
     }
 
+    /** The texts of a panel built off the page, a line per row: a tooltip of the game's made to be read. */
+    public static List<String> lines(Actor a) {
+        return Blocks.lines(a);
+    }
+
     // ---- tooltips ----
 
     private static Object entry(Actor a) {

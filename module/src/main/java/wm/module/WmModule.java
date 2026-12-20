@@ -14,6 +14,7 @@ import wm.core.nav.GraphDefaults;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.NavAction;
 import wm.core.nav.ScreenManager;
+import wm.module.screens.BattleScreen;
 import wm.module.screens.DropdownScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
@@ -22,6 +23,8 @@ import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
 import wm.module.screens.StoryScreen;
 import wm.module.settings.ModSettings;
+import wm.module.world.Narrator;
+import wm.module.world.VirtualPad;
 
 /**
  * The reloadable module: day-to-day work goes here. Wires the graph
@@ -39,6 +42,9 @@ public class WmModule implements ModModule {
     private DropdownScreen dropdown;
     private Buffers buffers;
     private EventLog events;
+    private final VirtualPad pad = new VirtualPad();
+    private BattleScreen battle;
+    private Narrator narrator;
     private boolean greeted;
 
     @Override
@@ -57,6 +63,8 @@ public class WmModule implements ModModule {
         events = new EventLog(h.speech(), settings.announcements);
         screens.register(new StageScreen());
         screens.register(new RootMenuNodes());
+        battle = new BattleScreen(nav, pad);
+        screens.register(battle);
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }
@@ -67,8 +75,9 @@ public class WmModule implements ModModule {
         screens.register(dropdown);
         help = new HelpScreen(h, nav);
         screens.register(help);
+        narrator = new Narrator(events);
         buffers = new Buffers(nav, events, h.speech());
-        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, h.speech());
+        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle);
         help.setKeys(keys);
         input = new WmInput(screens, nav, help, keys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
@@ -92,6 +101,8 @@ public class WmModule implements ModModule {
             host.speech().speak(Loc.get("ui", "greeting", "version", ModVersion.current()), false);
         }
         reassertInput();
+        pad.attach(BattleScreen.mission());
+        narrator.tick(); // what happened, ahead of the focus it moves
         screens.tick();
         help.tick();
         dropdown.tick();
@@ -114,6 +125,8 @@ public class WmModule implements ModModule {
 
     @Override
     public void dispose() {
+        pad.attach(null);
+        narrator.detach();
         // The game's multiplexer must not keep a reference into this module's classloader.
         try {
             InputProcessor proc = Gdx.input.getInputProcessor();
