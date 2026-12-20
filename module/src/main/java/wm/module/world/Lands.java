@@ -448,6 +448,12 @@ public final class Lands {
             if (days > 0) {
                 parts.add(Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days));
             }
+        } else {
+            // As the game's own card has it: a party's orders, else idle.
+            Party party = Party.findPartyForMember(d.entities, hero.id);
+            parts.add(party != null && party.orders.size > 0
+                    ? Actors.clean(d.gameStrings.orderSummary(d.entities, party.orders.getItemAt(0)))
+                    : Actors.clean(d.gameStrings.ui("currentActivity.idleHero")));
         }
         OverlandTile at = OverlandTile.best(d.entities, hero);
         if (at != null) {
