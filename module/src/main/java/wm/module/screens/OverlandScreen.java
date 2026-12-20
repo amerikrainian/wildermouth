@@ -185,6 +185,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     /** A direction key, 0 to 7 clockwise from north; border: to the river or range that way, not past it. */
     public void step(int eighth, boolean border) {
         LegacyViewDependencies d = campaign();
+        border &= !onBorder(d); // the same way again from a river or range: on to the land beyond
         List<Lands.Way> ways = toward(d, pad.land(), eighth, border);
         if (ways.isEmpty()) {
             return;
@@ -200,6 +201,11 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             abilities.leave();
             nav.focusNode(choiceId(ways.get(0)), true, true);
         }
+    }
+
+    private boolean onBorder(LegacyViewDependencies d) {
+        return com.worldwalkergames.legacy.game.campaign.components.TileBorderSegment.byId(d.entities,
+                pad.land()) != null;
     }
 
     private static List<Lands.Way> toward(LegacyViewDependencies d, EID from, int eighth, boolean border) {
@@ -268,8 +274,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             for (final boolean border : new boolean[] {false, true}) {
                 final int eighth = i;
                 List<String> names = new ArrayList<String>();
-                for (Lands.Way way : toward(d, pad.land(), i, border)) {
-                    names.add(Units.name(d, d.entities.entity(border ? way.border : way.to)));
+                boolean stops = border && !onBorder(d);
+                for (Lands.Way way : toward(d, pad.land(), i, stops)) {
+                    names.add(Units.name(d, d.entities.entity(stops ? way.border : way.to)));
                 }
                 while (names.remove(null)) {
                     continue;
