@@ -7,8 +7,13 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
+import com.worldwalkergames.legacy.game.campaign.ui.ExperienceCeremonyPopup;
 import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
+import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
@@ -16,6 +21,7 @@ import com.worldwalkergames.ui.popup.IPopUp;
 
 import wm.contracts.WmLog;
 import wm.core.graph.GraphBuilder;
+import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.module.Game;
 
@@ -73,6 +79,9 @@ public final class PopupScreen extends AccessScreen {
             }
             return said.isEmpty() ? null : Actors.join(said);
         }
+        if (p instanceof ExperienceCeremonyPopup) {
+            return experience((ExperienceCeremonyPopup) p);
+        }
         for (List<Blocks.Item> row : rows(p)) {
             if (!holdsControl(row)) {
                 return row.get(0).text;
@@ -101,6 +110,25 @@ public final class PopupScreen extends AccessScreen {
         return Blocks.of(p.getDisplay(), without);
     }
 
+    // Drawn as portraits and filling bars: who gained what, and who it carries to a new level.
+    private static String experience(ExperienceCeremonyPopup p) {
+        LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+        ExperienceCeremony ceremony = Game.field(p, ExperienceCeremonyPopup.class, "experienceCeremony");
+        List<String> said = new ArrayList<String>();
+        if (ceremony.includeVictoryBanner) {
+            said.add(Loc.get("ui", "experience.victory"));
+        }
+        for (int i = 0; i < ceremony.recipients.size; i++) {
+            Entity who = d.entities.entity(ceremony.recipients.get(i).entity.id);
+            if (who != null) {
+                said.add(Loc.get("ui", "experience.gained", "who",
+                        Actors.clean(d.gameStrings.shortName(d.entities, who)), "n",
+                        ceremony.recipients.get(i).total));
+            }
+        }
+        return said.isEmpty() ? null : Actors.join(said);
+    }
+
     private static boolean holdsControl(List<Blocks.Item> row) {
         for (Blocks.Item item : row) {
             if (item.control) {
@@ -114,6 +142,16 @@ public final class PopupScreen extends AccessScreen {
     public void build(GraphBuilder b) {
         IPopUp p = popup();
         if (p instanceof NewGameDialog && NewGameNodes.emit(b, (NewGameDialog) p)) {
+            return;
+        }
+        if (p instanceof ExperienceCeremonyPopup) {
+            final String said = screenName(); // already spoken as the screen's name; here to go back to
+            b.addLabel(wm.core.graph.ControlId.structural("experience"), new Supplier<String>() {
+                @Override
+                public String get() {
+                    return said;
+                }
+            });
             return;
         }
         if (SEEN.add(p.getClass().getSimpleName())) {

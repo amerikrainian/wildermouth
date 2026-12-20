@@ -189,5 +189,7 @@
   "readouts.choice": "List choice",
   "role.choice": "",
   "label.becomes": "to",
-  "party.count": "Party {n}/{max}."
+  "party.count": "Party {n}/{max}.",
+  "experience.victory": "Victory!",
+  "experience.gained": "{who} +{n} experience"
 }
