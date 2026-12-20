@@ -21,6 +21,7 @@ import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
+import com.worldwalkergames.legacy.ui.menu.DungeonResultsDialog;
 import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.NiceButtonBase;
 
@@ -172,7 +173,19 @@ final class Blocks {
         inside(a, out);
     }
 
+    // Inside the Omenroad's results, whose tables are headed by pictures that only explain themselves.
+    private static boolean counting;
+
     private static void inside(Actor a, List<List<Item>> out) {
+        if (a instanceof DungeonResultsDialog && !counting) {
+            counting = true;
+            try {
+                inside(a, out);
+            } finally {
+                counting = false;
+            }
+            return;
+        }
         if (a instanceof PanelDisplayImpl) {
             single(out, new Item(a, false, Comics.line(((PanelDisplayImpl) a).getPanel(),
                     Game.<LegacyViewDependencies>field(a, PanelDisplayImpl.class, "dependencies"))));
@@ -219,6 +232,7 @@ final class Blocks {
         List<Item> row = new ArrayList<Item>();
         List<List<Item>> stacked = new ArrayList<List<Item>>();
         boolean flat = true;
+        List<String> headings = null;
         Array<Cell> cells = t.getCells();
         for (int i = 0; i < cells.size; i++) {
             Cell cell = cells.get(i);
@@ -233,7 +247,12 @@ final class Blocks {
                 }
             }
             if (cell.isEndRow() || i == cells.size - 1) {
-                if (flat) {
+                List<String> pictures = counting && flat ? pictures(row) : null;
+                if (pictures != null) {
+                    headings = pictures;
+                } else if (headings != null && flat && counts(row, headings)) {
+                    merge(row, out);
+                } else if (flat) {
                     merge(row, out);
                 } else {
                     out.addAll(stacked);
@@ -250,6 +269,44 @@ final class Blocks {
                 walk(children.get(i), out);
             }
         }
+    }
+
+    /** The names of a row of pictures, or null where the row holds anything else. */
+    private static List<String> pictures(List<Item> row) {
+        List<String> out = new ArrayList<String>();
+        for (Item item : row) {
+            List<String> tip = item.control && Actors.joined(item.actor) == null ? Actors.tooltip(item.actor)
+                    : Collections.<String>emptyList();
+            if (tip.isEmpty()) {
+                return null;
+            }
+            out.add(tip.get(0));
+        }
+        return out.size() < 2 ? null : out;
+    }
+
+    // Each number under a picture takes the picture's name; a dash is a column this game has not got.
+    private static boolean counts(List<Item> row, List<String> headings) {
+        int named = row.size() - headings.size();
+        if (named < 0 || named > 1) {
+            return false;
+        }
+        for (Item item : row) {
+            if (item.control) {
+                return false;
+            }
+        }
+        List<Item> kept = new ArrayList<Item>(row.subList(0, named));
+        for (int i = 0; i < headings.size(); i++) {
+            Item item = row.get(named + i);
+            if (!item.text.equals("-")) {
+                item.text = headings.get(i) + " " + item.text;
+                kept.add(item);
+            }
+        }
+        row.clear();
+        row.addAll(kept);
+        return true;
     }
 
     // One row: neighbouring texts are one line, a text before a nameless control its label.
