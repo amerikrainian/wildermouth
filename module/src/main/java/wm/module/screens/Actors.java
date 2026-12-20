@@ -323,6 +323,11 @@ public final class Actors {
         if (a instanceof NiceButtonBase || a instanceof Button) {
             return true;
         }
+        // A comic panel listens for clicks wherever a gamepad may rest on it; only a story's choice answers one.
+        if (a instanceof com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl) {
+            return Game.field(a, com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl.class,
+                    "panelChoiceListener") != null;
+        }
         for (int i = 0; i < a.getListeners().size; i++) {
             EventListener l = a.getListeners().get(i);
             if (l instanceof ClickListener) {
