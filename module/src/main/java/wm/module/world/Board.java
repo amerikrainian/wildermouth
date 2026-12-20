@@ -226,6 +226,8 @@ public final class Board {
         return out;
     }
 
+    private static final String REWARD_TIMER = "rewardTimer";
+
     /** Somewhere worth going: what stands there, and the goal it serves if one does. */
     public static final class Landmark {
         public final Entity entity;
@@ -241,7 +243,7 @@ public final class Board {
         }
     }
 
-    /** What the game marks on the map for its goals, then the hazards and doors in sight. */
+    /** What the game marks on the map for its goals, then rewards, then the hazards and doors in sight. */
     public List<Landmark> landmarks() {
         List<Landmark> out = new ArrayList<Landmark>();
         java.util.Set<Object> listed = new java.util.HashSet<Object>();
@@ -262,6 +264,14 @@ public final class Board {
                                 Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
                     }
                 }
+            }
+        }
+        // Rewards run out, and the map shows them from the start, explored or not.
+        for (Status status : d.entities.components(Status.class)) {
+            MapLocation at = status.hasAspect(REWARD_TIMER) || status.hasAspect("missionAlwaysVisible")
+                    ? MapLocation.any(status) : null;
+            if (at != null && listed.add(at.id())) {
+                out.add(new Landmark(at.entity(), at.x, at.y, null));
             }
         }
         add(out, listed, Hazard.class);
@@ -286,6 +296,11 @@ public final class Board {
         parts.add(door == null ? Units.name(d, mark.entity)
                 : Loc.get("ui", door.open ? "board.door_open" : "board.door_closed"));
         parts.add(mark.goal);
+        Status status = Status.any(mark.entity);
+        if (status != null && status.hasAspect(REWARD_TIMER)) {
+            int left = (int) status.getAspectInstance(REWARD_TIMER).value;
+            parts.add(Loc.get("ui", left == 1 ? "board.turn_left" : "board.turns_left", "n", left));
+        }
         parts.add(coords(mark.x, mark.y));
         while (parts.remove(null)) {
             continue;

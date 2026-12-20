@@ -211,5 +211,7 @@
   "picture.perilSelectionLeft_up": "Less peril",
   "picture.perilSelectionRight_up": "More peril",
   "picture.mainMenu_promoBarX_up": "Hide this",
-  "newgame.class": "Class"
+  "newgame.class": "Class",
+  "board.turn_left": "{n} turn left",
+  "board.turns_left": "{n} turns left"
 }
