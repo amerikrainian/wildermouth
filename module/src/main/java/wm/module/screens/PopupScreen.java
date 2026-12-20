@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
@@ -94,6 +95,9 @@ public final class PopupScreen extends AccessScreen {
                 without.add(bar);
             }
         }
+        if (p instanceof SlotsDialog) {
+            without.addAll(PartyNodes.pieces((SlotsDialog) p));
+        }
         return Blocks.of(p.getDisplay(), without);
     }
 
@@ -153,6 +157,9 @@ public final class PopupScreen extends AccessScreen {
         // The way to the hero's sheet is drawn above the news; it reads after the choices.
         if (p instanceof PromotionAbilityChoicePopup && rows.size() > 1 && holdsControl(rows.get(0))) {
             rows.add(rows.remove(0));
+        }
+        if (p instanceof SlotsDialog) {
+            PartyNodes.emit(b, (SlotsDialog) p);
         }
         // Tabs are a stop of their own, so the page's arrows stay on the page.
         List<List<Blocks.Item>> tabs = new ArrayList<List<Blocks.Item>>();

@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
@@ -83,6 +84,13 @@ final class Blocks {
     private static List<List<Item>> captioned(List<List<Item>> rows) {
         List<List<Item>> out = new ArrayList<List<Item>>();
         for (List<Item> row : rows) {
+            // A portrait beside its name is one thing: the way to that hero's sheet.
+            Item portrait = out.isEmpty() || out.get(out.size() - 1).size() != 1 ? null
+                    : out.get(out.size() - 1).get(0);
+            if (portrait != null && portrait.actor instanceof EntityCoin && row.size() == 1 && !row.get(0).control
+                    && row.get(0).text.equals(ActorNodes.portrait((EntityCoin) portrait.actor))) {
+                continue;
+            }
             Item only = row.size() == 1 || allControls(row) ? row.get(0) : null;
             List<Item> above = out.isEmpty() ? null : out.get(out.size() - 1);
             if (only != null && only.control && only.text == null && valued(only.actor) && above != null && above.size() == 1

@@ -18,6 +18,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.Selection;
 import com.badlogic.gdx.utils.Array;
+import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
@@ -38,6 +41,7 @@ import wm.core.graph.NodeAnnouncement;
 import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.module.Game;
+import wm.module.world.Units;
 
 /** The game's UI as nodes: what {@link Blocks} reads, each widget under its role. */
 final class ActorNodes {
@@ -113,12 +117,21 @@ final class ActorNodes {
         if (a instanceof TextField) {
             return Actors.clean(((TextField) a).getMessageText());
         }
+        if (a instanceof EntityCoin) {
+            return portrait((EntityCoin) a);
+        }
         String text = Actors.joined(a);
         if (text == null) {
             List<String> tip = Actors.tooltip(a);
             text = tip.isEmpty() ? picture(a) : tip.get(0);
         }
         return text;
+    }
+
+    static String portrait(EntityCoin coin) {
+        Entity who = Game.field(coin, EntityCoin.class, "entity");
+        LegacyViewDependencies d = Game.field(coin, EntityCoin.class, "dependencies");
+        return who == null ? null : Units.name(d, who);
     }
 
     private static final java.util.Set<String> UNNAMED = new java.util.HashSet<String>();

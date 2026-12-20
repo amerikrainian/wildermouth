@@ -187,5 +187,7 @@
   "colour.grey": "grey",
   "colour.brown": "brown",
   "readouts.choice": "List choice",
-  "role.choice": ""
+  "role.choice": "",
+  "label.becomes": "to",
+  "party.count": "Party {n}/{max}."
 }

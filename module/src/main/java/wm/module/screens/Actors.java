@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
@@ -27,6 +28,7 @@ import com.worldwalkergames.ui.tooltips.TooltipManager;
 
 import wm.contracts.WmLog;
 import wm.contracts.speech.TextFilter;
+import wm.core.loc.Loc;
 import wm.module.Game;
 
 /** Reading and driving the game's scene2d actors through their own listeners. */
@@ -52,6 +54,14 @@ public final class Actors {
         return !(a instanceof KeystrokeHint) && !(a instanceof ControllerInputHint) && a.isVisible() && a.getColor().a > 0.01f;
     }
 
+    // Drawn between a value and what it becomes.
+    private static final String ARROW = "\u2192";
+
+    private static boolean isArrow(Actor a) {
+        return a instanceof Image && ((Image) a).getDrawable() != null && Game.root() != null
+                && ((Image) a).getDrawable() == Game.root().skin.getDrawable("nextArrow");
+    }
+
     /** The text one actor draws itself, cleaned; null for none. */
     public static String ownText(Actor a) {
         String raw = null;
@@ -61,6 +71,8 @@ public final class Actors {
             raw = ((NiceLabel) a).getText().toString();
         } else if (a instanceof FancyText) {
             raw = ((FancyText) a).getText();
+        } else if (isArrow(a)) {
+            return ARROW;
         }
         return clean(raw);
     }
@@ -109,8 +121,16 @@ public final class Actors {
     /** Parts as one line: a comma between two, unless the first ends in its own punctuation. */
     public static String join(List<String> parts) {
         StringBuilder sb = new StringBuilder();
+        boolean becomes = false;
         for (String p : parts) {
-            if (sb.length() > 0) {
+            if (p.equals(ARROW)) {
+                becomes = sb.length() > 0;
+                continue;
+            }
+            if (becomes) {
+                sb.append(' ').append(Loc.get("ui", "label.becomes")).append(' ');
+                becomes = false;
+            } else if (sb.length() > 0) {
                 sb.append(":.!?,".indexOf(sb.charAt(sb.length() - 1)) >= 0 ? " " : ", ");
             }
             sb.append(p);
