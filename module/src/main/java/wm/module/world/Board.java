@@ -114,7 +114,7 @@ public final class Board {
             parts.add(Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed"));
         }
         Entity scenery = standing(x, y, StaticScenery.class);
-        if (scenery != null && door == null) {
+        if (scenery != null && door == null && named(scenery)) {
             parts.add(Units.name(d, scenery));
         }
         Entity hazard = standing(x, y, Hazard.class);
@@ -143,6 +143,14 @@ public final class Board {
         while (parts.remove(null)) {
             continue;
         }
+    }
+
+    // Scenery the game would name on hover; walls and trim have no name but their asset's.
+    private boolean named(Entity scenery) {
+        Status status = Status.any(scenery);
+        String name = Units.name(d, scenery);
+        return status != null && !status.hasAspect("nonInteractive") && name != null
+                && !name.equals(StaticScenery.of(scenery).sceneryId);
     }
 
     /** While a target is being chosen, whether the tile is one; else what moving there costs. */
@@ -235,7 +243,7 @@ public final class Board {
                 for (int t = 0; targets != null && t < targets.size; t++) {
                     MapLocation at = MapLocation.byId(d.entities, targets.get(t).entityId);
                     Status status = at == null ? null : Status.any(at);
-                    boolean gone = status != null && !at.hasSibling(StaticScenery.class) && !status.isAlive();
+                    boolean gone = status != null && at.hasSibling(Individual.class) && !status.isAlive();
                     if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))
                             && listed.add(at.id())) {
                         out.add(new Landmark(at.entity(), at.x, at.y,
