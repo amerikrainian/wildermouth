@@ -9,6 +9,7 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.action.PotentialAction;
+import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.mission.model.Door;
 import com.worldwalkergames.legacy.game.mission.model.Hazard;
@@ -16,6 +17,7 @@ import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.MissionMap;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.mission.model.TerrainTile;
+import com.worldwalkergames.legacy.game.model.GameType;
 import com.worldwalkergames.legacy.game.model.Individual;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.status.Stats;
@@ -198,6 +200,73 @@ public final class Board {
             }
         });
         return out;
+    }
+
+    /** Somewhere worth going: what stands there, and the goal it serves if one does. */
+    public static final class Landmark {
+        public final Entity entity;
+        public final int x;
+        public final int y;
+        public final String goal;
+
+        Landmark(Entity entity, int x, int y, String goal) {
+            this.entity = entity;
+            this.x = x;
+            this.y = y;
+            this.goal = goal;
+        }
+    }
+
+    /** What the game marks on the map for its goals, then the hazards and doors in sight. */
+    public List<Landmark> landmarks() {
+        List<Landmark> out = new ArrayList<Landmark>();
+        java.util.Set<Object> listed = new java.util.HashSet<Object>();
+        for (Objective goal : Objective.all(d.entities)) {
+            if (goal.type != GameType.MISSION || !(goal.visible || goal.feedbackVisibleAnyway)) {
+                continue;
+            }
+            for (int i = 0; i < goal.feedback.size; i++) {
+                Objective.Feedback mark = goal.feedback.get(i);
+                Array<Action.ActionTarget> targets = mark.mission == null ? null : goal.targets.getAll(mark.role);
+                for (int t = 0; targets != null && t < targets.size; t++) {
+                    MapLocation at = MapLocation.byId(d.entities, targets.get(t).entityId);
+                    Status status = at == null ? null : Status.any(at);
+                    boolean gone = status != null && !at.hasSibling(StaticScenery.class) && !status.isAlive();
+                    if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || seen(at.x, at.y))
+                            && listed.add(at.id())) {
+                        out.add(new Landmark(at.entity(), at.x, at.y,
+                                Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                    }
+                }
+            }
+        }
+        add(out, listed, Hazard.class);
+        add(out, listed, Door.class);
+        return out;
+    }
+
+    private void add(List<Landmark> out, java.util.Set<Object> listed,
+            Class<? extends com.worldwalkergames.engine.Component> kind) {
+        for (com.worldwalkergames.engine.Component c : d.entities.components(kind)) {
+            MapLocation at = MapLocation.any(c);
+            if (at != null && seen(at.x, at.y) && listed.add(at.id())) {
+                out.add(new Landmark(at.entity(), at.x, at.y, null));
+            }
+        }
+    }
+
+    /** A landmark's line: its name (a door's state), the goal, where it is. */
+    public String line(Landmark mark) {
+        List<String> parts = new ArrayList<String>();
+        Door door = Door.any(mark.entity.component(MapLocation.class));
+        parts.add(door == null ? Units.name(d, mark.entity)
+                : Loc.get("ui", door.open ? "board.door_open" : "board.door_closed"));
+        parts.add(mark.goal);
+        parts.add(coords(mark.x, mark.y));
+        while (parts.remove(null)) {
+            continue;
+        }
+        return Actors.join(parts);
     }
 
     private static int distance(int[] at, int x, int y) {

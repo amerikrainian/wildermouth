@@ -3,6 +3,7 @@ package wm.module.screens;
 import java.util.List;
 
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.worldwalkergames.legacy.game.mission.ui.MissionScreen;
 
 import wm.core.graph.GraphBuilder;
 import wm.core.nav.AccessScreen;
@@ -17,7 +18,8 @@ public final class StageScreen extends AccessScreen {
 
     @Override
     public boolean isActive() {
-        return Game.content() != null && !Game.stages().isEmpty();
+        // A mission is the battle screen's from its first frame, before there is a map to read.
+        return Game.content() != null && !(Game.content() instanceof MissionScreen) && !Game.stages().isEmpty();
     }
 
     @Override

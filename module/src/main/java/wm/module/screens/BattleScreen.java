@@ -177,12 +177,15 @@ public final class BattleScreen extends AccessScreen {
             }
         }, AnnouncementKinds.VALUE);
         foresight.live = true;
-        vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
+        // Live: a hero arriving, a foe falling, a tile becoming a target is said where the cursor stands.
+        NodeAnnouncement line = NodeAnnouncement.kinded(new Supplier<String>() {
             @Override
             public String get() {
                 return Board.of(d).line(tx, ty);
             }
-        }, AnnouncementKinds.LABEL), foresight);
+        }, AnnouncementKinds.LABEL);
+        line.live = true;
+        vt.announcements = Arrays.asList(line, foresight);
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
@@ -413,6 +416,35 @@ public final class BattleScreen extends AccessScreen {
                     }
                 };
                 b.addItem(ControlId.referenced(e, CompositeKey.of("unit", e.id.toString())), vt);
+            }
+            b.popContext();
+        }
+        List<Board.Landmark> marks = Board.of(d).landmarks();
+        if (!marks.isEmpty()) {
+            b.pushContext(Loc.get("ui", "battle.landmarks"));
+            for (final Board.Landmark mark : marks) {
+                NodeVtable vt = new NodeVtable();
+                vt.controlType = ControlTypes.TEXT;
+                vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
+                    @Override
+                    public String get() {
+                        return Board.of(d).line(mark);
+                    }
+                }, AnnouncementKinds.LABEL));
+                vt.details = new Supplier<List<String>>() {
+                    @Override
+                    public List<String> get() {
+                        return Board.of(d).details(mark.x, mark.y);
+                    }
+                };
+                vt.onActivate = new Runnable() {
+                    @Override
+                    public void run() {
+                        go(mark.x, mark.y);
+                    }
+                };
+                b.addItem(ControlId.referenced(mark.entity, CompositeKey.of("landmark", mark.entity.id.toString())),
+                        vt);
             }
             b.popContext();
         }

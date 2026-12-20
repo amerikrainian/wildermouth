@@ -147,8 +147,8 @@
   "board.pit": "pit",
   "board.blocked": "blocked",
   "board.target": "target",
-  "board.move_one": "1 action to reach",
-  "board.move_all": "{n} actions to reach",
+  "board.move_one": "1 action",
+  "board.move_all": "{n} actions",
   "board.up": "up",
   "board.down": "down",
   "board.left": "left",
@@ -156,5 +156,6 @@
   "help.target.next": "Next target or enemy",
   "help.target.prev": "Previous target or enemy",
   "key.period": "Period",
-  "key.comma": "Comma"
+  "key.comma": "Comma",
+  "battle.landmarks": "Points of interest"
 }
