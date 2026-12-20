@@ -112,15 +112,9 @@ public final class PopupScreen extends AccessScreen {
         if (p == null) {
             return null;
         }
-        // A message box is its question, said whole; focus lands on the answers.
+        // A message box's question is its first line, where focus lands: it is not said twice.
         if (p instanceof MessageBoxDialog) {
-            List<String> said = new ArrayList<String>();
-            for (List<Blocks.Item> row : Blocks.of(p.getDisplay())) {
-                if (!holdsControl(row)) {
-                    said.add(row.get(0).text);
-                }
-            }
-            return said.isEmpty() ? null : Actors.join(said);
+            return null;
         }
         if (p instanceof ExperienceCeremonyPopup || p instanceof RewardCeremonyPopup) {
             return null; // its one line takes the focus and says it all
@@ -527,19 +521,21 @@ public final class PopupScreen extends AccessScreen {
                 }
             }
             if (!answers.isEmpty()) {
-                b.pushContext("box", new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return null; // the question was the screen's name; it stays there to review
-                    }
-                });
-                new ActorNodes(b, "box").emit(answers);
-                b.popContext();
+                // The question first, whole, where focus lands; the answers under it.
+                List<String> question = new ArrayList<String>();
                 for (List<Blocks.Item> row : rows) {
-                    if (!holdsControl(row)) {
-                        new ActorNodes(b, "text").emit(java.util.Collections.singletonList(row));
+                    if (!holdsControl(row) && text(row) != null) {
+                        question.add(text(row));
                     }
                 }
+                if (!question.isEmpty()) {
+                    NodeVtable vt = new NodeVtable();
+                    vt.controlType = wm.core.graph.ControlTypes.TEXT;
+                    vt.announcements = java.util.Arrays.asList(
+                            ActorNodes.part(Actors.join(question), wm.core.graph.AnnouncementKinds.LABEL));
+                    b.addItem(wm.core.graph.ControlId.structural("question"), vt);
+                }
+                new ActorNodes(b, "box").emit(answers);
                 return;
             }
         }
