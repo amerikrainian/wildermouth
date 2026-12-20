@@ -53,6 +53,7 @@ public final class BattleScreen extends AccessScreen {
 
     private final GraphNavigator nav;
     private final VirtualPad pad;
+    private final AbilityNodes abilities;
     // The tile last given to or taken from the pad: a cursor elsewhere is one the game moved.
     private int x;
     private int y;
@@ -60,6 +61,7 @@ public final class BattleScreen extends AccessScreen {
     public BattleScreen(GraphNavigator nav, VirtualPad pad) {
         this.nav = nav;
         this.pad = pad;
+        this.abilities = new AbilityNodes(nav);
     }
 
     /** The running mission's dependencies, or null outside one. */
@@ -119,13 +121,13 @@ public final class BattleScreen extends AccessScreen {
         board(b, d, board);
         MissionHud hud = hud();
         final LegacyViewDependencies deps = d;
-        AbilityNodes.emit(b, d, Game.<AbilityBar>field(hud, MissionHud.class, "abilityBar"),
+        abilities.emit(b, d, Game.<AbilityBar>field(hud, MissionHud.class, "abilityBar"),
                 new AbilityNodes.Chosen() {
                     @Override
                     public void chosen(UISelectionState selection) {
                         aim(deps);
                     }
-                });
+                }, tileId(x, y));
         units(b, d, Game.<UnitPortraits>field(hud, MissionHud.class, "unitPortraits"));
         turn(b, d, hud);
     }

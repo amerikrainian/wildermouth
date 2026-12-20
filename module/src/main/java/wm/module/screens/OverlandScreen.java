@@ -63,11 +63,13 @@ public final class OverlandScreen extends AccessScreen {
 
     private final GraphNavigator nav;
     private final VirtualPad pad;
+    private final AbilityNodes abilities;
     private EID here;
 
     public OverlandScreen(GraphNavigator nav, VirtualPad pad) {
         this.nav = nav;
         this.pad = pad;
+        this.abilities = new AbilityNodes(nav);
     }
 
     /** The campaign map's dependencies, or null anywhere else. */
@@ -127,12 +129,12 @@ public final class OverlandScreen extends AccessScreen {
     public void build(GraphBuilder b) {
         final LegacyViewDependencies d = campaign();
         map(b, d);
-        AbilityNodes.emit(b, d, OverlandScreen.<AbilityBar>part("abilityBar"), new AbilityNodes.Chosen() {
+        abilities.emit(b, d, OverlandScreen.<AbilityBar>part("abilityBar"), new AbilityNodes.Chosen() {
             @Override
             public void chosen(UISelectionState selection) {
                 nav.focusNode(landId(here), true);
             }
-        });
+        }, landId(here));
         places(b, d);
         heroes(b, d);
         calendar(b, d);

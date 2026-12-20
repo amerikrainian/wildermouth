@@ -1,7 +1,9 @@
 package wm.module.screens;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.utils.Array;
@@ -23,6 +25,7 @@ import wm.core.graph.GraphBuilder;
 import wm.core.graph.NodeAnnouncement;
 import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
+import wm.core.nav.GraphNavigator;
 import wm.module.Game;
 
 /** The ability bar, of a hero in a mission or a place on the map: the same widget, read from its actions. */
@@ -34,24 +37,40 @@ final class AbilityNodes {
         void chosen(UISelectionState selection);
     }
 
-    private AbilityNodes() {
+    private final GraphNavigator nav;
+    private final Set<ControlId> listed = new HashSet<ControlId>();
+
+    AbilityNodes(GraphNavigator nav) {
+        this.nav = nav;
     }
 
     /** One stop of the bar's abilities, or the note the game draws in their place. */
-    static void emit(GraphBuilder b, LegacyViewDependencies d, AbilityBar bar, Chosen then) {
-        if (bar == null) {
-            return;
+    void emit(GraphBuilder b, LegacyViewDependencies d, AbilityBar bar, Chosen then, ControlId home) {
+        // An ability used up leaves the focus on what is left to do, else on the map where it was used:
+        // falling onto a neighbouring place would select that.
+        boolean held = nav.focusedId() != null && listed.contains(nav.focusedId());
+        listed.clear();
+        ControlId first = bar == null ? null : list(b, d, bar, then);
+        if (held && !listed.contains(nav.focusedId())) {
+            nav.focusNode(first != null ? first : home, true);
         }
+    }
+
+    private ControlId list(GraphBuilder b, LegacyViewDependencies d, AbilityBar bar, Chosen then) {
         Array<AbilityButton> buttons = Game.field(bar, AbilityBar.class, "buttons");
         com.worldwalkergames.ui.NiceLabel note = Game.field(bar, AbilityBar.class, "emptyBarNote");
         String empty = note != null && note.isVisible() ? Actors.ownText(note) : null;
         if (buttons.size == 0 && empty == null) {
-            return;
+            return null;
         }
         b.beginStop(STOP);
+        ControlId first = null;
         for (int i = 0; i < buttons.size; i++) {
             String id = buttons.get(i).getPotentialAction().getEffectId();
-            b.addItem(ControlId.structural(CompositeKey.of("ability", id, i)), node(d, buttons.get(i), then));
+            ControlId key = ControlId.structural(CompositeKey.of("ability", id, i));
+            b.addItem(key, node(d, buttons.get(i), then));
+            listed.add(key);
+            first = first == null ? key : first;
         }
         if (buttons.size == 0) {
             NodeVtable vt = new NodeVtable();
@@ -59,6 +78,7 @@ final class AbilityNodes {
             vt.announcements = Arrays.asList(ActorNodes.part(empty, AnnouncementKinds.LABEL));
             b.addItem(ControlId.structural("ability.none"), vt);
         }
+        return first;
     }
 
     static String name(LegacyViewDependencies d, PotentialAction action) {
