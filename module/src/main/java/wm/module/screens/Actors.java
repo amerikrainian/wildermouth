@@ -61,6 +61,11 @@ public final class Actors {
     private static final String MORE = "\u2191";
     private static final String LESS = "\u2193";
 
+    /** Keep an arrow drawn between two values for the join that follows. */
+    static String carry(String text, String next) {
+        return ARROW.equals(next) ? text + ARROW : null;
+    }
+
     private static String arrow(Actor a) {
         LegacyViewDependencies d = Game.root();
         if (!(a instanceof Image) || ((Image) a).getDrawable() == null || d == null) {
@@ -144,6 +149,11 @@ public final class Actors {
                 becomes = sb.length() > 0;
                 continue;
             }
+            // A row's pieces are joined two at a time: an arrow met on the way stays on the end of what it follows.
+            boolean then = p.length() > 1 && p.endsWith(ARROW);
+            if (then) {
+                p = p.substring(0, p.length() - 1).trim();
+            }
             if (becomes) {
                 sb.append(' ').append(Loc.get("ui", "label.becomes")).append(' ');
                 becomes = false;
@@ -151,6 +161,7 @@ public final class Actors {
                 sb.append(":.!?,".indexOf(sb.charAt(sb.length() - 1)) >= 0 ? " " : ", ");
             }
             sb.append(p);
+            becomes |= then;
         }
         return sb.toString();
     }

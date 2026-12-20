@@ -314,7 +314,11 @@ final class Blocks {
         List<Item> merged = new ArrayList<Item>();
         for (Item item : row) {
             Item last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
-            if (last != null && !last.control && !item.control) {
+            String carried = last != null && !last.control && !item.control && last.text != null
+                    ? Actors.carry(last.text, item.text) : null;
+            if (carried != null) {
+                last.text = carried;
+            } else if (last != null && !last.control && !item.control) {
                 last.text = Actors.join(Arrays.asList(last.text, item.text));
             } else if (last != null && !last.control
                     && (numbered(item) || item.text == null && nameless(item.actor))) {

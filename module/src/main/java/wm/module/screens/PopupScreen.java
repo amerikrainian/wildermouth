@@ -201,6 +201,78 @@ public final class PopupScreen extends AccessScreen {
         return Loc.get("ui", "rewards.found", "what", Actors.join(said));
     }
 
+    // What was found: its name, everything the game tells of it to review, then who could have it.
+    private static void gear(GraphBuilder b, IPopUp p, List<List<Blocks.Item>> rows) {
+        LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+        String heading = Actors.clean(d.gameStrings.ui("gearChoice.youCouldGiveItTo"));
+        int to = -1;
+        for (int i = 0; i < rows.size() && to < 0; i++) {
+            if (!holdsControl(rows.get(i)) && heading != null && heading.equals(text(rows.get(i)))) {
+                to = i;
+            }
+        }
+        if (to < 2 || text(rows.get(0)) == null) {
+            WmLog.info("gear choice: no item before \"" + heading + "\"; read as laid out");
+            return;
+        }
+        final List<String> lines = new ArrayList<String>();
+        Set<String> meanings = new java.util.LinkedHashSet<String>();
+        for (List<Blocks.Item> row : rows.subList(1, to)) {
+            if (text(row) != null) {
+                lines.add(text(row));
+            }
+            for (Blocks.Item item : row) {
+                meanings.addAll(Actors.definitions(item.actor));
+            }
+        }
+        lines.addAll(meanings);
+        String name = text(rows.get(0));
+        // What a choice turns on: the kind and tier, then the numbers that matter for it.
+        List<String> said = new ArrayList<String>();
+        said.add(text(rows.get(1)));
+        com.worldwalkergames.legacy.game.campaign.model.GearChoice choice = Game.field(p,
+                com.worldwalkergames.legacy.game.campaign.ui.GearChoicePopup.class, "gearChoice");
+        Item item = choice == null ? null : choice.item(d.entities);
+        Set<String> main = new HashSet<String>();
+        for (String stat : item != null && item.category.isWeapon
+                ? new String[] {"weaponDamage", "spellDamage"} : new String[0]) {
+            main.add(Actors.clean(d.gameStrings.aspectName(d.entities, stat)));
+        }
+        main.add(Actors.clean(d.gameStrings.ui("characterSheet.gearRange")));
+        for (List<Blocks.Item> row : rows.subList(2, to)) {
+            String line = text(row);
+            int comma = line == null ? -1 : line.lastIndexOf(", ");
+            boolean number = comma > 0 && line.substring(comma + 2).matches("[-+]?[0-9.]+");
+            if (number && (item == null || !item.category.isWeapon || main.contains(line.substring(0, comma)))) {
+                said.add(line.substring(0, comma) + " " + line.substring(comma + 2));
+            } else if (!number) {
+                break; // the numbers come first; prose after
+            }
+        }
+        rows.subList(0, to).clear();
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = wm.core.graph.ControlTypes.TEXT;
+        vt.announcements = java.util.Arrays.asList(ActorNodes.part(name, wm.core.graph.AnnouncementKinds.LABEL),
+                ActorNodes.part(Actors.join(said), wm.core.graph.AnnouncementKinds.VALUE));
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return lines;
+            }
+        };
+        b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("gear", name)), vt);
+    }
+
+    private static String text(List<Blocks.Item> row) {
+        List<String> parts = new ArrayList<String>();
+        for (Blocks.Item item : row) {
+            if (item.text != null) {
+                parts.add(item.text);
+            }
+        }
+        return parts.isEmpty() ? null : Actors.join(parts);
+    }
+
     private static boolean holdsControl(List<Blocks.Item> row) {
         for (Blocks.Item item : row) {
             if (item.control) {
@@ -291,6 +363,9 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof SlotsDialog) {
             PartyNodes.emit(b, (SlotsDialog) p);
+        }
+        if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.GearChoicePopup) {
+            gear(b, p, rows);
         }
         if (p instanceof DungeonModeProgressionPopup) {
             OdeNodes.emit(b, (DungeonModeProgressionPopup) p);
