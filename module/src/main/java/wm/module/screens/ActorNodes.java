@@ -160,7 +160,7 @@ final class ActorNodes {
                 }
             };
             vt.stateText = value;
-        } else if (a instanceof NiceButtonBase && isTab((NiceButtonBase) a)) {
+        } else if (isTab(a)) {
             vt.controlType = ControlTypes.TAB;
             vt.selected = new BooleanSupplier() {
                 @Override
@@ -182,8 +182,11 @@ final class ActorNodes {
         return vt;
     }
 
-    private static boolean isTab(NiceButtonBase button) {
-        NiceButtonBase.ButtonStyle style = button.getStyle();
+    static boolean isTab(Actor a) {
+        if (!(a instanceof NiceButtonBase)) {
+            return false;
+        }
+        NiceButtonBase.ButtonStyle style = ((NiceButtonBase) a).getStyle();
         return style != null && style.fancyStyle != null && style.fancyStyle.useTabs;
     }
 

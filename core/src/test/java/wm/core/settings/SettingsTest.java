@@ -33,6 +33,24 @@ class SettingsTest {
     }
 
     @Test
+    void aPartOffByDefaultIsOffEverywhereUntilTurnedOn() {
+        CategorySetting root = root();
+        Announcements a = new Announcements(root);
+        a.offByDefault("position");
+        a.readout(Announcements.READOUTS, "button", Arrays.asList("label", "position"));
+        Settings settings = new Settings(root);
+        Map<String, String> parts = new LinkedHashMap<String, String>();
+        parts.put("label", "Ok");
+        parts.put("position", "1 of 2");
+
+        assertEquals("Ok", a.compose("readouts.button", parts));
+        assertTrue(settings.snapshot().isEmpty()); // a default, not something the player set
+
+        ((BoolSetting) a.part("position").child("enabled")).set(true);
+        assertEquals("Ok, 1 of 2", a.compose("readouts.button", parts));
+    }
+
+    @Test
     void pathsJoinKeysAndSkipMenuOnlyGroups() {
         CategorySetting root = root();
         CategorySetting events = root.add(new CategorySetting("events", label("Events"), false));

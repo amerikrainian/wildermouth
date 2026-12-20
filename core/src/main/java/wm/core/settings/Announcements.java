@@ -52,6 +52,7 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
     public static final String SUFFIX = ",";
 
     private final Set<String> unsuffixed = new HashSet<String>();
+    private final Set<String> offByDefault = new HashSet<String>();
 
     private final CategorySetting root;
     private final CategorySetting global;
@@ -68,12 +69,21 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
     public CategorySetting part(String part) {
         CategorySetting page = global.category(part, Setting.loc("part." + part));
         if (page.child("enabled") == null) {
-            page.add(new BoolSetting("enabled", Setting.loc("settings.speak"), true)).sortPriority = -1;
+            page.add(new BoolSetting("enabled", Setting.loc("settings.speak"), !offByDefault.contains(part)))
+                    .sortPriority = -1;
             if (!unsuffixed.contains(part)) {
                 page.add(new BoolSetting("include_suffix", Setting.loc("settings.include_suffix"), true));
             }
         }
         return page;
+    }
+
+    /** Declare part as one not spoken until the player turns it on, before any readout uses it. */
+    public void offByDefault(String part) {
+        if (global.child(part) != null) {
+            throw new IllegalStateException("part " + part + " is already in use");
+        }
+        offByDefault.add(part);
     }
 
     /** Declare part as one with no suffix, before any readout uses it: what follows runs on from it. */

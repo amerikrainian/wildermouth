@@ -20,6 +20,7 @@ final class Readouts {
     }
 
     static void declare(Announcements a) {
+        a.offByDefault(AnnouncementKinds.POSITION); // "1 of 2" is there for who wants it
         for (ControlType type : ControlTypes.ALL) {
             List<String> parts = new ArrayList<String>(Arrays.asList(type.order));
             if (type.common == null) {

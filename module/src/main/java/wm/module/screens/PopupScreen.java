@@ -113,6 +113,23 @@ public final class PopupScreen extends AccessScreen {
                 && rows.get(0).get(0).text.equals(screenName())) {
             rows.remove(0);
         }
+        // Tabs are a stop of their own, so the page's arrows stay on the page.
+        List<List<Blocks.Item>> tabs = new ArrayList<List<Blocks.Item>>();
+        for (List<Blocks.Item> row : rows) {
+            boolean all = true;
+            for (Blocks.Item item : row) {
+                all &= item.control && ActorNodes.isTab(item.actor);
+            }
+            if (all) {
+                tabs.add(row);
+            }
+        }
+        if (tabs.size() + (tabs.isEmpty() ? 0 : tabs.get(0).size()) > 2 && tabs.size() < rows.size()) {
+            rows.removeAll(tabs);
+            b.beginStop("tabs");
+            new ActorNodes(b, "tabs").emit(tabs);
+            b.beginStop("page");
+        }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
     }
 }
