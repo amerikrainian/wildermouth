@@ -200,11 +200,16 @@ public final class Actors {
 
     private static final java.util.regex.Pattern EFFECT = java.util.regex.Pattern.compile("\\[:(statusEffect\\.[A-Za-z0-9_]+)\\]");
 
-    /** "Poisoned: Target takes damage every turn.", once for each status effect linked in what the actor draws. */
+    /**
+     * "Poisoned: Target takes damage every turn.", once for each status effect
+     * linked in what the actor draws; then "Shred: How much armor this weapon
+     * shreds.", for each word inside it that explains itself on hover.
+     */
     public static List<String> definitions(Actor a) {
         java.util.Set<String> linked = new java.util.LinkedHashSet<String>();
         links(a, linked);
         List<String> out = new ArrayList<String>();
+        explained(a, a, out);
         LegacyViewDependencies d = Game.root();
         for (String effect : linked) {
             String name = d == null ? null : clean(d.gameStrings.dynamicOptional(effect + ".name"));
@@ -216,6 +221,36 @@ public final class Actors {
             }
         }
         return out;
+    }
+
+    // A word with a plain hover tip of its own: inside the actor, or the actor itself where it is no control.
+    private static void explained(Actor root, Actor a, List<String> out) {
+        if (!shown(a)) {
+            return;
+        }
+        String own = ownText(a);
+        // A control's own tooltip is read as its details already; a word's is its meaning.
+        Object e = own == null || a == root && clickable(a) ? null : entry(a);
+        if (e != null) {
+            try {
+                String tip = Game.field(e, ENTRY, "tip");
+                TooltipManager.ITip live = Game.field(e, ENTRY, "iTip");
+                Actor target = Game.field(e, ENTRY, "target");
+                String text = clean(live != null ? live.getValue(target) : tip);
+                String line = text == null ? null
+                        : Loc.get("ui", "comic.says", "who", own.replaceAll(":$", ""), "text", text.replace('\n', ' '));
+                if (line != null && !out.contains(line)) {
+                    out.add(line);
+                }
+            } catch (Throwable t) {
+                WmLog.error("hover tip inside " + root.getClass().getName() + " failed", t);
+            }
+        }
+        if (a instanceof Group) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                explained(root, child, out);
+            }
+        }
     }
 
     private static void links(Actor a, java.util.Set<String> linked) {

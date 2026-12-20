@@ -236,6 +236,8 @@
   "overland.here": "here",
   "overland.next": "1 land away",
   "overland.away": "{n} lands away",
+  "overland.day_left": "1 day left",
+  "overland.days_left": "{n} days left",
   "overland.no_way": "no open way",
   "key.leftbracket": "Left bracket",
   "key.rightbracket": "Right bracket",

@@ -392,6 +392,47 @@ public final class Lands {
         return out;
     }
 
+    // The job a hero works at: the game marks it on the hero; one led as a party is on the party.
+    private static Job job(LegacyViewDependencies d, Entity hero) {
+        EID assigned = com.worldwalkergames.legacy.game.campaign.model.JobResource.assignment(hero);
+        Job job = assigned == null ? null : Job.any(d.entities, assigned);
+        if (job == null) {
+            Party party = Party.findPartyForMember(d.entities, hero.id);
+            job = party == null || party.jobId == null ? null : Job.byId(d.entities, party.jobId);
+        }
+        return job;
+    }
+
+    /**
+     * Days of work left, as the game advances a job each day: the labor still
+     * owed over the speed of those at work on its land, the best at full pace
+     * and each helper at the job's helper rate. -1 where nobody is there yet.
+     */
+    private static int daysLeft(LegacyViewDependencies d, Job job) {
+        com.worldwalkergames.legacy.game.model.effect.Labor labor = job.effect == null ? null : job.effect.labor();
+        if (labor == null || job.jobState != Job.JobState.valid) {
+            return -1;
+        }
+        float remaining = job.remainingTime(
+                new com.worldwalkergames.legacy.game.action.IReadOnlyRoleMap.LookupHost(d.entities, job.choices));
+        Array<com.worldwalkergames.legacy.game.action.Action.ActionTarget> all = job.choices.getAll(labor.role);
+        OverlandTile tile = job.getTile(d.entities);
+        float sum = 0;
+        float best = Float.NEGATIVE_INFINITY;
+        for (int i = 0; all != null && i < all.size; i++) {
+            Entity worker = d.entities.entity(all.get(i).entityId);
+            if (worker != null && (!labor.mustBeLocalToParticipate || OverlandTile.best(d.entities, worker) == tile)) {
+                float speed = labor.calculateSpeed(worker);
+                sum += speed;
+                best = Math.max(best, speed);
+            }
+        }
+        if (sum <= 0) {
+            return -1;
+        }
+        return (int) Math.ceil(remaining / (best + labor.helperContributionSpeed * (sum - best)));
+    }
+
     /** A hero on the map: name, class, vitals, what they are about, where. */
     public static String hero(LegacyViewDependencies d, Entity hero) {
         Status status = Status.of(hero);
@@ -399,10 +440,14 @@ public final class Lands {
         parts.add(Units.name(d, hero));
         parts.add(Actors.clean(d.gameStrings.occupation(status, false, 0)));
         parts.addAll(Units.vitals(d, status));
-        Party party = Party.findPartyForMember(d.entities, hero.id);
-        Job job = party == null || party.jobId == null ? null : Job.byId(d.entities, party.jobId);
+        Job job = job(d, hero);
         if (job != null) {
-            parts.add(Actors.clean(d.gameStrings.getJobCurrentTask(d.entities, job.effect, job.choices)));
+            String task = Actors.clean(d.gameStrings.getJobCurrentTask(d.entities, job.effect, job.choices));
+            parts.add(task != null ? task : Actors.clean(d.gameStrings.abilityName(job.effect)));
+            int days = daysLeft(d, job);
+            if (days > 0) {
+                parts.add(Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days));
+            }
         }
         OverlandTile at = OverlandTile.best(d.entities, hero);
         if (at != null) {
