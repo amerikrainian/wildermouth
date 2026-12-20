@@ -110,8 +110,12 @@ final class Blocks {
 
     /** The texts alone, a line per row. */
     static List<String> lines(Actor root) {
+        return lines(root, Collections.<Actor>emptyList());
+    }
+
+    static List<String> lines(Actor root, List<Actor> without) {
         List<String> out = new ArrayList<String>();
-        for (List<Item> row : of(root)) {
+        for (List<Item> row : of(root, without)) {
             List<String> parts = new ArrayList<String>();
             for (Item item : row) {
                 if (item.text != null) {

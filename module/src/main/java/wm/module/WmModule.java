@@ -21,6 +21,7 @@ import wm.module.screens.IntervalNodes;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PopupScreen;
+import wm.module.screens.RoadScreen;
 import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
 import wm.module.screens.StoryScreen;
@@ -71,6 +72,7 @@ public class WmModule implements ModModule {
         overland = new OverlandScreen(nav, pad);
         screens.register(overland);
         screens.register(new IntervalNodes(nav, events));
+        screens.register(new RoadScreen());
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }

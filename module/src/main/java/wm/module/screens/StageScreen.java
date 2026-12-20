@@ -22,6 +22,7 @@ public final class StageScreen extends AccessScreen {
         // The map and a mission have screens of their own, which wait for them to be set up.
         Object content = Game.content();
         return content != null && !(content instanceof MissionScreen) && !(content instanceof CampaignScreen)
+                && !(content instanceof com.worldwalkergames.legacy.game.dungeon.DungeonScreen)
                 && !(content instanceof com.worldwalkergames.legacy.ui.interval.IntervalScreen)
                 && !Game.stages().isEmpty();
     }

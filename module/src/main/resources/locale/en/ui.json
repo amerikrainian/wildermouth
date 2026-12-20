@@ -197,5 +197,11 @@
   "labors.slot2": "Second weapon",
   "labors.slot3": "Offhand",
   "labors.owned": "in use",
-  "labors.short": "not enough"
+  "labors.short": "not enough",
+  "road.here": "you are here",
+  "road.visited": "visited",
+  "road.passed": "out of reach",
+  "road.leads": "Leads to: {to}",
+  "road.boss": "Boss",
+  "road.unnamed": "unknown stop"
 }

@@ -53,7 +53,8 @@ public final class PopupScreen extends AccessScreen {
     @Override
     public boolean isActive() {
         IPopUp p = popup();
-        return p != null && p.getDisplay() != null;
+        // The map's tips hold input back behind an empty popup for a moment.
+        return p != null && p.getDisplay() != null && !p.getClass().getSimpleName().equals("InputBlockPopup");
     }
 
     @Override
