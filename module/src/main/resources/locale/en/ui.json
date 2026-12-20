@@ -156,6 +156,7 @@
   "board.out_of_sight": "out of sight",
   "event.goal": "Goal: {goal}",
   "event.moved": "{who} moves to {where}",
+  "event.lost": "{who} goes out of sight",
   "label.between": "{a} to {b}",
   "picture.icon_prevArrow": "Previous",
   "picture.icon_nextArrow": "Next",

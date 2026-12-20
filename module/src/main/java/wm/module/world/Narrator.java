@@ -12,6 +12,7 @@ import java.util.Set;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.EID;
 import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.legacy.client.mission.data.LastKnown;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.control.PlayerFacingEventLog;
 import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
@@ -98,21 +99,32 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         int x;
         int y;
         int frames;
+        String name;
+        boolean lost; // its going was said, or there is nothing to say: it fell
     }
 
     private Object standsOf;
     private final Map<EID, Stand> stands = new HashMap<EID, Stand>();
 
-    /** foes: those in sight in the mission on screen. */
+    /**
+     * foes: those the mission on screen shows. One that goes out of sight stays
+     * among them, marked as last known, until the turn changes; then the game
+     * forgets it.
+     */
     public void moves(LegacyViewDependencies d, List<Entity> foes) {
         if (d.entities != standsOf) {
             standsOf = d.entities;
             stands.clear();
         }
         Board board = Board.of(d);
+        if (board == null) {
+            return;
+        }
+        Set<EID> here = new HashSet<EID>();
         for (Entity foe : foes) {
+            here.add(foe.id);
             MapLocation at = MapLocation.any(foe);
-            if (at == null || board == null) {
+            if (at == null) {
                 continue;
             }
             Stand s = stands.get(foe.id);
@@ -120,19 +132,49 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 s = new Stand(); // newly met: its revealing was said, and where it is is on the board
                 s.saidX = at.x;
                 s.saidY = at.y;
+                s.name = Units.name(d, foe);
                 stands.put(foe.id, s);
             }
+            boolean hidden = foe.contains(LastKnown.class);
+            s.lost &= hidden;
             if (s.x != at.x || s.y != at.y) {
                 s.x = at.x;
                 s.y = at.y;
                 s.frames = 0;
-            } else if (++s.frames == AT_REST && (s.saidX != at.x || s.saidY != at.y)) {
-                s.saidX = at.x;
-                s.saidY = at.y;
-                events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", Units.name(d, foe), "where",
-                        board.coords(at.x, at.y)), false);
+                continue;
+            }
+            s.frames++;
+            if (hidden && !s.lost && s.frames >= AT_REST) {
+                lost(s, board);
+            } else if (!hidden && s.frames == AT_REST) {
+                moved(s, board);
             }
         }
+        for (Map.Entry<EID, Stand> e : stands.entrySet()) {
+            if (here.contains(e.getKey()) || e.getValue().lost) {
+                continue;
+            }
+            if (d.entities.entity(e.getKey()) == null) {
+                lost(e.getValue(), board); // forgotten before it had come to rest
+            } else {
+                e.getValue().lost = true; // it fell where it stands, which the game's log says
+            }
+        }
+    }
+
+    private void moved(Stand s, Board board) {
+        if (s.saidX != s.x || s.saidY != s.y) {
+            s.saidX = s.x;
+            s.saidY = s.y;
+            events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", s.name, "where",
+                    board.coords(s.x, s.y)), false);
+        }
+    }
+
+    private void lost(Stand s, Board board) {
+        s.lost = true;
+        moved(s, board); // where it was last, if that is news
+        events.say(EventParts.COMBAT, Loc.get("ui", "event.lost", "who", s.name), false);
     }
 
     // ---- what the game floats over the page: tips, warnings, refusals, achievements ----
