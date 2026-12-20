@@ -16,6 +16,7 @@ import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
+import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.popup.IPopUp;
 
@@ -98,6 +99,9 @@ public final class PopupScreen extends AccessScreen {
     // Some dialogs draw the screen's top bar and log again over themselves: the bar is a stop of its own,
     // the log is the event buffer.
     private static List<List<Blocks.Item>> rows(IPopUp p) {
+        if (p instanceof DungeonModeProgressionPopup) {
+            return Blocks.of(p.getDisplay(), OdeNodes.pieces((DungeonModeProgressionPopup) p));
+        }
         if (!(p instanceof PopUpAllowMenuInteractions)) {
             return Blocks.of(p.getDisplay());
         }
@@ -205,6 +209,9 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof SlotsDialog) {
             PartyNodes.emit(b, (SlotsDialog) p);
+        }
+        if (p instanceof DungeonModeProgressionPopup) {
+            OdeNodes.emit(b, (DungeonModeProgressionPopup) p);
         }
         // Tabs are a stop of their own, so the page's arrows stay on the page.
         List<List<Blocks.Item>> tabs = new ArrayList<List<Blocks.Item>>();

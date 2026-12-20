@@ -204,5 +204,7 @@
   "road.leads": "Leads to: {to}",
   "road.boss": "Boss",
   "road.unnamed": "unknown stop",
-  "picture.icon_dice": "Random"
+  "picture.icon_dice": "Random",
+  "ode.level": "{n} of {max}",
+  "ode.cost": "costs {n}"
 }
