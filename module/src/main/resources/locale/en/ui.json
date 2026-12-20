@@ -224,7 +224,7 @@
   "key.z": "Z",
   "key.x": "X",
   "key.c": "C",
-  "help.map.around": "Lands around",
+  "help.map.around": "What lies around",
   "overland.exits_several": "{way} {n}",
   "overland.impassable": "impassable",
   "overland.border.river": "River, no bridge",

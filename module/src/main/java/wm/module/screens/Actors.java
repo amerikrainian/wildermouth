@@ -176,9 +176,55 @@ public final class Actors {
         }
     }
 
-    /** The texts of a panel built off the page, a line per row: a tooltip of the game's made to be read. */
+    /**
+     * The texts of a panel built off the page, a line per row: a tooltip of
+     * the game's made to be read. Then what each status effect it names means,
+     * which the game shows on pointing at the word.
+     */
     public static List<String> lines(Actor a) {
-        return Blocks.lines(a);
+        List<String> out = Blocks.lines(a);
+        out.addAll(definitions(a));
+        return out;
+    }
+
+    private static final java.util.regex.Pattern EFFECT = java.util.regex.Pattern.compile("\\[:(statusEffect\\.[A-Za-z0-9_]+)\\]");
+
+    /** "Poisoned: Target takes damage every turn.", once for each status effect linked in what the actor draws. */
+    public static List<String> definitions(Actor a) {
+        java.util.Set<String> linked = new java.util.LinkedHashSet<String>();
+        links(a, linked);
+        List<String> out = new ArrayList<String>();
+        LegacyViewDependencies d = Game.root();
+        for (String effect : linked) {
+            String name = d == null ? null : clean(d.gameStrings.dynamicOptional(effect + ".name"));
+            String blurb = d == null ? null : clean(d.gameStrings.dynamicOptional(effect + ".blurb"));
+            if (name != null && blurb != null) {
+                out.add(Loc.get("ui", "comic.says", "who", name, "text", blurb));
+            } else if (name != null || blurb != null) {
+                out.add(name != null ? name : blurb);
+            }
+        }
+        return out;
+    }
+
+    private static void links(Actor a, java.util.Set<String> linked) {
+        if (!a.isVisible()) {
+            return;
+        }
+        String raw = a instanceof Label ? ((Label) a).getText().toString()
+                : a instanceof NiceLabel ? ((NiceLabel) a).getText().toString()
+                : a instanceof FancyText ? ((FancyText) a).getText() : null;
+        if (raw != null) {
+            java.util.regex.Matcher m = EFFECT.matcher(raw);
+            while (m.find()) {
+                linked.add(m.group(1));
+            }
+        }
+        if (a instanceof Group) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                links(child, linked);
+            }
+        }
     }
 
     // ---- tooltips ----
@@ -219,7 +265,7 @@ public final class Actors {
             if (provider != null) {
                 Actor shown = provider.getTooltipForTarget(target);
                 if (shown != null) {
-                    out.addAll(Blocks.lines(shown));
+                    out.addAll(lines(shown));
                 }
             } else {
                 String text = clean(live != null ? live.getValue(target) : tip);

@@ -355,6 +355,14 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         }
     }
 
+    /** S: what stands beside the cursor's tile. */
+    public void around() {
+        String said = Board.of(mission()).around(x, y);
+        if (said != null) {
+            nav.say(said);
+        }
+    }
+
     // ---- skipping ----
 
     /** Whether the arrows walk the board now. */

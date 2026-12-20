@@ -546,7 +546,7 @@ public final class Board {
         return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(Math.round(v * 10) / 10f);
     }
 
-    /** The map's own tooltip for what stands there, abilities and all, a line each. */
+    /** The map's own tooltip for what stands there, abilities and all, a line each; S says what is beside it. */
     public List<String> details(int x, int y) {
         List<String> out = new ArrayList<String>();
         Entity e = subject(x, y);
@@ -554,7 +554,12 @@ public final class Board {
             out.addAll(Units.tooltip(d, e,
                     com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
         }
-        // What stands beside it: cover, walls, whoever is adjacent.
+        return out;
+    }
+
+    /** What stands beside it, "north: wall. east: Bookshelf": cover, walls, whoever is adjacent. Null for nothing. */
+    public String around(int x, int y) {
+        List<String> out = new ArrayList<String>();
         String[] sides = {"compass.n", "compass.e", "compass.s", "compass.w"};
         int[][] steps = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
         for (int i = 0; i < 4; i++) {
@@ -568,6 +573,10 @@ public final class Board {
                 out.add(Loc.get("ui", "comic.says", "who", Loc.get("ui", sides[i]), "text", Actors.join(beside)));
             }
         }
-        return out;
+        StringBuilder said = new StringBuilder();
+        for (String side : out) {
+            said.append(said.length() > 0 ? ". " : "").append(side);
+        }
+        return said.length() == 0 ? null : said.toString();
     }
 }

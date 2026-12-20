@@ -231,12 +231,22 @@ final class WmKeys {
                         }
                     }));
         }
+        // S: the lands around on the map, what stands beside the tile on a mission's board; the game's own S pans.
         keys.register(InputAction.of("map.around", "help.map.around").bind(KeyChord.of(47, "key.s"))
-                .when(on(nav, overland)).yieldsToGame()
+                .when(new java.util.function.BooleanSupplier() {
+                    @Override
+                    public boolean getAsBoolean() {
+                        return nav.screen() == overland || battle.walking();
+                    }
+                }).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        overland.around();
+                        if (nav.screen() == battle) {
+                            battle.around();
+                        } else {
+                            overland.around();
+                        }
                     }
                 }));
         return keys;
