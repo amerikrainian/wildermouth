@@ -213,5 +213,6 @@
   "picture.mainMenu_promoBarX_up": "Hide this",
   "newgame.class": "Class",
   "board.turn_left": "{n} turn left",
-  "board.turns_left": "{n} turns left"
+  "board.turns_left": "{n} turns left",
+  "rewards.found": "Found: {what}"
 }

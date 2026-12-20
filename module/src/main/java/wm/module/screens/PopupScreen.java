@@ -10,7 +10,11 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
+import com.worldwalkergames.legacy.game.campaign.model.CampaignResources;
+import com.worldwalkergames.legacy.game.campaign.model.RewardCeremony;
 import com.worldwalkergames.legacy.game.campaign.ui.ExperienceCeremonyPopup;
+import com.worldwalkergames.legacy.game.campaign.ui.RewardCeremonyPopup;
+import com.worldwalkergames.legacy.game.model.item.Item;
 import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
@@ -22,6 +26,7 @@ import com.worldwalkergames.ui.popup.IPopUp;
 
 import wm.contracts.WmLog;
 import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.module.Game;
@@ -84,7 +89,7 @@ public final class PopupScreen extends AccessScreen {
             }
             return said.isEmpty() ? null : Actors.join(said);
         }
-        if (p instanceof ExperienceCeremonyPopup) {
+        if (p instanceof ExperienceCeremonyPopup || p instanceof RewardCeremonyPopup) {
             return null; // its one line takes the focus and says it all
         }
         for (List<Blocks.Item> row : rows(p)) {
@@ -140,6 +145,29 @@ public final class PopupScreen extends AccessScreen {
         return said.isEmpty() ? null : Actors.join(said);
     }
 
+    // Drawn as a chest bursting open: what was in it, gear by name and tier, materials by amount.
+    private static String rewards(RewardCeremonyPopup p) {
+        LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+        RewardCeremony ceremony = Game.field(p, RewardCeremonyPopup.class, "rewardCeremony");
+        List<String> said = new ArrayList<String>();
+        for (int i = 0; ceremony.gearIds != null && i < ceremony.gearIds.size; i++) {
+            Item item = Item.byId(d.entities, ceremony.gearIds.get(i));
+            if (item != null) {
+                String name = Actors.clean(d.gameStrings.bestName(d.entities, item));
+                said.add(item.category.isWeapon || item.category.isArmor
+                        ? name + " " + Actors.clean(d.gameStrings.itemTier(item)) : name);
+            }
+        }
+        for (int i = 0; ceremony.resources != null && i < ceremony.resources.size; i++) {
+            CampaignResources.Resource r = ceremony.resources.get(i);
+            if (r.amount > 0) {
+                said.add(r.amount + " " + Actors.clean(d.gameStrings.dynamic(
+                        r.amount == 1 ? r.type.singularKey : r.type.pluralKey)));
+            }
+        }
+        return Loc.get("ui", "rewards.found", "what", Actors.join(said));
+    }
+
     private static boolean holdsControl(List<Blocks.Item> row) {
         for (Blocks.Item item : row) {
             if (item.control) {
@@ -166,6 +194,21 @@ public final class PopupScreen extends AccessScreen {
                     return said;
                 }
             });
+            return;
+        }
+        if (p instanceof RewardCeremonyPopup) {
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = wm.core.graph.ControlTypes.TEXT;
+            vt.announcements = java.util.Arrays.asList(ActorNodes.part(rewards((RewardCeremonyPopup) p),
+                    wm.core.graph.AnnouncementKinds.LABEL));
+            final IPopUp ceremony = p;
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    Game.call(ceremony, RewardCeremonyPopup.class, "userConfirm"); // as a click anywhere does
+                }
+            };
+            b.addItem(wm.core.graph.ControlId.structural("rewards"), vt);
             return;
         }
         if (SEEN.add(p.getClass().getSimpleName())) {
