@@ -79,6 +79,14 @@ public abstract class AccessScreen {
     }
 
     /**
+     * Whether an arrow with nowhere to go stays here, doing nothing, instead
+     * of reaching the game: a popup's own keys would move on to its next page.
+     */
+    public boolean keepsArrows() {
+        return false;
+    }
+
+    /**
      * Whether this is what lies beneath everything else (a battle, the map),
      * which waits while what was over it has more to come. A popup or a story
      * coming back is read at once.

@@ -187,6 +187,25 @@ class GraphNavigatorTest {
     }
 
     @Test
+    void anArrowAtTheEdgeStaysWithAScreenThatKeepsThem() {
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        ListScreen plain = new ListScreen("alpha", "beta");
+        nav.attach(plain);
+        nav.ensureFocus();
+        assertTrue(!nav.onAction(NavAction.UP)); // nothing above: the game's
+        nav.attach(new ListScreen("alpha", "beta") {
+            @Override
+            public boolean keepsArrows() {
+                return true;
+            }
+        });
+        nav.ensureFocus();
+        assertTrue(nav.onAction(NavAction.UP));
+        assertTrue(nav.onAction(NavAction.LEFT));
+        assertEquals(ControlId.structural("alpha"), nav.focusedId());
+    }
+
+    @Test
     void homeAndEndGoToAControlThatKnowsItsEdges() {
         final List<Boolean> asked = new ArrayList<Boolean>();
         GraphNavigator nav = new GraphNavigator(new Capture().pipeline);

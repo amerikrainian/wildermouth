@@ -44,7 +44,10 @@ public final class PopupScreen extends AccessScreen {
 
     private final int level;
 
-    public PopupScreen(int level) {
+    private final wm.core.nav.GraphNavigator nav;
+
+    public PopupScreen(int level, wm.core.nav.GraphNavigator nav) {
+        this.nav = nav;
         this.level = level;
     }
 
@@ -93,6 +96,12 @@ public final class PopupScreen extends AccessScreen {
         UISelectionState s = UISelectionState.any(d.entities);
         return d.api.isWaiting()
                 || s != null && s.missionOutcome != null && s.missionOutcome != FactionStatus.ACTIVE;
+    }
+
+    /** At a list's end an arrow does nothing: the game's own would turn the page (How to Play's next topic). */
+    @Override
+    public boolean keepsArrows() {
+        return true;
     }
 
     /** The game slips some popups in beneath the open one, which is then a place further up. */
@@ -598,6 +607,44 @@ public final class PopupScreen extends AccessScreen {
                 }
             }
             b.beginStop("page");
+        }
+        // A list whose choice fills a page beside it (How to Play's topics): a stop of its own, Enter on to the page.
+        List<List<Blocks.Item>> list = new ArrayList<List<Blocks.Item>>();
+        for (List<Blocks.Item> row : rows) {
+            boolean all = true;
+            for (Blocks.Item item : row) {
+                all &= item.control && ActorNodes.isTab(item.actor) && !ActorNodes.isPageTab(item.actor);
+            }
+            if (all) {
+                list.add(row);
+            }
+        }
+        if (list.size() > 2 && list.size() < rows.size()) {
+            rows.removeAll(list);
+            b.beginStop("list");
+            ActorNodes nodes = new ActorNodes(b, "list").thenGo(new Runnable() {
+                @Override
+                public void run() {
+                    nav.forgetStop("page");
+                    nav.focusStop("page");
+                }
+            });
+            for (List<Blocks.Item> row : list) {
+                for (Blocks.Item item : row) {
+                    nodes.emit(item);
+                }
+            }
+            b.beginStop("page");
+            // The page opens on its words: buttons drawn above them (a video link) go after.
+            int words = 0;
+            while (words < rows.size() && holdsControl(rows.get(words)) && text(rows.get(words)) == null) {
+                words++;
+            }
+            if (words < rows.size()) {
+                List<List<Blocks.Item>> above = new ArrayList<List<Blocks.Item>>(rows.subList(0, words));
+                rows.subList(0, words).clear();
+                rows.addAll(above);
+            }
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
         if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {

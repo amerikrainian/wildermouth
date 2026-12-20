@@ -158,6 +158,11 @@ public final class GraphNavigator {
         pendingInterrupt = interrupt;
     }
 
+    /** The next landing on this stop starts at its top, not where the player last was in it. */
+    public void forgetStop(Object stopKey) {
+        state.stopMemory.remove(stopKey);
+    }
+
     /** Request a landing on a stop (resolved to its landing node at apply time). */
     public void focusStop(Object stopKey) {
         pendingStop = stopKey;
@@ -414,13 +419,13 @@ public final class GraphNavigator {
 
         switch (action) {
             case UP:
-                return arrow(GraphDir.UP);
+                return arrow(GraphDir.UP) || keepsArrows();
             case DOWN:
-                return arrow(GraphDir.DOWN);
+                return arrow(GraphDir.DOWN) || keepsArrows();
             case LEFT:
-                return arrow(GraphDir.LEFT);
+                return arrow(GraphDir.LEFT) || keepsArrows();
             case RIGHT:
-                return arrow(GraphDir.RIGHT);
+                return arrow(GraphDir.RIGHT) || keepsArrows();
             case NEXT_STOP:
                 return tab(1);
             case PREV_STOP:
@@ -458,6 +463,10 @@ public final class GraphNavigator {
             default:
                 return false;
         }
+    }
+
+    private boolean keepsArrows() {
+        return screen != null && graph != null && graph.currentNode() != null && screen.keepsArrows();
     }
 
     // ---- the dry run ----

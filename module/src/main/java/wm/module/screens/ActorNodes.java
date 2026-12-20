@@ -99,9 +99,35 @@ final class ActorNodes {
         return false;
     }
 
+    // Run after a choice of a list is activated: what it chose is shown beside it.
+    private Runnable chosen;
+
+    /** After Enter on a choice of the list: to where the choice is shown. */
+    ActorNodes thenGo(Runnable to) {
+        chosen = to;
+        return this;
+    }
+
     void emit(Blocks.Item item) {
         String name = name(item);
-        b.addItem(id(item.actor, name), node(item, name));
+        NodeVtable vt = node(item, name);
+        if (chosen != null && vt.controlType == ControlTypes.CHOICE && vt.onActivate != null && vt.selected != null) {
+            // Landing on a choice opens it; Enter on the one open goes on to what it shows.
+            final Runnable click = vt.onActivate;
+            final Runnable then = chosen;
+            final java.util.function.BooleanSupplier open = vt.selected;
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    if (open.getAsBoolean()) {
+                        then.run();
+                    } else {
+                        click.run();
+                    }
+                }
+            };
+        }
+        b.addItem(id(item.actor, name), vt);
     }
 
     private static NodeVtable node(Blocks.Item item, String name) {

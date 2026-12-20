@@ -74,7 +74,7 @@ public class WmModule implements ModModule {
         screens.register(new IntervalNodes(nav, events));
         screens.register(new RoadScreen());
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
-            screens.register(new PopupScreen(level));
+            screens.register(new PopupScreen(level, nav));
         }
         screens.register(new StoryScreen(nav, events));
         ModMenuScreen menu = new ModMenuScreen(h, nav);
