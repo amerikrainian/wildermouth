@@ -25,7 +25,7 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | F1                     | Every key that does something right now                                       |
 | Ctrl+Shift+M           | Mod menu: settings                                                            |
 | Letters                | Type-ahead search in menus; the game's own shortcuts on the map, in missions and in stories |
-| Escape                 | The game's own back or close                                                  |
+| Escape                 | The game's own back or close; on the map, back to the land from its actions, heroes or calendar |
 
 Two review buffers: **control** holds the focused thing and its details (tooltips, stats, what surrounds a tile), **log** holds what happened.
 

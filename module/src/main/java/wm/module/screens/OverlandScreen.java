@@ -353,16 +353,30 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         return true;
     }
 
-    /** Escape or Backspace with the list open: back to the land it was opened from. */
+    /**
+     * Escape: with the list of lands one way open, back to the land it was
+     * opened from; anywhere else on the map, back to the land in hand, an
+     * ability being aimed put down first. On the land itself it is the game's:
+     * its menu.
+     */
     @Override
     public boolean onCancel() {
-        if (choosingFrom == null) {
-            return false;
+        if (choosingFrom != null) {
+            EID from = choosingFrom;
+            choosingFrom = null;
+            nav.focusNode(landId(from), true, true);
+            return true;
         }
-        EID from = choosingFrom;
-        choosingFrom = null;
-        nav.focusNode(landId(from), true, true);
-        return true;
+        LegacyViewDependencies d = campaign();
+        boolean aimed = aiming(d);
+        if (aimed) {
+            UISelectionState.any(d.entities).setSelectedAction(null);
+        }
+        if (here != null && !onMap()) {
+            nav.focusNode(landId(here), true, true);
+            return true;
+        }
+        return aimed;
     }
 
     private static NodeAnnouncement terrain(final LegacyViewDependencies d, final EID id) {
