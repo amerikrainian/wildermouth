@@ -49,6 +49,7 @@ $cfg = Get-Content $backup -Raw | ConvertFrom-Json
 $cfg.vmArgs = @($cfg.vmArgs) + @(
     '-javaagent:mods/wildermouth/wm-host-all.jar',
     '-Dwm.module=mods/wildermouth/wm-module.jar',
+    '-Dwm.log=mods/wildermouth/wildermouth.log',
     '-Djna.library.path=mods/wildermouth'
 )
 $json = ($cfg | ConvertTo-Json -Depth 5) -replace "`r`n", "`n"

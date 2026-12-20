@@ -1,10 +1,14 @@
 package wm.host;
 
+import java.io.File;
+import java.io.IOException;
+
 import wm.contracts.Dispatcher;
 import wm.contracts.HostServices;
 import wm.contracts.WmLog;
 import wm.contracts.speech.SpeechPipeline;
 import wm.contracts.util.LineLog;
+import wm.contracts.util.LogFile;
 import wm.host.dev.DevServer;
 
 /**
@@ -21,10 +25,14 @@ public final class Host implements HostServices {
     private boolean speechInitialized;
 
     public void boot() {
+        final LogFile file = openLog();
         WmLog.setSink(new WmLog.Sink() {
             @Override
             public void line(String text) {
                 logLog.add(text);
+                if (file != null) {
+                    file.add(text);
+                }
             }
         });
         speech.setTap(new SpeechPipeline.Tap() {
@@ -56,6 +64,20 @@ public final class Host implements HostServices {
         // host itself never links against game classes (the shipped shim
         // loads the game outside the system loader).
         WmLog.info("host booted (dev server " + (dev ? "on" : "off") + ")");
+    }
+
+    // Where -Dwm.log says (the deploy does); without it, or if it cannot be written, stderr alone.
+    private static LogFile openLog() {
+        String path = System.getProperty("wm.log");
+        if (path == null) {
+            return null;
+        }
+        try {
+            return new LogFile(new File(path));
+        } catch (IOException e) {
+            WmLog.error("cannot write the log to " + path, e);
+            return null;
+        }
     }
 
     private void initSpeech() {
