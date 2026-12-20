@@ -280,7 +280,7 @@ public final class BattleScreen extends AccessScreen {
     // ---- units: the heroes' row and the enemies in sight ----
 
     /** The units whose portraits the game shows, heroes or enemies, in its order. */
-    static List<Entity> shown(LegacyViewDependencies d, boolean heroes) {
+    public static List<Entity> shown(LegacyViewDependencies d, boolean heroes) {
         List<Entity> out = new ArrayList<Entity>();
         UnitPortraits portraits = Game.field(hud(), MissionHud.class, "unitPortraits");
         if (portraits == null) {

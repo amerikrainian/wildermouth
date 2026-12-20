@@ -11,12 +11,14 @@ import java.util.Set;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.EID;
+import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.control.PlayerFacingEventLog;
 import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashDungeonAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashValidationError;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
+import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.model.GameType;
 
 import wm.core.buffers.EventLog;
@@ -82,6 +84,53 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             if (goal.type == type && goal.visible && goals.add(goal.id())) {
                 events.say(EventParts.NOTICE, Loc.get("ui", "event.goal", "goal",
                         Actors.clean(d.gameStrings.objectiveName(d.entities, goal))), false);
+            }
+        }
+    }
+
+    // ---- foes moving: shown by the game, logged nowhere ----
+
+    private static final int AT_REST = 12; // frames in one place: a walk passes each tile faster
+
+    private static final class Stand {
+        int saidX;
+        int saidY;
+        int x;
+        int y;
+        int frames;
+    }
+
+    private Object standsOf;
+    private final Map<EID, Stand> stands = new HashMap<EID, Stand>();
+
+    /** foes: those in sight in the mission on screen. */
+    public void moves(LegacyViewDependencies d, List<Entity> foes) {
+        if (d.entities != standsOf) {
+            standsOf = d.entities;
+            stands.clear();
+        }
+        Board board = Board.of(d);
+        for (Entity foe : foes) {
+            MapLocation at = MapLocation.any(foe);
+            if (at == null || board == null) {
+                continue;
+            }
+            Stand s = stands.get(foe.id);
+            if (s == null) {
+                s = new Stand(); // newly met: its revealing was said, and where it is is on the board
+                s.saidX = at.x;
+                s.saidY = at.y;
+                stands.put(foe.id, s);
+            }
+            if (s.x != at.x || s.y != at.y) {
+                s.x = at.x;
+                s.y = at.y;
+                s.frames = 0;
+            } else if (++s.frames == AT_REST && (s.saidX != at.x || s.saidY != at.y)) {
+                s.saidX = at.x;
+                s.saidY = at.y;
+                events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", Units.name(d, foe), "where",
+                        board.coords(at.x, at.y)), false);
             }
         }
     }

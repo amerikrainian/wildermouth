@@ -166,5 +166,6 @@
   "overland.advance": "Let time pass",
   "overland.stop": "Stop time",
   "board.out_of_sight": "out of sight",
-  "event.goal": "Goal: {goal}"
+  "event.goal": "Goal: {goal}",
+  "event.moved": "{who} moves to {where}"
 }

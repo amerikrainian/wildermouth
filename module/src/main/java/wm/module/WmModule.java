@@ -109,6 +109,7 @@ public class WmModule implements ModModule {
         narrator.tick(); // what happened, ahead of the focus it moves
         screens.tick();
         if (battle.isActive()) {
+            narrator.moves(BattleScreen.mission(), BattleScreen.shown(BattleScreen.mission(), false));
             narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
         } else if (overland.isActive()) {
             narrator.goals(OverlandScreen.campaign(), com.worldwalkergames.legacy.game.model.GameType.CAMPAIGN);
