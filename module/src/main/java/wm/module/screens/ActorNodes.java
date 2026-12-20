@@ -194,7 +194,9 @@ final class ActorNodes {
 
     static NodeVtable control(final Actor a, String name) {
         final NodeVtable vt = new NodeVtable();
-        final String label = name != null ? name
+        // A list with no name drawn is known by what it stands at: "All Classes, dropdown".
+        boolean list = a instanceof Dropdown || a instanceof FilteredDropdown;
+        final String label = name != null ? name : list ? null
                 : Loc.get("ui", "unlabeled", "type", a.getClass().isAnonymousClass()
                         ? a.getClass().getSuperclass().getSimpleName() : a.getClass().getSimpleName());
         List<NodeAnnouncement> parts = new ArrayList<NodeAnnouncement>();
