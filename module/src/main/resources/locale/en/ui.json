@@ -128,5 +128,8 @@
   "events.turn": "Turns",
   "events.notice": "Notices",
   "events.story": "Story",
-  "events.update": "Update available"
+  "events.update": "Update available",
+  "comic.says": "{who}: {text}",
+  "comic.wordless": "no words",
+  "comic.wordless_with": "{who}, no words"
 }

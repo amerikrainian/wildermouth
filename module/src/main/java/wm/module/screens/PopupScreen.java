@@ -3,6 +3,7 @@ package wm.module.screens;
 import java.util.List;
 
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
+import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.ui.popup.IPopUp;
 
 import wm.core.graph.GraphBuilder;
@@ -62,6 +63,9 @@ public final class PopupScreen extends AccessScreen {
     @Override
     public void build(GraphBuilder b) {
         IPopUp p = popup();
+        if (p instanceof NewGameDialog && NewGameNodes.emit(b, (NewGameDialog) p)) {
+            return;
+        }
         List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay());
         // The title is the screen's name, said as it opens.
         if (rows.size() > 1 && rows.get(0).size() == 1 && !rows.get(0).get(0).control

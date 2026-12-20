@@ -1,5 +1,7 @@
 package wm.module.screens;
 
+import java.util.List;
+
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.legacy.ui.menu.RootMenuScreen;
 
@@ -48,10 +50,15 @@ public final class RootMenuNodes extends AccessScreen {
     public void build(GraphBuilder b) {
         Object menu = menu();
         Actor panel = part(menu, "currentContent");
-        if (panel != null) {
-            b.beginStop("panel");
-            new ActorNodes(b, "panel").emit(panel);
+        if (panel == null) {
+            return;
         }
+        List<List<Blocks.Item>> rows = Blocks.of(panel);
+        if (rows.isEmpty()) {
+            return; // fading in: nothing to land on yet, and the page must not take the landing
+        }
+        b.beginStop("panel");
+        new ActorNodes(b, "panel").emit(rows);
         b.beginStop("page");
         ActorNodes page = new ActorNodes(b, "page");
         for (String name : new String[] {"playingAsBar", "version", "links", "promo", "multiplayerStatusBar",

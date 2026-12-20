@@ -1,0 +1,205 @@
+package wm.module.screens;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.Supplier;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
+import com.worldwalkergames.legacy.game.ui.LightweightStoryDialog;
+import com.worldwalkergames.legacy.game.ui.StoryDialog;
+import com.worldwalkergames.legacy.ui.PopUp;
+import com.worldwalkergames.legacy.ui.comics.ComicClickthrough;
+import com.worldwalkergames.ui.popup.IPopUp;
+
+import wm.core.buffers.EventLog;
+import wm.core.graph.AnnouncementKinds;
+import wm.core.graph.ControlId;
+import wm.core.graph.ControlTypes;
+import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeVtable;
+import wm.core.nav.AccessScreen;
+import wm.core.nav.GraphNavigator;
+import wm.module.Game;
+
+/**
+ * A story told in comic panels: each panel is spoken as it appears and stays
+ * in the list to go back over; Enter on one brings the next, as the game's
+ * Next does. Where the story asks for a choice, the options follow and take
+ * the focus.
+ */
+public final class StoryScreen extends AccessScreen {
+    private final GraphNavigator nav;
+    private final EventLog events;
+
+    // How much of which comic has been spoken.
+    private Object reading;
+    private int spoken;
+    private boolean offered;
+
+    public StoryScreen(GraphNavigator nav, EventLog events) {
+        this.nav = nav;
+        this.events = events;
+    }
+
+    private static int level() {
+        List<IPopUp> all = Game.popups();
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if (all.get(i) instanceof StoryDialog || all.get(i) instanceof LightweightStoryDialog) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static PopUp dialog() {
+        int level = level();
+        return level < 0 ? null : (PopUp) Game.popups().get(level);
+    }
+
+    private static <T> T part(PopUp dialog, String name) {
+        return Game.<T>field(dialog, dialog instanceof StoryDialog ? StoryDialog.class : LightweightStoryDialog.class,
+                name);
+    }
+
+    @Override
+    public String key() {
+        return "story";
+    }
+
+    @Override
+    public boolean isActive() {
+        PopUp dialog = dialog();
+        return dialog != null && part(dialog, "mainClickthrough") != null;
+    }
+
+    @Override
+    public Object occasion() {
+        return dialog();
+    }
+
+    @Override
+    public int layer() {
+        return 10 + level();
+    }
+
+    /** The story's title, the first thing the dialog draws. */
+    @Override
+    public String screenName() {
+        PopUp dialog = dialog();
+        if (!(dialog instanceof StoryDialog)) {
+            return null;
+        }
+        List<String> texts = Actors.texts(dialog.getDisplay());
+        return texts.isEmpty() ? null : texts.get(0);
+    }
+
+    /** The game's own keys work here: F skips, Z goes back, the digits choose. */
+    @Override
+    public boolean allowsTypeahead() {
+        return false;
+    }
+
+    @Override
+    public void build(GraphBuilder b) {
+        final PopUp dialog = dialog();
+        final LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
+        ComicClickthrough comic = part(dialog, "mainClickthrough");
+        List<ComicPanel> panels = Comics.shown(comic);
+        if (reading != comic) {
+            reading = comic;
+            spoken = 0;
+            offered = false;
+        }
+
+        b.beginStop("comic");
+        ControlId last = null;
+        for (int i = 0; i < panels.size(); i++) {
+            final ComicPanel panel = panels.get(i);
+            last = ControlId.referenced(panel, "panel" + i);
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.TEXT;
+            vt.speaksOwnPosition = true;
+            vt.announcements = Arrays.asList(ActorNodes.part(Comics.line(panel, d), AnnouncementKinds.LABEL));
+            vt.details = new Supplier<List<String>>() {
+                @Override
+                public List<String> get() {
+                    return Comics.lines(panel, d);
+                }
+            };
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    advance(dialog);
+                }
+            };
+            b.addItem(last, vt);
+        }
+        for (; spoken < panels.size(); spoken++) {
+            boolean first = last != null && !last.equals(nav.focusedId());
+            events.say(EventParts.STORY, Comics.line(panels.get(spoken), d), first && spoken > 0);
+            nav.focusNode(last, false);
+        }
+
+        Boolean done = dialog instanceof StoryDialog ? StoryScreen.<Boolean>part(dialog, "doneReading") : null;
+        ComicClickthrough choice = dialog instanceof StoryDialog ? StoryScreen.<ComicClickthrough>part(dialog,
+                "currentChoice") : null;
+        if (choice != null && done != null && done) {
+            List<ComicPanel> options = Comics.shown(choice);
+            for (int i = 0; i < options.size(); i++) {
+                ControlId id = ControlId.referenced(options.get(i), "option" + i);
+                b.addItem(id, option(options.get(i), d));
+                if (i == 0 && !offered) {
+                    offered = true;
+                    nav.focusNode(id, true);
+                }
+            }
+        }
+
+        // Character sheets, Back, Skip; and the closing button once the story is read.
+        Table controls = part(dialog, "controls");
+        if (controls != null) {
+            b.beginStop("controls");
+            ActorNodes nodes = new ActorNodes(b, "controls");
+            for (Actor child : controls.getChildren().toArray()) {
+                if (choice == null || !choice.isDescendantOf(child)) {
+                    nodes.emit(child);
+                }
+            }
+        }
+    }
+
+    private static NodeVtable option(final ComicPanel panel, LegacyViewDependencies d) {
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = ControlTypes.BUTTON;
+        vt.announcements = Arrays.asList(ActorNodes.part(Comics.line(panel, d), AnnouncementKinds.LABEL));
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                List<String> tip = Actors.tooltip(panel.display);
+                String own = Actors.clean(panel.panelTooltip);
+                if (own != null) {
+                    tip.add(0, own);
+                }
+                return tip;
+            }
+        };
+        vt.onActivate = new Runnable() {
+            @Override
+            public void run() {
+                Actors.click(panel.display);
+            }
+        };
+        return vt;
+    }
+
+    // What the dialog's Next answers; the last panel of a short story closes on the confirm key instead.
+    private static void advance(PopUp dialog) {
+        com.worldwalkergames.legacy.game.mission.InputActionBus bus = Game.field(dialog, PopUp.class, "actionBus");
+        if (!bus.dispatch(com.worldwalkergames.legacy.options.Keymap.Actions.comics_nextPanel)) {
+            bus.dispatch(com.worldwalkergames.legacy.options.Keymap.Actions.menu_customConfirmDialog);
+        }
+    }
+}

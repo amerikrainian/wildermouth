@@ -1,0 +1,199 @@
+package wm.module.screens;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Array;
+import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.legacy.context.GameStrings;
+import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.common.ui.OptionButton;
+import com.worldwalkergames.legacy.game.model.status.Status;
+import com.worldwalkergames.legacy.platform.model.ScenarioInfo;
+import com.worldwalkergames.legacy.ui.PopUp;
+import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
+import com.worldwalkergames.legacy.ui.menu.NewGameDialogData;
+import com.worldwalkergames.legacy.ui.menu.RecruitSlot;
+
+import wm.core.graph.AnnouncementKinds;
+import wm.core.graph.ControlId;
+import wm.core.graph.ControlTypes;
+import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeAnnouncement;
+import wm.core.graph.NodeVtable;
+import wm.core.loc.Loc;
+import wm.module.Game;
+
+/**
+ * The new story dialog. Its story list is one control per story, with why it
+ * is locked in place of "unavailable" and its blurb to review; its party page
+ * one row per recruit. The options page between them is plain widgets.
+ */
+final class NewGameNodes {
+    private NewGameNodes() {
+    }
+
+    /** False for a page the generic reader reads. */
+    static boolean emit(GraphBuilder b, NewGameDialog dialog) {
+        NewGameDialogData data = Game.field(dialog, NewGameDialog.class, "data");
+        LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
+        if (data.getCurrentStep() == NewGameDialogData.Step.scenario) {
+            stories(b, dialog, data, d);
+        } else if (data.getCurrentStep() == NewGameDialogData.Step.party) {
+            party(b, dialog, d);
+        } else {
+            return false;
+        }
+        buttons(b, dialog);
+        return true;
+    }
+
+    private static void stories(GraphBuilder b, final NewGameDialog dialog, final NewGameDialogData data,
+            LegacyViewDependencies d) {
+        final GameStrings strings = d.gameStrings;
+        Array<ScenarioInfo> scenarios = Game.field(dialog, NewGameDialog.class, "scenarios");
+        String category = null;
+        for (int i = 0; i < scenarios.size; i++) {
+            final ScenarioInfo story = scenarios.get(i);
+            if (story.category != null && !story.category.equals(category)) {
+                if (category != null) {
+                    b.popContext();
+                }
+                category = story.category;
+                b.pushContext(Actors.clean(strings.scenarioString("category." + category)));
+            }
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.TAB;
+            vt.selected = new BooleanSupplier() {
+                @Override
+                public boolean getAsBoolean() {
+                    return data.getScenarioInfo() == story;
+                }
+            };
+            vt.announcements = Arrays.asList(
+                    ActorNodes.part(Actors.clean(strings.scenarioString(story.nameKey)), AnnouncementKinds.LABEL),
+                    ActorNodes.part(!story.locked ? null : story.lockedReason != null
+                            ? Actors.clean(story.lockedReason) : Loc.get("ui", "state.locked"),
+                            AnnouncementKinds.ENABLED));
+            vt.details = new Supplier<List<String>>() {
+                @Override
+                public List<String> get() {
+                    List<String> out = new ArrayList<String>();
+                    out.add(Actors.clean(strings.scenarioString(story.blurbKey)));
+                    return out;
+                }
+            };
+            if (!story.locked) {
+                vt.onActivate = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (data.getScenarioInfo() != story) {
+                            dialog.setScenarioInfo(story, true, false); // what its tab's click does
+                        }
+                    }
+                };
+            }
+            b.addItem(ControlId.referenced(story, "story." + story.id), vt);
+        }
+        if (category != null) {
+            b.popContext();
+        }
+    }
+
+    private static void party(GraphBuilder b, NewGameDialog dialog, LegacyViewDependencies d) {
+        Array<RecruitSlot> slots = Game.field(dialog, NewGameDialog.class, "slotWidgets");
+        List<RecruitSlot> all = new ArrayList<RecruitSlot>();
+        for (int i = 0; i < slots.size; i++) {
+            all.add(slots.get(i));
+            slot(b, slots.get(i), i, d);
+        }
+        final Actor calamities = Game.<Actor>field(dialog, NewGameDialog.class, "startingCalamitiesDropdown");
+        // The page's other controls: whatever stands outside the slots and the bottom buttons.
+        ActorNodes rest = new ActorNodes(b, "party");
+        Actor frame = Game.<Actor>field(dialog, NewGameDialog.class, "frame");
+        for (List<Blocks.Item> row : Blocks.of(frame)) {
+            List<Blocks.Item> kept = new ArrayList<Blocks.Item>();
+            for (Blocks.Item item : row) {
+                boolean inSlot = item.actor instanceof OptionButton;
+                for (RecruitSlot slot : all) {
+                    inSlot |= item.actor.isDescendantOf(slot);
+                }
+                // The page's title is the screen's name; the one other text is the dropdown's label.
+                if (!inSlot && item.control) {
+                    if (item.actor == calamities) {
+                        item.text = Actors.clean(d.gameStrings.ui("newGame.startingCalamities"));
+                    }
+                    kept.add(item);
+                }
+            }
+            if (!kept.isEmpty()) {
+                rest.emit(Arrays.asList(kept));
+            }
+        }
+    }
+
+    private static void slot(GraphBuilder b, final RecruitSlot slot, int index, final LegacyViewDependencies d) {
+        final Entity hero = Game.field(slot, RecruitSlot.class, "entity");
+        b.startRow("recruits");
+        if (hero != null && Status.any(hero) != null) {
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.BUTTON;
+            List<String> parts = new ArrayList<String>();
+            parts.add(Actors.clean(d.gameStrings.bestName(d.entities != null ? d.entities : hero.parentCollection,
+                    hero)));
+            parts.add(Actors.clean(d.gameStrings.occupation(Status.of(hero), false, 0)));
+            parts.add(Actors.clean(d.gameStrings.getPersonalitySummary(Status.of(hero), hero.parentCollection,
+                    "recruitSlotPersonality")));
+            parts.removeAll(java.util.Collections.singleton(null));
+            vt.announcements = Arrays.asList(ActorNodes.part(Actors.join(parts), AnnouncementKinds.LABEL));
+            vt.subject = hero;
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    slot.userInspectSignal.dispatch(hero);
+                }
+            };
+            b.addItem(ControlId.structural("recruit" + index), vt);
+        }
+        // Reroll, class, pick from the legacy: the widgets under the portrait.
+        ActorNodes nodes = new ActorNodes(b, "recruit" + index);
+        for (Actor child : slot.getChildren().toArray()) {
+            if (child instanceof Table || child instanceof com.worldwalkergames.ui.Dropdown) {
+                for (List<Blocks.Item> row : Blocks.of(child)) {
+                    for (Blocks.Item item : row) {
+                        if (item.control) {
+                            nodes.emit(item);
+                        }
+                    }
+                }
+            }
+        }
+        b.endRow();
+    }
+
+    private static void buttons(GraphBuilder b, NewGameDialog dialog) {
+        ActorNodes nodes = new ActorNodes(b, "buttons");
+        List<Blocks.Item> found = new ArrayList<Blocks.Item>();
+        for (List<Blocks.Item> row : Blocks.of(Game.<Actor>field(dialog, NewGameDialog.class, "frame"))) {
+            for (Blocks.Item item : row) {
+                if (item.actor instanceof OptionButton) {
+                    found.add(item);
+                }
+            }
+        }
+        if (!found.isEmpty()) {
+            nodes.emit(Arrays.asList(found));
+        }
+    }
+
+    static NodeAnnouncement live(Supplier<String> text, String kind) {
+        NodeAnnouncement a = NodeAnnouncement.kinded(text, kind);
+        a.live = true;
+        return a;
+    }
+}

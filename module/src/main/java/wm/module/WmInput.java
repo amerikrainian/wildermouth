@@ -79,6 +79,12 @@ final class WmInput implements InputProcessor {
                 return false;
             }
         }
+        // A letter is type-ahead's where the screen has it, and must not fire a hotkey of the game's as well.
+        if (!ctrl && !alt && keycode >= 29 && keycode <= 54 && screens.ownsKeyboard()
+                && screens.current().allowsTypeahead()) {
+            help.keyPressed();
+            return true;
+        }
         int digit = digitOf(keycode);
         return run(keys.match(keycode, digit, shift, ctrl, alt), digit);
     }

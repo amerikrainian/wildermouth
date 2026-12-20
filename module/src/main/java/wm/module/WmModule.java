@@ -20,6 +20,7 @@ import wm.module.screens.ModMenuScreen;
 import wm.module.screens.PopupScreen;
 import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
+import wm.module.screens.StoryScreen;
 import wm.module.settings.ModSettings;
 
 /**
@@ -59,6 +60,7 @@ public class WmModule implements ModModule {
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }
+        screens.register(new StoryScreen(nav, events));
         ModMenuScreen menu = new ModMenuScreen(h, nav);
         screens.register(menu);
         dropdown = new DropdownScreen(h, nav);
