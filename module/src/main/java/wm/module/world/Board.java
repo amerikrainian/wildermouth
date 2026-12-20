@@ -96,17 +96,34 @@ public final class Board {
     /** What the tile's unit, else its door or scenery, is: whose tooltip and sheet it has. */
     public Entity subject(int x, int y) {
         if (!known(x, y)) {
-            return null;
+            return shownUnexplored(x, y);
         }
         Entity e = unit(x, y);
         e = e != null ? e : door(x, y);
         return e != null ? e : standing(x, y, StaticScenery.class);
     }
 
+    // The map draws these from the start, whether or not anyone has been near.
+    private static boolean alwaysShown(Status status) {
+        return status.hasAspect(REWARD_TIMER) || status.hasAspect("missionAlwaysVisible");
+    }
+
+    private Entity shownUnexplored(int x, int y) {
+        for (Status status : d.entities.components(Status.class)) {
+            MapLocation at = alwaysShown(status) ? MapLocation.any(status) : null;
+            if (at != null && at.has(x, y)) {
+                return at.entity();
+            }
+        }
+        return null;
+    }
+
     /** What is on the tile; null for bare floor. */
     public String contents(int x, int y) {
         if (!known(x, y)) {
-            return Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen");
+            String ground = Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen");
+            Entity shown = shownUnexplored(x, y);
+            return shown == null ? ground : Actors.join(java.util.Arrays.asList(Units.name(d, shown), ground));
         }
         List<String> parts = new ArrayList<String>();
         contents(parts, x, y);
@@ -268,8 +285,7 @@ public final class Board {
         }
         // Rewards run out, and the map shows them from the start, explored or not.
         for (Status status : d.entities.components(Status.class)) {
-            MapLocation at = status.hasAspect(REWARD_TIMER) || status.hasAspect("missionAlwaysVisible")
-                    ? MapLocation.any(status) : null;
+            MapLocation at = alwaysShown(status) ? MapLocation.any(status) : null;
             if (at != null && listed.add(at.id())) {
                 out.add(new Landmark(at.entity(), at.x, at.y, null));
             }
