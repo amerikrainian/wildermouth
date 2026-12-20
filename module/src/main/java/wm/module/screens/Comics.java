@@ -97,8 +97,9 @@ final class Comics {
         if (slot.overrideNameTag != null && Actors.clean(slot.overrideNameTag) != null) {
             return Actors.clean(slot.overrideNameTag);
         }
+        // Named even where the panel draws no tag: the bubble points at a face the reader knows.
         Entity entity = slot.entityId == null || d.entities == null ? null : d.entities.entity(slot.entityId);
-        return entity == null || slot.nameTag == ComicPanel.Corner.none ? null
+        return entity == null || !entity.contains(com.worldwalkergames.legacy.game.model.Individual.class) ? null
                 : Actors.clean(d.gameStrings.shortName(d.entities, entity));
     }
 }
