@@ -87,7 +87,7 @@ public final class StoryScreen extends AccessScreen {
     /** A choice closes its dialog, and the outcome opens another once the server has answered. */
     @Override
     public boolean moreToCome() {
-        return last != null && last.api != null && last.api.isWaiting();
+        return PopupScreen.working(last);
     }
 
     /** The story's title, from the label the dialog draws it in. */

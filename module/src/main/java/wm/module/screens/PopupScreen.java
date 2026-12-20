@@ -9,6 +9,8 @@ import java.util.function.Supplier;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.common.UISelectionState;
+import com.worldwalkergames.legacy.game.model.Faction.FactionStatus;
 import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignResources;
 import com.worldwalkergames.legacy.game.campaign.model.RewardCeremony;
@@ -71,11 +73,26 @@ public final class PopupScreen extends AccessScreen {
     /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */
     @Override
     public boolean moreToCome() {
+        return working(null);
+    }
+
+    /**
+     * Whether something follows on the game's own account: it is waiting or
+     * has events queued, or the mission on screen is decided and about to be
+     * left. otherwise: whose word to take on a screen that keeps no
+     * dependencies of its own.
+     */
+    static boolean working(LegacyViewDependencies otherwise) {
         Object content = Game.content();
-        LegacyViewDependencies d = !(content instanceof com.worldwalkergames.legacy.ui.Screen) ? null
+        LegacyViewDependencies d = !(content instanceof com.worldwalkergames.legacy.ui.Screen) ? otherwise
                 : Game.<LegacyViewDependencies>field(content, com.worldwalkergames.legacy.ui.Screen.class,
                         "dependencies");
-        return d != null && d.api != null && d.entities != null && d.api.isWaiting();
+        if (d == null || d.api == null || d.entities == null) {
+            return false;
+        }
+        UISelectionState s = UISelectionState.any(d.entities);
+        return d.api.isWaiting()
+                || s != null && s.missionOutcome != null && s.missionOutcome != FactionStatus.ACTIVE;
     }
 
     /** The game slips some popups in beneath the open one, which is then a place further up. */
