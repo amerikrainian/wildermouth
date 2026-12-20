@@ -17,6 +17,7 @@ import com.worldwalkergames.legacy.game.campaign.model.GameSettings;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Threat;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
+import com.worldwalkergames.legacy.game.common.ui.UnitPortraits;
 import com.worldwalkergames.legacy.game.dungeon.Dungeon;
 import com.worldwalkergames.legacy.game.dungeon.DungeonDisplay;
 import com.worldwalkergames.legacy.game.dungeon.DungeonNodeGraphDisplay;
@@ -112,8 +113,14 @@ public final class RoadScreen extends AccessScreen {
         b.beginStop("page");
         List<Actor> without = new ArrayList<Actor>();
         without.add(display());
-        for (String part : new String[] {"gameConsole", "unitPortraits", "topParticleStageUI",
-                "bottomParticleStageUI"}) {
+        // The heroes have a group of their own.
+        Object portraits = Game.field(screen(), DungeonScreen.class, "unitPortraits");
+        Array<?> cards = portraits == null ? new Array<Object>()
+                : Game.<Array<?>>field(portraits, UnitPortraits.class, "heroCards");
+        for (int i = 0; i < cards.size; i++) {
+            without.add((Actor) cards.get(i));
+        }
+        for (String part : new String[] {"gameConsole", "topParticleStageUI", "bottomParticleStageUI"}) {
             Object found = Game.field(screen(), DungeonScreen.class, part);
             if (found instanceof Actor) {
                 without.add((Actor) found);
