@@ -249,7 +249,16 @@ final class ActorNodes {
 
     /** A tab that turns the page, not a row of a list that fills the panel beside it. */
     static boolean isPageTab(Actor a) {
-        return isTab(a) && ((NiceButtonBase) a).getStyle().fancyStyle == NiceButtonBase.FancyButtonStyle.lightTab;
+        if (!isTab(a) || ((NiceButtonBase) a).getStyle().fancyStyle != NiceButtonBase.FancyButtonStyle.lightTab) {
+            return false;
+        }
+        // Drawn as a tab but scrolling with its list: a row of it.
+        for (Actor up = a.getParent(); up != null; up = up.getParent()) {
+            if (up instanceof com.badlogic.gdx.scenes.scene2d.ui.ScrollPane) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static boolean isTab(Actor a) {
@@ -408,12 +417,13 @@ final class ActorNodes {
         return value;
     }
 
-    // The widget's own toString(item), which its users override.
+    // The widget's own toString(item), which its users override; the searchable kind calls it getItemName.
     private static String label(Actor a, Class<?> owner, Object item) {
+        String method = owner == FilteredDropdown.class ? "getItemName" : "toString";
         for (Class<?> c = a.getClass(); c != null && owner.isAssignableFrom(c); c = c.getSuperclass()) {
             for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
-                if (m.getName().equals("toString") && m.getParameterTypes().length == 1 && !m.isBridge()) {
-                    return Actors.clean(Game.<String>call(a, c, "toString", item));
+                if (m.getName().equals(method) && m.getParameterTypes().length == 1 && !m.isBridge()) {
+                    return Actors.clean(Game.<String>call(a, c, method, item));
                 }
             }
         }

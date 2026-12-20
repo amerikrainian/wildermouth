@@ -97,6 +97,10 @@ final class Blocks {
             }
             Item only = row.size() == 1 || allControls(row) ? row.get(0) : null;
             List<Item> above = out.isEmpty() ? null : out.get(out.size() - 1);
+            // A slider named by nothing but its own number takes the line above as any nameless control does.
+            if (only != null && numbered(only) && above != null && above.size() == 1 && !above.get(0).control) {
+                only.text = null;
+            }
             if (only != null && only.control && only.text == null && valued(only.actor) && above != null && above.size() == 1
                     && !above.get(0).control && above.get(0).text.indexOf('\n') < 0) {
                 only.text = above.get(0).text;
@@ -133,6 +137,12 @@ final class Blocks {
             }
         }
         return out;
+    }
+
+    // A slider whose one label is the number it stands at: that is its value, not its name.
+    private static boolean numbered(Item item) {
+        return (item.actor instanceof Slider || item.actor instanceof ExactSlider) && item.text != null
+                && item.text.matches("-?[\\d.,]+%?");
     }
 
     /** A control that draws its value, or nothing, rather than its name. */
@@ -249,7 +259,8 @@ final class Blocks {
             Item last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
             if (last != null && !last.control && !item.control) {
                 last.text = Actors.join(Arrays.asList(last.text, item.text));
-            } else if (last != null && !last.control && item.text == null && nameless(item.actor)) {
+            } else if (last != null && !last.control
+                    && (numbered(item) || item.text == null && nameless(item.actor))) {
                 item.text = last.text;
                 merged.set(merged.size() - 1, item);
             } else if (last != null && !item.control && last.text != null
