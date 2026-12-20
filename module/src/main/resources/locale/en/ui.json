@@ -164,5 +164,7 @@
   "overland.infested": "infested",
   "overland.incursion": "incursion coming",
   "overland.advance": "Let time pass",
-  "overland.stop": "Stop time"
+  "overland.stop": "Stop time",
+  "board.out_of_sight": "out of sight",
+  "event.goal": "Goal: {goal}"
 }

@@ -76,7 +76,13 @@ public final class Actors {
     /** Every text drawn under an actor, in order. */
     public static List<String> texts(Actor a) {
         List<String> out = new ArrayList<String>();
-        collect(a, out);
+        if (a instanceof Group && a.isVisible() && !shown(a)) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                collect(child, out); // fading in: its own transparency is no part of what it says
+            }
+        } else {
+            collect(a, out);
+        }
         return out;
     }
 

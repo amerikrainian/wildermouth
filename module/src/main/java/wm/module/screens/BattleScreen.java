@@ -164,7 +164,6 @@ public final class BattleScreen extends AccessScreen {
 
     private NodeVtable tile(final LegacyViewDependencies d, final int tx, final int ty) {
         NodeVtable vt = new NodeVtable();
-        vt.controlType = ControlTypes.TEXT;
         vt.speaksOwnPosition = true;
         // Tab back to the board lands on the cursor.
         vt.selected = new java.util.function.BooleanSupplier() {
@@ -173,23 +172,33 @@ public final class BattleScreen extends AccessScreen {
                 return tx == x && ty == y;
             }
         };
-        NodeAnnouncement foresight = NodeAnnouncement.kinded(new Supplier<String>() {
+        NodeAnnouncement foresight = new NodeAnnouncement(new Supplier<String>() {
             @Override
             public String get() {
                 // Worked out over the frames after the cursor arrives, for the tile it is on.
                 return tx == pad.x() && ty == pad.y() ? Board.prediction(d, Board.of(d).unit(tx, ty)) : null;
             }
-        }, AnnouncementKinds.VALUE);
-        foresight.live = true;
-        // Live: a hero arriving, a foe falling, a tile becoming a target is said where the cursor stands.
-        NodeAnnouncement line = NodeAnnouncement.kinded(new Supplier<String>() {
+        }, true, null);
+        // Live: a hero arriving or a foe falling is said where the cursor stands.
+        NodeAnnouncement contents = new NodeAnnouncement(new Supplier<String>() {
             @Override
             public String get() {
-                return Board.of(d).line(tx, ty);
+                return Board.of(d).contents(tx, ty);
             }
-        }, AnnouncementKinds.LABEL);
-        line.live = true;
-        vt.announcements = Arrays.asList(line, foresight);
+        }, true, null);
+        NodeAnnouncement aim = new NodeAnnouncement(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Board.of(d).aim(tx, ty);
+            }
+        });
+        NodeAnnouncement where = new NodeAnnouncement(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Board.of(d).coords(tx, ty);
+            }
+        });
+        vt.announcements = Arrays.asList(contents, aim, foresight, where);
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {

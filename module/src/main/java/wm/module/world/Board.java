@@ -53,9 +53,16 @@ public final class Board {
         return Loc.get("ui", "board.coords", "x", bounds.maxX - x + 1, "y", y - bounds.minY + 1);
     }
 
+    /** In sight now. */
     public boolean seen(int x, int y) {
         TerrainTile tile = map.getTile(x, y);
         return tile != null && tile.isVisible;
+    }
+
+    /** In sight now or before: the game goes on drawing what it knows stands there. */
+    public boolean known(int x, int y) {
+        TerrainTile tile = map.getTile(x, y);
+        return tile != null && !tile.extentsOnly;
     }
 
     /** The living unit on a tile, or null. */
@@ -76,7 +83,7 @@ public final class Board {
 
     /** What the tile's unit, else its door or scenery, is: whose tooltip and sheet it has. */
     public Entity subject(int x, int y) {
-        if (!seen(x, y)) {
+        if (!known(x, y)) {
             return null;
         }
         Entity e = unit(x, y);
@@ -84,20 +91,17 @@ public final class Board {
         return e != null ? e : standing(x, y, StaticScenery.class);
     }
 
-    /** What is on the tile, then what aiming at it means, then where it is. */
-    public String line(int x, int y) {
+    /** What is on the tile; null for bare floor. */
+    public String contents(int x, int y) {
+        if (!known(x, y)) {
+            return Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen");
+        }
         List<String> parts = new ArrayList<String>();
+        contents(parts, x, y);
         if (!seen(x, y)) {
-            parts.add(Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen"));
-        } else {
-            contents(parts, x, y);
+            parts.add(Loc.get("ui", "board.out_of_sight"));
         }
-        String aim = aim(x, y);
-        if (aim != null) {
-            parts.add(aim);
-        }
-        parts.add(coords(x, y));
-        return Actors.join(parts);
+        return parts.isEmpty() ? null : Actors.join(parts);
     }
 
     private void contents(List<String> parts, int x, int y) {
@@ -141,8 +145,8 @@ public final class Board {
         }
     }
 
-    // While a target is being chosen, whether the tile is one; else what moving there costs.
-    private String aim(int x, int y) {
+    /** While a target is being chosen, whether the tile is one; else what moving there costs. */
+    public String aim(int x, int y) {
         UISelectionState selection = UISelectionState.any(d.entities);
         PotentialAction action = selection == null ? null : selection.getSelectedAction();
         if (action == null) {
@@ -232,7 +236,7 @@ public final class Board {
                     MapLocation at = MapLocation.byId(d.entities, targets.get(t).entityId);
                     Status status = at == null ? null : Status.any(at);
                     boolean gone = status != null && !at.hasSibling(StaticScenery.class) && !status.isAlive();
-                    if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || seen(at.x, at.y))
+                    if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))
                             && listed.add(at.id())) {
                         out.add(new Landmark(at.entity(), at.x, at.y,
                                 Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
@@ -249,7 +253,7 @@ public final class Board {
             Class<? extends com.worldwalkergames.engine.Component> kind) {
         for (com.worldwalkergames.engine.Component c : d.entities.components(kind)) {
             MapLocation at = MapLocation.any(c);
-            if (at != null && seen(at.x, at.y) && listed.add(at.id())) {
+            if (at != null && known(at.x, at.y) && listed.add(at.id())) {
                 out.add(new Landmark(at.entity(), at.x, at.y, null));
             }
         }
@@ -332,7 +336,7 @@ public final class Board {
             int nx = x + steps[i][0];
             int ny = y + steps[i][1];
             List<String> beside = new ArrayList<String>();
-            if (contains(nx, ny) && seen(nx, ny)) {
+            if (contains(nx, ny) && known(nx, ny)) {
                 contents(beside, nx, ny);
             }
             if (!beside.isEmpty()) {

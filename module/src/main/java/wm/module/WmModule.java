@@ -45,6 +45,7 @@ public class WmModule implements ModModule {
     private EventLog events;
     private final VirtualPad pad = new VirtualPad();
     private BattleScreen battle;
+    private OverlandScreen overland;
     private Narrator narrator;
     private boolean greeted;
 
@@ -66,7 +67,8 @@ public class WmModule implements ModModule {
         screens.register(new RootMenuNodes());
         battle = new BattleScreen(nav, pad);
         screens.register(battle);
-        screens.register(new OverlandScreen(nav, pad));
+        overland = new OverlandScreen(nav, pad);
+        screens.register(overland);
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }
@@ -106,6 +108,11 @@ public class WmModule implements ModModule {
         pad.attach(BattleScreen.mission() != null ? BattleScreen.mission() : OverlandScreen.campaign());
         narrator.tick(); // what happened, ahead of the focus it moves
         screens.tick();
+        if (battle.isActive()) {
+            narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
+        } else if (overland.isActive()) {
+            narrator.goals(OverlandScreen.campaign(), com.worldwalkergames.legacy.game.model.GameType.CAMPAIGN);
+        }
         help.tick();
         dropdown.tick();
         buffers.tick();

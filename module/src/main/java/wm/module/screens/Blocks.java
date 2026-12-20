@@ -42,7 +42,12 @@ final class Blocks {
 
     static List<List<Item>> of(Actor root) {
         List<List<Item>> rows = new ArrayList<List<Item>>();
-        walk(root, rows);
+        // The piece asked about is read whatever its own fade: a dialog opens from transparent.
+        if (root.isVisible() && !Actors.shown(root)) {
+            inside(root, rows);
+        } else {
+            walk(root, rows);
+        }
         return rows;
     }
 
@@ -92,6 +97,10 @@ final class Blocks {
             single(out, new Item(a, true, null));
             return;
         }
+        inside(a, out);
+    }
+
+    private static void inside(Actor a, List<List<Item>> out) {
         String text = Actors.ownText(a);
         if (text != null) {
             single(out, new Item(a, false, text));

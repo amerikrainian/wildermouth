@@ -3,19 +3,24 @@ package wm.module.world;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.worldwalkergames.engine.EID;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.control.PlayerFacingEventLog;
 import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashDungeonAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashValidationError;
+import com.worldwalkergames.legacy.game.campaign.model.Objective;
+import com.worldwalkergames.legacy.game.model.GameType;
 
 import wm.core.buffers.EventLog;
+import wm.core.loc.Loc;
 import wm.module.Game;
 import wm.module.screens.Actors;
 import wm.module.screens.EventParts;
@@ -56,6 +61,28 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             catchingUp = true; // subscribing replays everything logged so far
             log.subscribe(this);
             catchingUp = false;
+        }
+    }
+
+    // ---- goals: the ones a map opens with, and each as it is given ----
+
+    private Object goalsOf;
+    private final Set<EID> goals = new HashSet<EID>();
+
+    /** d: the dependencies of the mission or map on screen, or null. */
+    public void goals(LegacyViewDependencies d, GameType type) {
+        if (d == null || d.entities == null) {
+            return;
+        }
+        if (d.entities != goalsOf) {
+            goalsOf = d.entities;
+            goals.clear();
+        }
+        for (Objective goal : Objective.all(d.entities)) {
+            if (goal.type == type && goal.visible && goals.add(goal.id())) {
+                events.say(EventParts.NOTICE, Loc.get("ui", "event.goal", "goal",
+                        Actors.clean(d.gameStrings.objectiveName(d.entities, goal))), false);
+            }
         }
     }
 
