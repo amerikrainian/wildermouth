@@ -80,7 +80,7 @@ public final class PopupScreen extends AccessScreen {
             return said.isEmpty() ? null : Actors.join(said);
         }
         if (p instanceof ExperienceCeremonyPopup) {
-            return experience((ExperienceCeremonyPopup) p);
+            return null; // its one line takes the focus and says it all
         }
         for (List<Blocks.Item> row : rows(p)) {
             if (!holdsControl(row)) {
@@ -145,7 +145,7 @@ public final class PopupScreen extends AccessScreen {
             return;
         }
         if (p instanceof ExperienceCeremonyPopup) {
-            final String said = screenName(); // already spoken as the screen's name; here to go back to
+            final String said = experience((ExperienceCeremonyPopup) p);
             b.addLabel(wm.core.graph.ControlId.structural("experience"), new Supplier<String>() {
                 @Override
                 public String get() {
