@@ -14,7 +14,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
+import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
@@ -23,6 +25,7 @@ import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.NiceButtonBase;
 
 import wm.core.loc.Loc;
+import wm.module.Game;
 
 /**
  * What a piece of the game's UI holds, as rows of items, read from its
@@ -156,6 +159,11 @@ final class Blocks {
     }
 
     private static void inside(Actor a, List<List<Item>> out) {
+        if (a instanceof PanelDisplayImpl) {
+            single(out, new Item(a, false, Comics.line(((PanelDisplayImpl) a).getPanel(),
+                    Game.<LegacyViewDependencies>field(a, PanelDisplayImpl.class, "dependencies"))));
+            return;
+        }
         String text = Actors.ownText(a);
         if (text != null) {
             single(out, new Item(a, false, text));

@@ -34,16 +34,12 @@ import wm.module.Game;
  */
 public final class StoryScreen extends AccessScreen {
     private final GraphNavigator nav;
-    private final EventLog events;
-
-    // How much of which comic has been spoken.
-    private Object reading;
-    private int spoken;
+    private final Comics.Reader reader;
     private boolean offered;
 
     public StoryScreen(GraphNavigator nav, EventLog events) {
         this.nav = nav;
-        this.events = events;
+        this.reader = new Comics.Reader(nav, events);
     }
 
     private static int level() {
@@ -124,40 +120,14 @@ public final class StoryScreen extends AccessScreen {
         final PopUp dialog = dialog();
         final LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
         ComicClickthrough comic = part(dialog, "mainClickthrough");
-        List<ComicPanel> panels = Comics.shown(comic);
-        if (reading != comic) {
-            reading = comic;
-            spoken = 0;
-            offered = false;
-        }
-
         b.beginStop("comic");
-        ControlId last = null;
-        for (int i = 0; i < panels.size(); i++) {
-            final ComicPanel panel = panels.get(i);
-            last = ControlId.referenced(panel, "panel" + i);
-            NodeVtable vt = new NodeVtable();
-            vt.controlType = ControlTypes.TEXT;
-            vt.speaksOwnPosition = true;
-            vt.announcements = Arrays.asList(ActorNodes.part(Comics.line(panel, d), AnnouncementKinds.LABEL));
-            vt.details = new Supplier<List<String>>() {
-                @Override
-                public List<String> get() {
-                    return Comics.lines(panel, d);
-                }
-            };
-            vt.onActivate = new Runnable() {
-                @Override
-                public void run() {
-                    advance(dialog);
-                }
-            };
-            b.addItem(last, vt);
-        }
-        for (; spoken < panels.size(); spoken++) {
-            boolean first = last != null && !last.equals(nav.focusedId());
-            events.say(EventParts.STORY, Comics.line(panels.get(spoken), d), first && spoken > 0);
-            nav.focusNode(last, false);
+        if (reader.emit(b, comic, d, new Runnable() {
+            @Override
+            public void run() {
+                advance(dialog);
+            }
+        })) {
+            offered = false;
         }
 
         Boolean done = dialog instanceof StoryDialog ? StoryScreen.<Boolean>part(dialog, "doneReading") : null;

@@ -191,5 +191,11 @@
   "label.becomes": "to",
   "party.count": "Party {n}/{max}.",
   "experience.victory": "Victory!",
-  "experience.gained": "{who} +{n} experience"
+  "experience.gained": "{who} +{n} experience",
+  "labors.slot0": "Armor",
+  "labors.slot1": "Weapon",
+  "labors.slot2": "Second weapon",
+  "labors.slot3": "Offhand",
+  "labors.owned": "in use",
+  "labors.short": "not enough"
 }

@@ -1,7 +1,9 @@
 package wm.module.screens;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
@@ -9,7 +11,14 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
 import com.worldwalkergames.legacy.ui.comics.ComicClickthrough;
 
+import wm.core.buffers.EventLog;
+import wm.core.graph.AnnouncementKinds;
+import wm.core.graph.ControlId;
+import wm.core.graph.ControlTypes;
+import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
+import wm.core.nav.GraphNavigator;
 import wm.module.Game;
 
 /**
@@ -18,6 +27,52 @@ import wm.module.Game;
  */
 final class Comics {
     private Comics() {
+    }
+
+    /** Where one screen is in the comic it shows: each panel is spoken as it appears and stays to go back over. */
+    static final class Reader {
+        private final GraphNavigator nav;
+        private final EventLog events;
+        private Object reading;
+        private int spoken;
+
+        Reader(GraphNavigator nav, EventLog events) {
+            this.nav = nav;
+            this.events = events;
+        }
+
+        /** The panels so far, Enter on one bringing the next; true when this comic is new to the reader. */
+        boolean emit(GraphBuilder b, ComicClickthrough comic, final LegacyViewDependencies d, final Runnable next) {
+            boolean fresh = reading != comic;
+            if (fresh) {
+                reading = comic;
+                spoken = 0;
+            }
+            List<ComicPanel> panels = shown(comic);
+            ControlId last = null;
+            for (int i = 0; i < panels.size(); i++) {
+                final ComicPanel panel = panels.get(i);
+                last = ControlId.referenced(panel, "panel" + i);
+                NodeVtable vt = new NodeVtable();
+                vt.controlType = ControlTypes.TEXT;
+                vt.speaksOwnPosition = true;
+                vt.announcements = Arrays.asList(ActorNodes.part(line(panel, d), AnnouncementKinds.LABEL));
+                vt.details = new Supplier<List<String>>() {
+                    @Override
+                    public List<String> get() {
+                        return lines(panel, d);
+                    }
+                };
+                vt.onActivate = next;
+                b.addItem(last, vt);
+            }
+            for (; spoken < panels.size(); spoken++) {
+                boolean moved = last != null && !last.equals(nav.focusedId());
+                events.say(EventParts.STORY, line(panels.get(spoken), d), moved && spoken > 0);
+                nav.focusNode(last, false);
+            }
+            return fresh;
+        }
     }
 
     /** Every panel shown so far, in reading order; all of them for a choice. */

@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
+import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
@@ -119,6 +120,10 @@ final class ActorNodes {
         }
         if (a instanceof EntityCoin) {
             return portrait((EntityCoin) a);
+        }
+        if (a instanceof PanelDisplayImpl) {
+            return Comics.line(((PanelDisplayImpl) a).getPanel(),
+                    Game.<LegacyViewDependencies>field(a, PanelDisplayImpl.class, "dependencies"));
         }
         String text = Actors.joined(a);
         if (text == null) {

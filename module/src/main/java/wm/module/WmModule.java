@@ -17,6 +17,7 @@ import wm.core.nav.ScreenManager;
 import wm.module.screens.BattleScreen;
 import wm.module.screens.DropdownScreen;
 import wm.module.screens.HelpScreen;
+import wm.module.screens.IntervalNodes;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PopupScreen;
@@ -69,6 +70,7 @@ public class WmModule implements ModModule {
         screens.register(battle);
         overland = new OverlandScreen(nav, pad);
         screens.register(overland);
+        screens.register(new IntervalNodes(nav, events));
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }
