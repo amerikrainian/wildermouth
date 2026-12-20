@@ -28,6 +28,7 @@ import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.ui.AutoSwapDrawable;
 import com.worldwalkergames.ui.Dropdown;
+import com.worldwalkergames.ui.FancyImageDrawable;
 import com.worldwalkergames.ui.FancyImageButton;
 import com.worldwalkergames.ui.NiceButtonBase;
 import com.worldwalkergames.ui.NiceCheckBox;
@@ -144,6 +145,10 @@ final class ActorNodes {
     private static String image(Actor a) {
         if (a instanceof Image && ((Image) a).getDrawable() instanceof AutoSwapDrawable) {
             return ((AutoSwapDrawable) ((Image) a).getDrawable()).bestName();
+        }
+        if (a instanceof Image && ((Image) a).getDrawable() instanceof FancyImageDrawable) {
+            String path = Game.field(((Image) a).getDrawable(), FancyImageDrawable.class, "imagePath");
+            return path == null ? null : path.substring(path.lastIndexOf('/') + 1).replaceAll("\\.\\w+$", "");
         }
         if (a instanceof Group) {
             for (Actor child : ((Group) a).getChildren().toArray()) {

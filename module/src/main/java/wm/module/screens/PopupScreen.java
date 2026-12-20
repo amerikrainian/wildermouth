@@ -70,6 +70,9 @@ public final class PopupScreen extends AccessScreen {
     @Override
     public String screenName() {
         IPopUp p = popup();
+        if (p == null) {
+            return null;
+        }
         // A message box is its question, said whole; focus lands on the answers.
         if (p instanceof MessageBoxDialog) {
             List<String> said = new ArrayList<String>();
@@ -142,6 +145,9 @@ public final class PopupScreen extends AccessScreen {
     @Override
     public void build(GraphBuilder b) {
         IPopUp p = popup();
+        if (p == null) {
+            return; // closed by the very key being handled; the next frame moves on
+        }
         if (p instanceof NewGameDialog && NewGameNodes.emit(b, (NewGameDialog) p)) {
             return;
         }

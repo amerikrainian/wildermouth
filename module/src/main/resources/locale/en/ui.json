@@ -203,5 +203,6 @@
   "road.passed": "out of reach",
   "road.leads": "Leads to: {to}",
   "road.boss": "Boss",
-  "road.unnamed": "unknown stop"
+  "road.unnamed": "unknown stop",
+  "picture.icon_dice": "Random"
 }

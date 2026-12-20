@@ -104,8 +104,12 @@ final class DevDriver {
         if (verb.startsWith("type:")) {
             String text = verb.substring(5);
             for (int i = 0; i < text.length(); i++) {
-                input.pressStarts(); // each character has a key press of its own
+                // Each character has a key press of its own: the game's fields read its code off the typed event.
+                char c = Character.toLowerCase(text.charAt(i));
+                int key = c >= 'a' && c <= 'z' ? 29 + c - 'a' : c >= '0' && c <= '9' ? 7 + c - '0' : c == ' ' ? 62 : 0;
+                proc.keyDown(key);
                 proc.keyTyped(text.charAt(i));
+                proc.keyUp(key);
             }
             return "typed: " + text;
         }

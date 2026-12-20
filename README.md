@@ -1,0 +1,58 @@
+# Wildermouth
+
+Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wildermyth/): the whole game by keyboard and speech, with support for the Omenroad and Armors and Skins DLC.
+
+## Keys
+
+| Key                    | Action                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| Arrow keys             | Move between controls, board tiles, lands                                     |
+| Tab / Shift+Tab        | Next / previous group                                                         |
+| Home / End             | First / last control of the group                                             |
+| Enter                  | Activate                                                                      |
+| Backspace              | Character sheet of the hero or foe in focus                                   |
+| Ctrl+Up / Ctrl+Down    | Review: further through the buffer / back toward its start                    |
+| Ctrl+Left / Ctrl+Right | Review: previous / next buffer                                                |
+| Period / Comma         | In a mission, next / previous target; with no ability in hand, next unit      |
+| F1                     | Every key that does something right now                                       |
+| Ctrl+Shift+M           | Mod menu: settings                                                            |
+| Letters                | Type-ahead search in menus; the game's own shortcuts on the map, in missions and in stories |
+| Escape                 | The game's own back or close                                                  |
+
+Two review buffers: **control** holds the focused thing and its details (tooltips, stats, what surrounds a tile), **log** holds what happened.
+
+## Screens
+
+### Missions
+
+Groups: the board, abilities, units and points of interest, and the turn (goals, End Turn, menu). Each tile says what stands on it, what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter.
+
+### Campaign map
+
+The arrows step from land to land; the next group is what can be done there. Then every place worth a visit, the heroes, and the calendar.
+
+### Stories
+
+Each panel is spoken as it appears; Enter brings the next. Earlier panels stay above to read again, and choices appear below.
+
+### Between chapters
+
+The workshop is a grid, a hero a row and a slot a column. Enter on a slot lists what could fill it; moving through that list shows each item's numbers and cost, and Enter makes it.
+
+### The Omenroad
+
+Right goes on along the road, Left goes back, Up and Down step between forks. Enter travels to a stop that is open.
+
+## Settings
+
+Every part of what is spoken can be turned off or reordered in the mod menu. Positions ("2 of 5") are off by default; turn them on there.
+
+## Building
+
+Requirements: JDK 21, Gradle, and the game installed. Its jars are compiled against directly; the path is `gameDir` in `gradle.properties`.
+
+```
+gradle build     # all modules and their tests
+.\deploy.ps1     # build, then install into the game folder; -Remove undoes it
+.\run-dev.ps1    # run the dev copy in game\sandbox with the dev server
+```

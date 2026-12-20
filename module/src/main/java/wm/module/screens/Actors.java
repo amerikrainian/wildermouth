@@ -57,9 +57,20 @@ public final class Actors {
     // Drawn between a value and what it becomes.
     private static final String ARROW = "\u2192";
 
-    private static boolean isArrow(Actor a) {
-        return a instanceof Image && ((Image) a).getDrawable() != null && Game.root() != null
-                && ((Image) a).getDrawable() == Game.root().skin.getDrawable("nextArrow");
+    // Drawn after an amount: by that much more, or less.
+    private static final String MORE = "\u2191";
+    private static final String LESS = "\u2193";
+
+    private static String arrow(Actor a) {
+        LegacyViewDependencies d = Game.root();
+        if (!(a instanceof Image) || ((Image) a).getDrawable() == null || d == null) {
+            return null;
+        }
+        Object drawn = ((Image) a).getDrawable();
+        com.badlogic.gdx.scenes.scene2d.ui.Skin scale = d.dataContext.getSkin(
+                com.worldwalkergames.legacy.context.ClientDataContext.Skins.SCALE);
+        return drawn == d.skin.getDrawable("nextArrow") ? ARROW : drawn == scale.getDrawable("arrowGreenUp") ? MORE
+                : drawn == scale.getDrawable("arrowRedDown") ? LESS : null;
     }
 
     /** The text one actor draws itself, cleaned; null for none. */
@@ -71,8 +82,8 @@ public final class Actors {
             raw = ((NiceLabel) a).getText().toString();
         } else if (a instanceof FancyText) {
             raw = ((FancyText) a).getText();
-        } else if (isArrow(a)) {
-            return ARROW;
+        } else if (arrow(a) != null) {
+            return arrow(a);
         }
         return clean(raw);
     }
@@ -122,7 +133,13 @@ public final class Actors {
     public static String join(List<String> parts) {
         StringBuilder sb = new StringBuilder();
         boolean becomes = false;
-        for (String p : parts) {
+        for (int i = 0; i < parts.size(); i++) {
+            String p = parts.get(i);
+            String next = i + 1 < parts.size() ? parts.get(i + 1) : null;
+            if (MORE.equals(next) || LESS.equals(next)) {
+                p = (MORE.equals(next) ? "+" : "-") + p;
+                i++;
+            }
             if (p.equals(ARROW)) {
                 becomes = sb.length() > 0;
                 continue;

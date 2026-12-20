@@ -7,6 +7,7 @@ Steps run in order in one call, each printing its answer:
     speech            what was spoken since the last `speech` (cursor kept in game/dev-cursor)
     in:VERB[*N]       press a key: up, enter, ctrl+up, type:abc, an action id (nav.DOWN)
     nav:NAME          a navigation action by name
+    goto:NAME         walk the current group by the arrows until the focused line starts with NAME
     eval:JAVA         evaluate Java on the render thread; eval:@FILE reads a file
     game:JAVA         the same, with `d` the current screen's LegacyViewDependencies; game:@FILE too
     wait:JAVA         wait (30 s) until the boolean expression holds
@@ -52,6 +53,37 @@ def speech(show: bool = True) -> str:
     return rest if show else ""
 
 
+def focused() -> str:
+    return next((l[2:] for l in call("/gui").splitlines() if l.startswith("> ")), "")
+
+
+def goto(name: str) -> str:
+    """Down the rows, trying the cells to the right of each."""
+    call("/input", "home")
+    seen = ""
+    for _ in range(80):
+        at = row = focused()
+        while not at.startswith(name):
+            call("/input", "right")
+            on = focused()
+            if on == at:
+                break
+            at = on
+        if at.startswith(name):
+            return "> " + at[:120]
+        while at != row:
+            call("/input", "left")
+            back = focused()
+            if back == at:
+                break
+            at = back
+        call("/input", "down")
+        if focused() == seen == row:
+            break
+        seen = row
+    return f"(no {name})"
+
+
 def step(s: str) -> str:
     name, _, arg = s.partition(":")
     if name == "speech":
@@ -64,6 +96,8 @@ def step(s: str) -> str:
         for _ in range(int(times or 1)):
             out = call("/input", verb)
         return out
+    if name == "goto":
+        return goto(arg)
     if name == "nav":
         return call("/nav", arg)
     if name == "eval":
