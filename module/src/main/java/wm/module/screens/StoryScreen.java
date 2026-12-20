@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
@@ -85,15 +87,30 @@ public final class StoryScreen extends AccessScreen {
         return 10 + level();
     }
 
-    /** The story's title, the first thing the dialog draws. */
+    /** The story's title, from the label the dialog draws it in. */
     @Override
     public String screenName() {
         PopUp dialog = dialog();
         if (!(dialog instanceof StoryDialog)) {
             return null;
         }
-        List<String> texts = Actors.texts(dialog.getDisplay());
-        return texts.isEmpty() ? null : texts.get(0);
+        LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
+        return title(dialog.getDisplay(), d.skin.get("dialogTitle", Label.LabelStyle.class));
+    }
+
+    private static String title(Actor a, Label.LabelStyle style) {
+        if (a instanceof Label && ((Label) a).getStyle() == style) {
+            return Actors.ownText(a);
+        }
+        if (a instanceof Group) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                String found = title(child, style);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /** The game's own keys work here: F skips, Z goes back, the digits choose. */
@@ -148,6 +165,7 @@ public final class StoryScreen extends AccessScreen {
                 "currentChoice") : null;
         if (choice != null && done != null && done) {
             List<ComicPanel> options = Comics.shown(choice);
+            b.pushContext(Actors.clean(d.gameStrings.ui("comics.chooseNextPanel")));
             for (int i = 0; i < options.size(); i++) {
                 ControlId id = ControlId.referenced(options.get(i), "option" + i);
                 b.addItem(id, option(options.get(i), d));
@@ -156,6 +174,7 @@ public final class StoryScreen extends AccessScreen {
                     nav.focusNode(id, true);
                 }
             }
+            b.popContext();
         }
 
         // Character sheets, Back, Skip; and the closing button once the story is read.
@@ -164,7 +183,8 @@ public final class StoryScreen extends AccessScreen {
             b.beginStop("controls");
             ActorNodes nodes = new ActorNodes(b, "controls");
             for (Actor child : controls.getChildren().toArray()) {
-                if (choice == null || !choice.isDescendantOf(child)) {
+                // "Choose:" heads the options; it is no control.
+                if (!(child instanceof Label) && (choice == null || !choice.isDescendantOf(child))) {
                     nodes.emit(child);
                 }
             }

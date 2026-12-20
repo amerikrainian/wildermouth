@@ -180,6 +180,9 @@ public final class GraphNavigator {
             if (!graph.rerender()) {
                 return; // nothing focusable this frame — retry
             }
+        }
+        // Also on the first render: a screen may ask for its landing while it builds.
+        if (graph.current() != null) {
             if (pendingFocus != null) {
                 // One retry frame for a target focused mid-build; a target
                 // that still isn't in the render was removed — drop it.

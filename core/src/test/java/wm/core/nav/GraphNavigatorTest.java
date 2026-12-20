@@ -93,6 +93,62 @@ class GraphNavigatorTest {
     }
 
     @Test
+    void aFocusRequestedWhileFirstBuildingIsTheLanding() {
+        Capture cap = new Capture();
+        final GraphNavigator nav = new GraphNavigator(cap.pipeline);
+        nav.attach(new ListScreen("alpha", "beta") {
+            private boolean asked;
+
+            @Override
+            public void build(GraphBuilder b) {
+                super.build(b);
+                if (!asked) {
+                    asked = true;
+                    nav.focusNode(ControlId.structural("beta"), false);
+                }
+            }
+        });
+        nav.ensureFocus();
+        nav.ensureFocus();
+        assertEquals(new ArrayList<String>(), cap.lines); // taken silently, as asked
+        assertEquals(ControlId.structural("beta"), nav.focusedId());
+    }
+
+    @Test
+    void focusHooksRunOnceOnArrivalAndOnceOnLeaving() {
+        final List<String> ran = new ArrayList<String>();
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        nav.attach(new ListScreen("alpha", "beta") {
+            @Override
+            public void build(GraphBuilder b) {
+                for (final String i : items) {
+                    NodeVtable vt = new NodeVtable();
+                    vt.announcements = Arrays.asList(NodeAnnouncement.of(i));
+                    vt.onFocus = new Runnable() {
+                        @Override
+                        public void run() {
+                            ran.add("+" + i);
+                        }
+                    };
+                    vt.onBlur = new Runnable() {
+                        @Override
+                        public void run() {
+                            ran.add("-" + i);
+                        }
+                    };
+                    b.addItem(ControlId.structural(i), vt);
+                }
+            }
+        });
+        nav.ensureFocus();
+        nav.ensureFocus();
+        nav.onAction(NavAction.DOWN);
+        nav.ensureFocus();
+        nav.attach(null);
+        assertEquals(Arrays.asList("+alpha", "-alpha", "+beta", "-beta"), ran);
+    }
+
+    @Test
     void theFocusedSubjectIsWhatTheFocusedControlConcerns() {
         GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
         final Object ranger = new Object();
