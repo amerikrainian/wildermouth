@@ -94,7 +94,9 @@ final class Comics {
     }
 
     private static String name(ComicPanel.ActorSlot slot, LegacyViewDependencies d) {
-        if (slot.overrideNameTag != null && Actors.clean(slot.overrideNameTag) != null) {
+        // An override counts only where it is drawn: undrawn ones hold leftovers of the author's.
+        if (slot.nameTag != null && slot.nameTag != ComicPanel.Corner.none
+                && Actors.clean(slot.overrideNameTag) != null) {
             return Actors.clean(slot.overrideNameTag);
         }
         // Named even where the panel draws no tag: the bubble points at a face the reader knows.
