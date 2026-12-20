@@ -263,6 +263,74 @@ public final class PopupScreen extends AccessScreen {
         b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("gear", name)), vt);
     }
 
+    /** The foe cards drawn: each kind of foe once, how many where more than one, then its card; side by side. */
+    private static void foes(GraphBuilder b, IPopUp p, List<List<Blocks.Item>> rows) {
+        // Read from the cards themselves: laid out side by side, their words come joined into one line.
+        List<com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl> cards =
+                new ArrayList<com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl>();
+        cards(p.getDisplay(), cards);
+        java.util.Map<String, List<Actor>> kinds = new java.util.LinkedHashMap<String, List<Actor>>();
+        for (com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl card : cards) {
+            String line = Comics.line(card.getPanel(),
+                    Game.<LegacyViewDependencies>field(card, com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl.class,
+                            "dependencies"));
+            if (line != null) {
+                if (!kinds.containsKey(line)) {
+                    kinds.put(line, new ArrayList<Actor>());
+                }
+                kinds.get(line).add(card);
+            }
+        }
+        if (kinds.isEmpty()) {
+            return;
+        }
+        for (java.util.Iterator<List<Blocks.Item>> it = rows.iterator(); it.hasNext();) {
+            List<Blocks.Item> row = it.next();
+            for (java.util.Iterator<Blocks.Item> item = row.iterator(); item.hasNext();) {
+                if (item.next().actor instanceof com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl) {
+                    item.remove();
+                }
+            }
+            if (row.isEmpty()) {
+                it.remove();
+            }
+        }
+        b.startRow();
+        for (java.util.Map.Entry<String, List<Actor>> kind : kinds.entrySet()) {
+            final Actor card = kind.getValue().get(0);
+            String line = kind.getKey();
+            int comma = line.indexOf(", ");
+            String who = comma < 0 ? line : line.substring(0, comma);
+            int n = kind.getValue().size();
+            String counted = n == 1 ? line
+                    : Loc.get("ui", "cards.count", "who", who, "n", n) + (comma < 0 ? "" : line.substring(comma));
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = wm.core.graph.ControlTypes.TEXT;
+            vt.announcements = java.util.Arrays.asList(ActorNodes.part(counted, wm.core.graph.AnnouncementKinds.LABEL));
+            vt.details = new Supplier<List<String>>() {
+                @Override
+                public List<String> get() {
+                    return Actors.tooltip(card);
+                }
+            };
+            b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("foe", line)), vt);
+        }
+        b.endRow();
+    }
+
+    private static void cards(Actor a, List<com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl> out) {
+        if (a == null || !Actors.shown(a)) {
+            return;
+        }
+        if (a instanceof com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl) {
+            out.add((com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl) a);
+        } else if (a instanceof com.badlogic.gdx.scenes.scene2d.Group) {
+            for (Actor child : ((com.badlogic.gdx.scenes.scene2d.Group) a).getChildren().toArray()) {
+                cards(child, out);
+            }
+        }
+    }
+
     // "+2, Damage, 6" or "Damage, 6": a number of an item, with what it changes by.
     private static final java.util.regex.Pattern STAT = java.util.regex.Pattern.compile(
             "(?:([-+][0-9.]+), )?(.+), ([-+]?[0-9.]+)");
@@ -505,6 +573,9 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.ReplaceItemPopup) {
             claim(b, p, rows);
+        }
+        if (p instanceof com.worldwalkergames.legacy.game.mission.MissionCardDrawPopup) {
+            foes(b, p, rows);
         }
         if (p instanceof DungeonModeProgressionPopup) {
             OdeNodes.emit(b, (DungeonModeProgressionPopup) p);

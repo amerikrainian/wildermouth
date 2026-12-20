@@ -250,6 +250,7 @@
   "points.category": "{name}, {n}",
   "points.snap_on": "Auto-snap on",
   "points.snap_off": "Auto-snap off",
+  "cards.count": "{who} x{n}",
   "help.hero": "Go to the hero in hand",
   "help.points.snap": "Toggle auto-snap to points of interest",
   "help.points.go": "Go to the point of interest last heard",
