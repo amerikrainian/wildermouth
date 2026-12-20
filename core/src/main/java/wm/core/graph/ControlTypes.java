@@ -46,6 +46,8 @@ public final class ControlTypes {
     public static final ControlType SLIDER = make("slider", true);
     public static final ControlType RADIO = make("radio_button", true);
     public static final ControlType TAB = make("tab", true);
+    /** One of a list whose choice shows beside it: opens as focus lands on it, as a tab does, with no role word. */
+    public static final ControlType CHOICE = make("choice", false);
     public static final ControlType GROUP = make("group", true);
     public static final ControlType TEXT = make("text", false);
     /** A value chosen from a list Enter opens. */
@@ -54,5 +56,5 @@ public final class ControlTypes {
     public static final ControlType TEXT_FIELD = make("text_field", true);
 
     public static final List<ControlType> ALL = Arrays.asList(
-            BUTTON, TOGGLE, SLIDER, RADIO, TAB, GROUP, TEXT, DROPDOWN, TEXT_FIELD);
+            BUTTON, TOGGLE, SLIDER, RADIO, TAB, CHOICE, GROUP, TEXT, DROPDOWN, TEXT_FIELD);
 }

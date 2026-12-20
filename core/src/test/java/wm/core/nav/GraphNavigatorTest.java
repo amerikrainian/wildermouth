@@ -215,6 +215,37 @@ class GraphNavigatorTest {
     }
 
     @Test
+    void movingOntoAListChoiceOpensItAndItHasNoRoleWord() {
+        Capture cap = new Capture();
+        GraphNavigator nav = new GraphNavigator(cap.pipeline);
+        final List<String> opened = new ArrayList<String>();
+        nav.attach(new ListScreen("Health", "Speed") {
+            @Override
+            public void build(GraphBuilder b) {
+                for (final String i : items) {
+                    NodeVtable vt = new NodeVtable();
+                    vt.controlType = wm.core.graph.ControlTypes.CHOICE;
+                    vt.announcements = Arrays.asList(NodeAnnouncement.of(i));
+                    vt.onActivate = new Runnable() {
+                        @Override
+                        public void run() {
+                            opened.add(i);
+                        }
+                    };
+                    b.addItem(ControlId.structural(i), vt);
+                }
+            }
+        });
+        nav.ensureFocus();
+        assertTrue(opened.isEmpty()); // landing opens nothing
+        nav.onAction(NavAction.DOWN);
+        assertEquals(Arrays.asList("Speed"), opened);
+        for (String line : cap.lines) {
+            assertTrue(!line.contains("choice"), line);
+        }
+    }
+
+    @Test
     void movingOntoATabOpensItAndNoTabSaysSelected() {
         Capture cap = new Capture();
         GraphNavigator nav = new GraphNavigator(cap.pipeline);

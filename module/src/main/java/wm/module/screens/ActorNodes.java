@@ -11,17 +11,24 @@ import java.util.function.Supplier;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.Selection;
 import com.badlogic.gdx.utils.Array;
+import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
+import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
+import com.worldwalkergames.ui.AutoSwapDrawable;
 import com.worldwalkergames.ui.Dropdown;
+import com.worldwalkergames.ui.FancyImageButton;
 import com.worldwalkergames.ui.NiceButtonBase;
 import com.worldwalkergames.ui.NiceCheckBox;
 
+import wm.contracts.WmLog;
 import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
 import wm.core.graph.ControlId;
@@ -109,9 +116,40 @@ final class ActorNodes {
         String text = Actors.joined(a);
         if (text == null) {
             List<String> tip = Actors.tooltip(a);
-            text = tip.isEmpty() ? null : tip.get(0);
+            text = tip.isEmpty() ? picture(a) : tip.get(0);
         }
         return text;
+    }
+
+    private static final java.util.Set<String> UNNAMED = new java.util.HashSet<String>();
+
+    private static String image(Actor a) {
+        if (a instanceof Image && ((Image) a).getDrawable() instanceof AutoSwapDrawable) {
+            return ((AutoSwapDrawable) ((Image) a).getDrawable()).bestName();
+        }
+        if (a instanceof Group) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                String found = image(child);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    // A button that is only a picture, by the picture's own name.
+    private static String picture(Actor a) {
+        String image = a instanceof FancyImageButton ? ((FancyImageButton) a).getPresenceKey() : image(a);
+        if (image == null) {
+            return null;
+        }
+        String name = image.endsWith("2x") ? image.substring(0, image.length() - 2) : image;
+        String said = Loc.getOrDefault("ui", "picture." + name, null);
+        if (said == null && UNNAMED.add(name)) {
+            WmLog.info("picture without a name: " + name);
+        }
+        return said;
     }
 
     static NodeAnnouncement part(final String text, String kind) {
@@ -147,6 +185,10 @@ final class ActorNodes {
             value = field(vt, (TextField) a);
         } else if (a instanceof Dropdown || a instanceof FilteredDropdown) {
             value = dropdown(vt, a, label);
+        } else if (a instanceof SwatchGridDropdown) {
+            value = swatches(vt, (SwatchGridDropdown) a, label);
+        } else if (a instanceof ColorPickerDropdown) {
+            value = colours(vt, (ColorPickerDropdown) a, label);
         } else if (a instanceof Slider) {
             value = slider(vt, (Slider) a);
         } else if (a instanceof ExactSlider) {
@@ -161,7 +203,7 @@ final class ActorNodes {
             };
             vt.stateText = value;
         } else if (isTab(a)) {
-            vt.controlType = ControlTypes.TAB;
+            vt.controlType = isPageTab(a) ? ControlTypes.TAB : ControlTypes.CHOICE;
             vt.selected = new BooleanSupplier() {
                 @Override
                 public boolean getAsBoolean() {
@@ -180,6 +222,11 @@ final class ActorNodes {
         }, AnnouncementKinds.ENABLED));
         vt.announcements = parts;
         return vt;
+    }
+
+    /** A tab that turns the page, not a row of a list that fills the panel beside it. */
+    static boolean isPageTab(Actor a) {
+        return isTab(a) && ((NiceButtonBase) a).getStyle().fancyStyle == NiceButtonBase.FancyButtonStyle.lightTab;
     }
 
     static boolean isTab(Actor a) {
@@ -272,6 +319,67 @@ final class ActorNodes {
                         selection.choose(items.get(index));
                     }
                 }, value);
+            }
+        };
+        return value;
+    }
+
+    // A grid of pictures: they have no names, so a number in the grid's own order.
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Supplier<String> swatches(NodeVtable vt, final SwatchGridDropdown a, final String name) {
+        final Array items = Game.field(a, SwatchGridDropdown.class, "items");
+        final Supplier<String> value = new Supplier<String>() {
+            @Override
+            public String get() {
+                int at = items.indexOf(a.getSelectedItem(), true);
+                return at < 0 ? null : String.valueOf(at + 1);
+            }
+        };
+        List<String> labels = new ArrayList<String>();
+        for (int i = 0; i < items.size; i++) {
+            labels.add(String.valueOf(i + 1));
+        }
+        return pick(vt, a, name, labels, value, new IntConsumer() {
+            @Override
+            public void accept(int index) {
+                a.setSelectedItem(items.get(index));
+                a.userSelectionChanged.dispatch(items.get(index));
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Supplier<String> colours(NodeVtable vt, final ColorPickerDropdown a, final String name) {
+        final Array<com.worldwalkergames.render.FColor> swatches = Game.field(a,
+                ColorPickerDropdown.class, "swatches");
+        final Supplier<String> value = new Supplier<String>() {
+            @Override
+            public String get() {
+                return Colours.name(a.getSelectedColor());
+            }
+        };
+        List<String> labels = new ArrayList<String>();
+        for (int i = 0; i < swatches.size; i++) {
+            labels.add(Colours.name(swatches.get(i)));
+        }
+        return pick(vt, a, name, labels, value, new IntConsumer() {
+            @Override
+            public void accept(int index) {
+                a.setSelectedColor(swatches.get(index));
+                a.userSelectionChanged.dispatch(swatches.get(index));
+            }
+        });
+    }
+
+    private static Supplier<String> pick(NodeVtable vt, final Actor a, final String name, final List<String> labels,
+            final Supplier<String> value, final IntConsumer choose) {
+        vt.controlType = ControlTypes.DROPDOWN;
+        vt.onActivate = labels.isEmpty() ? null : new Runnable() {
+            @Override
+            public void run() {
+                if (!Actors.isDisabled(a)) {
+                    DropdownScreen.open(name, labels, labels.indexOf(value.get()), choose, value);
+                }
             }
         };
         return value;

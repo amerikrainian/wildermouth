@@ -758,7 +758,8 @@ public final class GraphNavigator {
     // is already open, by {@link KeyGraph#isSelected}.
     private void followSelection() {
         GraphNode node = graph.currentNode();
-        if (node == null || node.vtable.controlType != wm.core.graph.ControlTypes.TAB
+        if (node == null || (node.vtable.controlType != wm.core.graph.ControlTypes.TAB
+                && node.vtable.controlType != wm.core.graph.ControlTypes.CHOICE)
                 || node.vtable.onActivate == null || KeyGraph.isSelected(node)) {
             return;
         }

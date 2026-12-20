@@ -13,9 +13,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.SnapshotArray;
+import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
+import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.ui.Dropdown;
+
+import wm.core.loc.Loc;
 
 /**
  * What a piece of the game's UI holds, as rows of items, read from its
@@ -48,7 +52,34 @@ final class Blocks {
         } else {
             walk(root, rows);
         }
-        return rows;
+        return captioned(rows);
+    }
+
+    private static boolean allControls(List<Item> row) {
+        for (Item item : row) {
+            if (!item.control) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // A line standing over a lone control (or one heading a row of them) that draws no name of its own
+    // is that control's caption.
+    private static List<List<Item>> captioned(List<List<Item>> rows) {
+        List<List<Item>> out = new ArrayList<List<Item>>();
+        for (List<Item> row : rows) {
+            Item only = row.size() == 1 || allControls(row) ? row.get(0) : null;
+            List<Item> above = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (only != null && only.control && only.text == null && valued(only.actor) && above != null && above.size() == 1
+                    && !above.get(0).control && above.get(0).text.indexOf('\n') < 0) {
+                only.text = above.get(0).text;
+                out.set(out.size() - 1, row);
+            } else {
+                out.add(row);
+            }
+        }
+        return out;
     }
 
     /** The texts alone, a line per row. */
@@ -81,7 +112,8 @@ final class Blocks {
 
     private static boolean valued(Actor a) {
         return a instanceof Slider || a instanceof ExactSlider || a instanceof Dropdown
-                || a instanceof FilteredDropdown || a instanceof TextField;
+                || a instanceof FilteredDropdown || a instanceof TextField || a instanceof SwatchGridDropdown
+                || a instanceof ColorPickerDropdown;
     }
 
     static boolean isControl(Actor a) {
@@ -184,6 +216,9 @@ final class Blocks {
             } else if (last != null && !last.control && item.text == null && nameless(item.actor)) {
                 item.text = last.text;
                 merged.set(merged.size() - 1, item);
+            } else if (last != null && !item.control && last.text != null
+                    && (last.actor instanceof Slider || last.actor instanceof ExactSlider)) {
+                last.text = Loc.get("ui", "label.between", "a", last.text, "b", item.text); // a word at each end
             } else {
                 merged.add(item);
             }

@@ -118,7 +118,7 @@ public final class PopupScreen extends AccessScreen {
         for (List<Blocks.Item> row : rows) {
             boolean all = true;
             for (Blocks.Item item : row) {
-                all &= item.control && ActorNodes.isTab(item.actor);
+                all &= item.control && ActorNodes.isPageTab(item.actor);
             }
             if (all) {
                 tabs.add(row);
@@ -127,7 +127,13 @@ public final class PopupScreen extends AccessScreen {
         if (tabs.size() + (tabs.isEmpty() ? 0 : tabs.get(0).size()) > 2 && tabs.size() < rows.size()) {
             rows.removeAll(tabs);
             b.beginStop("tabs");
-            new ActorNodes(b, "tabs").emit(tabs);
+            // However many stand side by side on the page, one after another here.
+            ActorNodes nodes = new ActorNodes(b, "tabs");
+            for (List<Blocks.Item> row : tabs) {
+                for (Blocks.Item item : row) {
+                    nodes.emit(item);
+                }
+            }
             b.beginStop("page");
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
