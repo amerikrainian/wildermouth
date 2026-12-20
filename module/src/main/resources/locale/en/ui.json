@@ -157,5 +157,12 @@
   "help.target.prev": "Previous target or enemy",
   "key.period": "Period",
   "key.comma": "Comma",
-  "battle.landmarks": "Points of interest"
+  "battle.landmarks": "Points of interest",
+  "screen.overland": "Map",
+  "overland.places": "Places",
+  "overland.unscouted": "unscouted",
+  "overland.infested": "infested",
+  "overland.incursion": "incursion coming",
+  "overland.advance": "Let time pass",
+  "overland.stop": "Stop time"
 }

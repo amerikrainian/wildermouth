@@ -9,12 +9,9 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
-import com.worldwalkergames.legacy.game.action.PotentialAction;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.common.ui.AbilityBar;
-import com.worldwalkergames.legacy.game.common.ui.AbilityButton;
-import com.worldwalkergames.legacy.game.common.ui.AbilityTooltip;
 import com.worldwalkergames.legacy.game.common.ui.UnitPortraits;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.Turns;
@@ -121,7 +118,14 @@ public final class BattleScreen extends AccessScreen {
         Board board = Board.of(d);
         board(b, d, board);
         MissionHud hud = hud();
-        abilities(b, d, Game.<AbilityBar>field(hud, MissionHud.class, "abilityBar"));
+        final LegacyViewDependencies deps = d;
+        AbilityNodes.emit(b, d, Game.<AbilityBar>field(hud, MissionHud.class, "abilityBar"),
+                new AbilityNodes.Chosen() {
+                    @Override
+                    public void chosen(UISelectionState selection) {
+                        aim(deps);
+                    }
+                });
         units(b, d, Game.<UnitPortraits>field(hud, MissionHud.class, "unitPortraits"));
         turn(b, d, hud);
     }
@@ -254,89 +258,8 @@ public final class BattleScreen extends AccessScreen {
         nav.focusNode(tileId(tx, ty), true, true);
     }
 
-    // ---- the abilities of the hero in hand ----
-
-    private void abilities(GraphBuilder b, final LegacyViewDependencies d, AbilityBar bar) {
-        Array<AbilityButton> buttons = bar == null ? null : Game.<Array<AbilityButton>>field(bar, AbilityBar.class,
-                "buttons");
-        if (buttons == null || buttons.size == 0) {
-            return;
-        }
-        b.beginStop("abilities");
-        for (int i = 0; i < buttons.size; i++) {
-            AbilityButton button = buttons.get(i);
-            String id = button.getPotentialAction().getEffectId();
-            b.addItem(ControlId.structural(CompositeKey.of("ability", id, i)), ability(d, button));
-        }
-    }
-
-    private NodeVtable ability(final LegacyViewDependencies d, final AbilityButton button) {
-        final PotentialAction action = button.getPotentialAction();
-        NodeVtable vt = new NodeVtable();
-        vt.controlType = ControlTypes.BUTTON;
-        final Entity self = d.entities.entity(action.getFirstEntity(
-                com.worldwalkergames.legacy.game.model.effect.Role.self));
-        vt.announcements = Arrays.asList(
-                NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return abilityName(d, action);
-                    }
-                }, AnnouncementKinds.LABEL),
-                NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return self == null || action.effect.verb
-                                != com.worldwalkergames.legacy.game.model.effect.Effect.Verb.ATTACK ? null
-                                : Actors.clean(d.gameStrings.getAttackStats(d.entities, self, action.effect, null,
-                                        false));
-                    }
-                }, AnnouncementKinds.VALUE),
-                NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        UISelectionState s = UISelectionState.any(d.entities);
-                        return s != null && action.equals(s.getSelectedAction()) ? Loc.get("ui", "state.selected")
-                                : null;
-                    }
-                }, AnnouncementKinds.SELECTED),
-                NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return button.isEnabled() ? null : Loc.get("ui", "state.unavailable");
-                    }
-                }, AnnouncementKinds.ENABLED));
-        vt.details = new Supplier<List<String>>() {
-            @Override
-            public List<String> get() {
-                AbilityTooltip tip = new AbilityTooltip(d);
-                tip.setTargetAction(action);
-                return Actors.lines(tip);
-            }
-        };
-        vt.onActivate = new Runnable() {
-            @Override
-            public void run() {
-                choose(d, button);
-            }
-        };
-        return vt;
-    }
-
-    static String abilityName(LegacyViewDependencies d, PotentialAction action) {
-        return Actors.clean(d.gameStrings.abilityLongName(action.effect, d.entities, action));
-    }
-
-    // The ability button's click; one that wants a tile next takes the player to the board, on the nearest.
-    private void choose(LegacyViewDependencies d, AbilityButton button) {
-        if (!button.isEnabled()) {
-            return;
-        }
-        Actors.click(button);
-        UISelectionState s = UISelectionState.any(d.entities);
-        if (s == null || s.targetMode != UISelectionState.AbilityTargetMode.MAP) {
-            return;
-        }
+    // An ability that wants a tile takes the player to the board, on its nearest target.
+    private void aim(LegacyViewDependencies d) {
         List<int[]> targets = Board.of(d).targets(x, y);
         if (targets.isEmpty()) {
             nav.focusNode(tileId(x, y), true);
@@ -465,18 +388,8 @@ public final class BattleScreen extends AccessScreen {
         }
         for (final Objective goal : Objective.all(d.entities)) {
             if (goal.type == GameType.MISSION && goal.visible) {
-                NodeVtable vt = new NodeVtable();
-                vt.controlType = ControlTypes.TEXT;
-                vt.announcements = Arrays.asList(ActorNodes.part(
-                        Actors.clean(d.gameStrings.objectiveName(d.entities, goal)), AnnouncementKinds.LABEL));
-                vt.details = new Supplier<List<String>>() {
-                    @Override
-                    public List<String> get() {
-                        String text = Actors.clean(d.gameStrings.objectiveDescription(d.entities, goal));
-                        return text == null ? new ArrayList<String>() : Arrays.asList(text.split("\n"));
-                    }
-                };
-                b.addItem(ControlId.referenced(goal, CompositeKey.of("goal", goal.objectiveId)), vt);
+                b.addItem(ControlId.referenced(goal, CompositeKey.of("goal", goal.objectiveId)),
+                        OverlandScreen.goal(d, goal));
             }
         }
         Actor undo = Game.field(hud, MissionHud.class, "undoButton");

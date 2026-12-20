@@ -15,7 +15,8 @@ import wm.module.Game;
  * predictions are all the game's own code, with no mouse position involved.
  *
  * <p>It stands first among the world's input consumers and hands the rest its
- * controller for that pass; the game's own mouse or gamepad mode is left as
+ * controller for that pass (the campaign's map has a gamepad cursor of the
+ * same kind, a land); the game's own mouse or gamepad mode is left as
  * it is everywhere else.</p>
  */
 public final class VirtualPad implements IWorldInputConsumer {
@@ -46,6 +47,7 @@ public final class VirtualPad implements IWorldInputConsumer {
         press = false;
         pad.missionCursorX = Integer.MIN_VALUE;
         pad.missionCursorY = Integer.MIN_VALUE;
+        pad.selectedTileOrBorder = null;
         if (next != null) {
             next.consumers.add(this, FIRST);
         }
@@ -89,6 +91,15 @@ public final class VirtualPad implements IWorldInputConsumer {
             pad.missionCursorY = y;
             moved = true;
         }
+    }
+
+    /** The land or border the campaign's gamepad stands on; null before the map has taken its first step. */
+    public com.worldwalkergames.engine.EID land() {
+        return pad.selectedTileOrBorder;
+    }
+
+    public NiceController controller() {
+        return pad;
     }
 
     /** Press the action button on the next pass: what a click on the cursor's tile does. */

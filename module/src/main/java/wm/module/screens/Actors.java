@@ -112,6 +112,27 @@ public final class Actors {
         return sb.toString();
     }
 
+    /** A panel's words without its buttons', whatever it has faded to: one fading in is already worth hearing. */
+    public static List<String> prose(Actor a) {
+        List<String> out = new ArrayList<String>();
+        prose(a, out);
+        return out;
+    }
+
+    private static void prose(Actor a, List<String> out) {
+        if (!a.isVisible() || a instanceof NiceButtonBase || a instanceof Button) {
+            return;
+        }
+        String own = ownText(a);
+        if (own != null) {
+            out.add(own);
+        } else if (a instanceof Group) {
+            for (Actor child : ((Group) a).getChildren().toArray()) {
+                prose(child, out);
+            }
+        }
+    }
+
     /** The texts of a panel built off the page, a line per row: a tooltip of the game's made to be read. */
     public static List<String> lines(Actor a) {
         return Blocks.lines(a);

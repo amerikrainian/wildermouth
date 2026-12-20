@@ -67,6 +67,15 @@ public final class Units {
         return Loc.get("ui", left == 1 ? "unit.action" : "unit.actions", "n", left);
     }
 
+    /** The game's own tooltip for it, abilities and all, a line each. */
+    public static List<String> tooltip(LegacyViewDependencies d, Entity e,
+            com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode mode) {
+        com.worldwalkergames.legacy.game.common.ui.EntityTooltip tip =
+                new com.worldwalkergames.legacy.game.common.ui.EntityTooltip(d, mode);
+        tip.setCharacter(e);
+        return Actors.lines(tip);
+    }
+
     /** One line: name, vitals, and for the player's own the actions left. */
     public static String line(LegacyViewDependencies d, Entity e) {
         List<String> parts = new ArrayList<String>();

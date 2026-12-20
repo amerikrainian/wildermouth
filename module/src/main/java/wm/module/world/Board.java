@@ -322,11 +322,8 @@ public final class Board {
         List<String> out = new ArrayList<String>();
         Entity e = subject(x, y);
         if (e != null) {
-            com.worldwalkergames.legacy.game.common.ui.EntityTooltip tip =
-                    new com.worldwalkergames.legacy.game.common.ui.EntityTooltip(d,
-                            com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission);
-            tip.setCharacter(e);
-            out.addAll(Actors.lines(tip));
+            out.addAll(Units.tooltip(d, e,
+                    com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
         }
         // What stands beside it: cover, walls, whoever is adjacent.
         String[] sides = {"board.up", "board.right", "board.down", "board.left"};

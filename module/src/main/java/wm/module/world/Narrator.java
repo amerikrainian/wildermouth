@@ -1,10 +1,19 @@
 package wm.module.world;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.control.PlayerFacingEventLog;
+import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
+import com.worldwalkergames.legacy.editor.FlashDungeonAchievementUnlocked;
+import com.worldwalkergames.legacy.editor.FlashValidationError;
 
 import wm.core.buffers.EventLog;
 import wm.module.Game;
@@ -36,6 +45,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
 
     public void tick() {
         LegacyViewDependencies d = Game.root();
+        notices(d);
         PlayerFacingEventLog now = d == null || d.context == null ? null : d.context.logs;
         if (now == log) {
             return;
@@ -46,6 +56,34 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             catchingUp = true; // subscribing replays everything logged so far
             log.subscribe(this);
             catchingUp = false;
+        }
+    }
+
+    // ---- what the game floats over the page: tips, warnings, refusals, achievements ----
+
+    private final Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+
+    private void notices(LegacyViewDependencies d) {
+        if (d == null || d.popUpManager == null || d.notificationManager == null) {
+            return;
+        }
+        List<Actor> up = new ArrayList<Actor>();
+        for (int i = 0; i < d.notificationManager.displays.size; i++) {
+            up.add(d.notificationManager.displays.get(i));
+        }
+        for (Actor a : d.popUpManager.getStage().getRoot().getChildren().toArray()) {
+            if (a instanceof FlashValidationError || a instanceof FlashAchievementUnlocked
+                    || a instanceof FlashDungeonAchievementUnlocked) {
+                up.add(a);
+            }
+        }
+        seen.retainAll(up);
+        for (Actor a : up) {
+            List<String> lines = seen.contains(a) ? null : Actors.prose(a);
+            if (lines != null && !lines.isEmpty()) {
+                seen.add(a); // one still being built has no words yet and is asked again
+                events.say(EventParts.NOTICE, Actors.join(lines), false);
+            }
         }
     }
 

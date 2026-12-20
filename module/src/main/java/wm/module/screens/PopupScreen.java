@@ -1,6 +1,8 @@
 package wm.module.screens;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
@@ -52,12 +54,27 @@ public final class PopupScreen extends AccessScreen {
     @Override
     public String screenName() {
         IPopUp p = popup();
-        // A message box is its text, which focus lands on.
+        // A message box is its question, said whole; focus lands on the answers.
         if (p instanceof MessageBoxDialog) {
-            return null;
+            List<String> said = new ArrayList<String>();
+            for (List<Blocks.Item> row : Blocks.of(p.getDisplay())) {
+                if (!holdsControl(row)) {
+                    said.add(row.get(0).text);
+                }
+            }
+            return said.isEmpty() ? null : Actors.join(said);
         }
         List<String> texts = Actors.texts(p.getDisplay());
         return texts.isEmpty() ? null : texts.get(0);
+    }
+
+    private static boolean holdsControl(List<Blocks.Item> row) {
+        for (Blocks.Item item : row) {
+            if (item.control) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -67,6 +84,30 @@ public final class PopupScreen extends AccessScreen {
             return;
         }
         List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay());
+        if (p instanceof MessageBoxDialog) {
+            List<List<Blocks.Item>> answers = new ArrayList<List<Blocks.Item>>();
+            for (List<Blocks.Item> row : rows) {
+                if (holdsControl(row)) {
+                    answers.add(row);
+                }
+            }
+            if (!answers.isEmpty()) {
+                b.pushContext("box", new Supplier<String>() {
+                    @Override
+                    public String get() {
+                        return null; // the question was the screen's name; it stays there to review
+                    }
+                });
+                new ActorNodes(b, "box").emit(answers);
+                b.popContext();
+                for (List<Blocks.Item> row : rows) {
+                    if (!holdsControl(row)) {
+                        new ActorNodes(b, "text").emit(java.util.Collections.singletonList(row));
+                    }
+                }
+                return;
+            }
+        }
         // The title is the screen's name, said as it opens.
         if (rows.size() > 1 && rows.get(0).size() == 1 && !rows.get(0).get(0).control
                 && rows.get(0).get(0).text.equals(screenName())) {

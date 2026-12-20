@@ -18,6 +18,7 @@ import wm.module.screens.BattleScreen;
 import wm.module.screens.DropdownScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
+import wm.module.screens.OverlandScreen;
 import wm.module.screens.PopupScreen;
 import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
@@ -65,6 +66,7 @@ public class WmModule implements ModModule {
         screens.register(new RootMenuNodes());
         battle = new BattleScreen(nav, pad);
         screens.register(battle);
+        screens.register(new OverlandScreen(nav, pad));
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level));
         }
@@ -101,7 +103,7 @@ public class WmModule implements ModModule {
             host.speech().speak(Loc.get("ui", "greeting", "version", ModVersion.current()), false);
         }
         reassertInput();
-        pad.attach(BattleScreen.mission());
+        pad.attach(BattleScreen.mission() != null ? BattleScreen.mission() : OverlandScreen.campaign());
         narrator.tick(); // what happened, ahead of the focus it moves
         screens.tick();
         help.tick();
