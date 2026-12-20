@@ -33,12 +33,14 @@ public final class ModSettings {
     public final Settings settings;
     public final Announcements announcements;
     public final BoolSetting checkUpdates;
+    public final BoolSetting snapToPoints;
 
     private ModSettings() {
         CategorySetting root = new CategorySetting("settings", Setting.loc("menu.settings"));
         CategorySetting general = root.add(new CategorySetting("general", Setting.loc("settings.general")));
         general.sortPriority = -1;
         checkUpdates = general.add(new BoolSetting("check_updates", Setting.loc("settings.check_updates"), true));
+        snapToPoints = general.add(new BoolSetting("snap_to_points", Setting.loc("settings.snap_to_points"), true));
         announcements = new Announcements(root);
         Readouts.declare(announcements);
         settings = new Settings(root);

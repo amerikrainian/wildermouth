@@ -123,6 +123,9 @@ final class WmInput implements InputProcessor {
         boolean owns = screens.ownsKeyboard();
         // An overlay of the mod's own keeps every key from the game beneath.
         boolean exclusive = owns && screens.current().exclusive();
+        if (action != null && action.elsewhere() != null && !action.isAvailable()) {
+            action = keys.find("nav." + action.elsewhere().name());
+        }
         if (action == null) {
             return exclusive;
         }

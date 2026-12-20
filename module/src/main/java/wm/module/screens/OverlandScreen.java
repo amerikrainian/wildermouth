@@ -2,14 +2,11 @@ package wm.module.screens;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
-import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.EID;
@@ -43,6 +40,7 @@ import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.KeyOffer;
 import wm.core.nav.NavAction;
+import wm.core.nav.PointCycle;
 import wm.module.Game;
 import wm.module.world.Lands;
 import wm.module.world.Units;
@@ -53,11 +51,11 @@ import wm.module.world.VirtualPad;
  * (the arrows to the four main ones); where several do, a list of them opens,
  * and the opposite key always leads back. With Shift they stop on the river or
  * range between, where a bridge or pass could go. Standing on a land selects
- * it, so the next stop is what can be done there. Then every land worth a
- * visit by what is there, the heroes, and the calendar with its goals,
- * countdowns and stores.
+ * it, so the next stop is what can be done there. Then the heroes, and the
+ * calendar with its goals, countdowns and stores. Every land worth a visit is a
+ * point of interest, stepped through by keys of its own.
  */
-public final class OverlandScreen extends AccessScreen {
+public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private static final Object MAP = "map";
     private static final Object CHOICE = "ways";
     /** The key for each of the eight ways, clockwise from north. */
@@ -150,7 +148,6 @@ public final class OverlandScreen extends AccessScreen {
                 nav.focusNode(landId(here), true);
             }
         }, landId(here));
-        places(b, d);
         heroes(b, d);
         calendar(b, d);
     }
@@ -228,6 +225,7 @@ public final class OverlandScreen extends AccessScreen {
 
     private void arrive(LegacyViewDependencies d, EID to, String crossing) {
         choosingFrom = null;
+        cameTo = null;
         abilities.leave();
         go(d, to);
         nav.focusNode(landId(to), true, true, crossing);
@@ -381,7 +379,14 @@ public final class OverlandScreen extends AccessScreen {
             }
         }, AnnouncementKinds.LABEL);
         line.live = true;
-        vt.announcements = Arrays.asList(line, terrain(d, id), NodeAnnouncement.kinded(new Supplier<String>() {
+        NodeAnnouncement whereabouts = NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return id.equals(cameTo) && points.from() != null ? Lands.whereabouts(d, points.from(), id) : null;
+            }
+        }, AnnouncementKinds.VALUE);
+        vt.announcements = Arrays.asList(line, whereabouts, terrain(d, id),
+                NodeAnnouncement.kinded(new Supplier<String>() {
             @Override
             public String get() {
                 return Lands.exits(d, id);
@@ -431,69 +436,71 @@ public final class OverlandScreen extends AccessScreen {
                 pad.controller(), id, aiming(d));
     }
 
-    // ---- every land worth a visit, by what is there ----
+    // ---- points of interest: every land worth a visit, by what is there ----
 
-    private void places(GraphBuilder b, final LegacyViewDependencies d) {
-        Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
-        Map<EID, String> goals = Lands.goals(d);
-        OverlandTile from = OverlandTile.best(d.entities, here);
-        final Vector2 at = from == null ? new Vector2() : from.nodeLocation;
-        b.beginStop("places");
-        b.pushContext(Loc.get("ui", "overland.places"));
-        for (Lands.Interest why : Lands.Interest.values()) {
-            List<OverlandTile> lands = new ArrayList<OverlandTile>();
-            for (int i = 0; i < all.size; i++) {
-                if (Lands.of(why, all.get(i), goals)) {
-                    lands.add(all.get(i));
-                }
+    private final PointCycle<EID> points = new PointCycle<EID>(new PointCycle.Source<EID>() {
+        @Override
+        public List<String> categories() {
+            List<String> out = new ArrayList<String>();
+            for (Lands.Interest why : Lands.Interest.values()) {
+                out.add(why.name());
             }
-            if (lands.isEmpty()) {
-                continue;
-            }
-            Collections.sort(lands, new Comparator<OverlandTile>() {
-                @Override
-                public int compare(OverlandTile a, OverlandTile c) {
-                    return Float.compare(a.nodeLocation.dst2(at), c.nodeLocation.dst2(at));
-                }
-            });
-            b.setRegion(why.name());
-            b.pushContext(Loc.get("ui", "overland.places." + why.name()));
-            for (OverlandTile tile : lands) {
-                b.addItem(ControlId.structural(CompositeKey.of("place", why.name(), tile.id().toString())),
-                        place(d, tile.id()));
-            }
-            b.popContext();
+            return out;
         }
-        b.popContext();
+
+        @Override
+        public List<EID> points(String category) {
+            LegacyViewDependencies d = campaign();
+            Map<EID, String> goals = Lands.goals(d);
+            Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
+            List<EID> out = new ArrayList<EID>();
+            for (int i = 0; i < all.size; i++) {
+                if (Lands.of(Lands.Interest.valueOf(category), all.get(i), goals)) {
+                    out.add(all.get(i).id());
+                }
+            }
+            return out;
+        }
+
+        @Override
+        public double distance(EID a, EID b) {
+            return Lands.distance(campaign(), a, b);
+        }
+    });
+    // The land a point key came to, read with where it lies from where the player set out.
+    private EID cameTo;
+
+    @Override
+    public void category(int step) {
+        if (points.turn(step)) {
+            nav.say(Loc.get("ui", "points.category", "name", Loc.get("ui", "overland.points." + points.category()),
+                    "n", points.count()));
+        }
     }
 
-    private NodeVtable place(final LegacyViewDependencies d, final EID id) {
-        NodeVtable vt = new NodeVtable();
-        vt.controlType = ControlTypes.TEXT;
-        vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Lands.line(d, id);
+    @Override
+    public void point(int step) {
+        if (!wm.module.settings.ModSettings.get().snapToPoints.get()) {
+            EID there = points.look(step, pad.land());
+            if (there != null) {
+                LegacyViewDependencies d = campaign();
+                nav.say(Actors.join(Arrays.asList(Lands.line(d, there), Lands.whereabouts(d, pad.land(), there))));
             }
-        }, AnnouncementKinds.LABEL), NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Lands.whereabouts(d, pad.land(), id);
-            }
-        }, AnnouncementKinds.VALUE));
-        vt.details = new Supplier<List<String>>() {
-            @Override
-            public List<String> get() {
-                return Lands.details(d, id);
-            }
-        };
-        vt.onActivate = new Runnable() {
-            @Override
-            public void run() {
-                travel(d, id, null);
-            }
-        };
-        return vt;
+            return;
+        }
+        EID to = points.step(step, pad.land());
+        if (to != null && !to.equals(pad.land())) {
+            travel(campaign(), to, null);
+            cameTo = to;
+        }
+    }
+
+    @Override
+    public void goToSeen() {
+        EID to = points.seen();
+        if (to != null && !to.equals(pad.land())) {
+            travel(campaign(), to, null);
+        }
     }
 
     // ---- the heroes ----

@@ -2,16 +2,23 @@ package wm.module;
 
 import java.util.function.IntConsumer;
 
+import com.badlogic.gdx.Gdx;
+
+import wm.core.graph.GraphDir;
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
 import wm.core.input.KeyChord;
+import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.NavAction;
+import wm.core.settings.BoolSetting;
 import wm.module.screens.BattleScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
+import wm.module.screens.PointsScreen;
+import wm.module.settings.ModSettings;
 
 /**
  * The mod's key table: every key of our own, bound here and nowhere else.
@@ -116,26 +123,82 @@ final class WmKeys {
                     }
                 }));
 
-        keys.register(InputAction.of("target.next", "help.target.next")
-                .bind(KeyChord.of(56, "key.period"))
-                .when(on(nav, battle))
-                .yieldsToGame()
+        String[] points = {"category.next", "category.prev", "next", "prev"};
+        String[] pointKeys = {"key.rightbracket", "key.leftbracket", "key.period", "key.comma"};
+        int[] pointCodes = {72, 71, 56, 55};
+        for (int i = 0; i < points.length; i++) {
+            final boolean category = i < 2;
+            final int step = i % 2 == 0 ? 1 : -1;
+            keys.register(InputAction.of("points." + points[i], "help.points." + points[i])
+                    .bind(KeyChord.of(pointCodes[i], pointKeys[i]))
+                    .when(new java.util.function.BooleanSupplier() {
+                        @Override
+                        public boolean getAsBoolean() {
+                            return nav.screen() instanceof PointsScreen;
+                        }
+                    }).yieldsToGame()
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            PointsScreen screen = (PointsScreen) nav.screen();
+                            if (category) {
+                                screen.category(step);
+                            } else {
+                                screen.point(step);
+                            }
+                        }
+                    }));
+        }
+
+        keys.register(InputAction.of("points.snap", "help.points.snap").bind(KeyChord.of(73, "key.backslash"))
+                .when(new java.util.function.BooleanSupplier() {
+                    @Override
+                    public boolean getAsBoolean() {
+                        return nav.screen() instanceof PointsScreen;
+                    }
+                }).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        battle.cycle(1);
+                        BoolSetting snap = ModSettings.get().snapToPoints;
+                        snap.toggle();
+                        nav.say(Loc.get("ui", snap.get() ? "points.snap_on" : "points.snap_off"));
                     }
                 }));
-        keys.register(InputAction.of("target.prev", "help.target.prev")
-                .bind(KeyChord.of(55, "key.comma"))
-                .when(on(nav, battle))
-                .yieldsToGame()
+        // The game's character sheets have this key too; Shift+/ stays theirs.
+        keys.register(InputAction.of("points.go", "help.points.go").bind(KeyChord.of(76, "key.slash"))
+                .when(new java.util.function.BooleanSupplier() {
+                    @Override
+                    public boolean getAsBoolean() {
+                        return nav.screen() instanceof PointsScreen && !Gdx.input.isKeyPressed(59) && !Gdx.input.isKeyPressed(60);
+                    }
+                }).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        battle.cycle(-1);
+                        ((PointsScreen) nav.screen()).goToSeen();
                     }
                 }));
+
+        final GraphDir[] dirs = {GraphDir.UP, GraphDir.DOWN, GraphDir.LEFT, GraphDir.RIGHT};
+        for (int i = 0; i < dirs.length; i++) {
+            final GraphDir dir = dirs[i];
+            String name = dir.name().toLowerCase(java.util.Locale.ROOT);
+            keys.register(InputAction.of("skip." + name, "help.skip." + name)
+                    .bind(KeyChord.of(19 + i, "key." + name).shift())
+                    .when(new java.util.function.BooleanSupplier() {
+                        @Override
+                        public boolean getAsBoolean() {
+                            return battle.walking();
+                        }
+                    }).elsewhere(NavAction.valueOf(dir.name()))
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            battle.skip(dir);
+                        }
+                    }));
+        }
 
         // The screen offers the key help those that lead somewhere, by name (OverlandScreen.keys).
         for (int i = 0; i < OverlandScreen.KEYS.length; i++) {

@@ -34,6 +34,7 @@ public final class InputAction {
     private boolean overOverlay;
     private boolean unlisted;
     private boolean yieldsToGame;
+    private NavAction elsewhere;
 
     private InputAction(String id, String labelKey, NavAction nav) {
         this.id = id;
@@ -84,6 +85,16 @@ public final class InputAction {
     public InputAction yieldsToGame() {
         yieldsToGame = true;
         return this;
+    }
+
+    /** Where the key does not apply, the press is this one: Shift+Up is Up wherever it has no meaning of its own. */
+    public InputAction elsewhere(NavAction plain) {
+        elsewhere = plain;
+        return this;
+    }
+
+    public NavAction elsewhere() {
+        return elsewhere;
     }
 
     public boolean isYieldingToGame() {

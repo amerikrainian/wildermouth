@@ -16,7 +16,11 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | Backspace              | Character sheet of the hero or foe in focus; on the map, back the way you came |
 | Ctrl+Up / Ctrl+Down    | Review: further through the buffer / back toward its start                    |
 | Ctrl+Left / Ctrl+Right | Review: previous / next buffer                                                |
-| Period / Comma         | In a mission, next / previous target; with no ability in hand, next unit      |
+| ] / [                  | In a mission and on the map, next / previous category of points of interest   |
+| Period / Comma         | Next / previous point in the category, nearest first                          |
+| Backslash              | Points move you to them (the default), or stay and say where they lie from you |
+| Slash                  | Go to the point last heard; Shift+Slash is still the game's character sheets  |
+| Shift+arrows           | In a mission, skip past tiles that read the same                              |
 | F1                     | Every key that does something right now                                       |
 | Ctrl+Shift+M           | Mod menu: settings                                                            |
 | Letters                | Type-ahead search in menus; the game's own shortcuts on the map, in missions and in stories |
@@ -30,11 +34,11 @@ Tabs always run left to right, and open as you land on them; Tab goes on to the 
 
 ### Missions
 
-Groups: the board, abilities, units and points of interest, and the turn (goals, End Turn, menu). Each tile says what stands on it, what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter.
+Groups: the board, abilities, and the turn (goals, End Turn, menu). Points of interest are targets (while aiming), enemies, heroes, goals, rewards, hazards, doors and scenery; choosing an ability turns to its targets. Each tile says what stands on it, what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter.
 
 ### Campaign map
 
-Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then every place worth a visit (goals, threats, sites, unscouted land, heroes; Alt+Up and Alt+Down step between these) with where it lies and how many lands away, the heroes, and the calendar.
+Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then the heroes, and the calendar. Points of interest are goals, threats, sites, unscouted land and heroes, each read with where it lies and how many lands away it is from where you set out; Backspace goes back.
 
 ### Stories
 

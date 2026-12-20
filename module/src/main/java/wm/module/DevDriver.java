@@ -50,6 +50,8 @@ final class DevDriver {
         VERBS.put("comma", 55);
         VERBS.put("period", 56);
         VERBS.put("leftbracket", 71);
+        VERBS.put("backslash", 73);
+        VERBS.put("slash", 76);
         VERBS.put("rightbracket", 72);
         for (int d = 1; d <= 9; d++) {
             VERBS.put(String.valueOf(d), 7 + d); // Input.Keys.NUM_1..NUM_9 = 8..16

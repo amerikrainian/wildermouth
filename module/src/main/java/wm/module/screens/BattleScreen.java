@@ -22,10 +22,8 @@ import com.worldwalkergames.legacy.game.model.GameType;
 import com.worldwalkergames.legacy.ui.Screen;
 import com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup;
 
-import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
 import wm.core.graph.ControlId;
-import wm.core.graph.ControlTypes;
 import wm.core.graph.GraphBuilder;
 import wm.core.graph.GraphDir;
 import wm.core.graph.NodeAnnouncement;
@@ -33,6 +31,7 @@ import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
+import wm.core.nav.PointCycle;
 import wm.module.Game;
 import wm.module.world.Board;
 import wm.module.world.Units;
@@ -40,12 +39,13 @@ import wm.module.world.VirtualPad;
 
 /**
  * A mission. The board is one Tab-stop whose arrows walk the map a tile at a
- * time, up being up on the screen; the abilities of the hero in hand, the
- * units and the turn's own controls are the others. The focused tile is the
+ * time, up being up on the screen; the abilities of the hero in hand and
+ * the turn's own controls are the others. Units and whatever else is worth
+ * going to are points of interest, stepped through by keys of their own. The focused tile is the
  * cursor of the mod's {@link VirtualPad}, so Enter there is the game's own
  * action: select, move, attack or choose the target.
  */
-public final class BattleScreen extends AccessScreen {
+public final class BattleScreen extends AccessScreen implements PointsScreen {
     private static final Object BOARD = "board";
     // Steps to the tiles around, by screen direction: the map's x runs right to left.
     private static final int[][] AROUND = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
@@ -118,6 +118,7 @@ public final class BattleScreen extends AccessScreen {
     public void build(GraphBuilder b) {
         LegacyViewDependencies d = mission();
         Board board = Board.of(d);
+        followAim(d, board);
         board(b, d, board);
         MissionHud hud = hud();
         final LegacyViewDependencies deps = d;
@@ -128,7 +129,6 @@ public final class BattleScreen extends AccessScreen {
                         aim(deps);
                     }
                 }, tileId(x, y));
-        units(b, d, Game.<UnitPortraits>field(hud, MissionHud.class, "unitPortraits"));
         turn(b, d, hud);
     }
 
@@ -178,7 +178,7 @@ public final class BattleScreen extends AccessScreen {
             @Override
             public String get() {
                 // Worked out over the frames after the cursor arrives, for the tile it is on.
-                return tx == pad.x() && ty == pad.y() ? Board.prediction(d, Board.of(d).unit(tx, ty)) : null;
+                return tx == pad.x() && ty == pad.y() && !staleForecast(d) ? Board.prediction(d, Board.of(d).unit(tx, ty)) : null;
             }
         }, true, null);
         // Live: a hero arriving or a foe falling is said where the cursor stands.
@@ -236,33 +236,126 @@ public final class BattleScreen extends AccessScreen {
         }
     }
 
-    /** Step the cursor to the next or previous thing that can be aimed at, or the next enemy when nothing is. */
-    public void cycle(int step) {
-        LegacyViewDependencies d = mission();
-        Board board = Board.of(d);
-        List<int[]> tiles = board.targets(x, y);
-        if (tiles.isEmpty()) {
-            for (Entity e : shown(d, false)) {
+    // ---- points of interest ----
+
+    private final PointCycle<Board.Spot> points = new PointCycle<Board.Spot>(new PointCycle.Source<Board.Spot>() {
+        @Override
+        public List<String> categories() {
+            List<String> out = new ArrayList<String>();
+            for (Board.Interest what : Board.Interest.values()) {
+                out.add(what.name());
+            }
+            return out;
+        }
+
+        @Override
+        public List<Board.Spot> points(String category) {
+            Board.Interest what = Board.Interest.valueOf(category);
+            LegacyViewDependencies d = mission();
+            if (what != Board.Interest.enemies && what != Board.Interest.heroes) {
+                return Board.of(d).points(what);
+            }
+            List<Board.Spot> out = new ArrayList<Board.Spot>();
+            for (Entity e : shown(d, what == Board.Interest.heroes)) {
                 MapLocation at = MapLocation.any(e);
                 if (at != null) {
-                    tiles.add(new int[] {at.x, at.y});
+                    out.add(Board.spot(at));
                 }
             }
+            return out;
         }
-        if (tiles.isEmpty()) {
+
+        @Override
+        public double distance(Board.Spot a, Board.Spot b) {
+            return Math.hypot(a.x - b.x, a.y - b.y);
+        }
+    });
+
+    @Override
+    public void category(int step) {
+        if (points.turn(step)) {
+            nav.say(Loc.get("ui", "points.category", "name", Loc.get("ui", "battle.points." + points.category()), "n",
+                    points.count()));
+        }
+    }
+
+    @Override
+    public void point(int step) {
+        Board.Spot here = new Board.Spot(x, y);
+        if (wm.module.settings.ModSettings.get().snapToPoints.get()) {
+            goTo(points.step(step, here));
             return;
         }
-        int here = -1;
-        for (int i = 0; i < tiles.size(); i++) {
-            if (tiles.get(i)[0] == x && tiles.get(i)[1] == y) {
-                here = i;
+        Board.Spot to = points.look(step, here);
+        if (to != null) {
+            nav.say(Board.of(mission()).fromAfar(here, to));
+        }
+    }
+
+    @Override
+    public void goToSeen() {
+        goTo(points.seen());
+    }
+
+    private void goTo(Board.Spot to) {
+        if (to != null) {
+            go(to.x, to.y);
+        }
+    }
+
+    // The ability last seen aimed: one newly in hand makes its targets the points to step through.
+    private String aimed;
+
+    private void followAim(LegacyViewDependencies d, Board board) {
+        UISelectionState s = UISelectionState.any(d.entities);
+        String now = s == null || s.getSelectedAction() == null || board.targets(x, y).isEmpty() ? null
+                : s.getSelectedAction().getEffectId();
+        if (now != null && !now.equals(aimed)) {
+            points.choose(Board.Interest.targets.name());
+        }
+        aimed = now;
+    }
+
+    // ---- skipping ----
+
+    /** Whether the arrows walk the board now. */
+    public boolean walking() {
+        return nav.screen() == this && onBoard();
+    }
+
+    /** On past the tiles that read as this one does, to the first that differs, or to the edge. */
+    public void skip(GraphDir dir) {
+        int[] by = AROUND[Arrays.asList(DIRS).indexOf(dir)];
+        Board board = Board.of(mission());
+        String same = board.reading(x, y);
+        int tx = x;
+        int ty = y;
+        while (board.contains(tx + by[0], ty + by[1])) {
+            tx += by[0];
+            ty += by[1];
+            if (!same.equals(board.reading(tx, ty))) {
+                break;
             }
         }
-        int next = here < 0 ? (step > 0 ? 0 : tiles.size() - 1) : Math.floorMod(here + step, tiles.size());
-        go(tiles.get(next)[0], tiles.get(next)[1]);
+        if (tx != x || ty != y) {
+            go(tx, ty);
+        }
+    }
+
+    // A jump lands before the game has turned from the last target: its forecast is not this tile's.
+    // Two tiles of one target keep the one forecast, so it is waited out only briefly.
+    private static final int FORECAST_FRAMES = 10;
+    private Object leftForecast;
+    private long leftAt;
+
+    private boolean staleForecast(LegacyViewDependencies d) {
+        return leftForecast != null && Board.outcome(d) == leftForecast
+                && wm.contracts.Dispatcher.frameCount() - leftAt < FORECAST_FRAMES;
     }
 
     private void go(int tx, int ty) {
+        leftForecast = Board.outcome(mission());
+        leftAt = wm.contracts.Dispatcher.frameCount();
         x = tx;
         y = ty;
         pad.moveTo(tx, ty);
@@ -279,7 +372,7 @@ public final class BattleScreen extends AccessScreen {
         }
     }
 
-    // ---- units: the heroes' row and the enemies in sight ----
+    // ---- units ----
 
     /** The units whose portraits the game shows, heroes or enemies, in its order. */
     public static List<Entity> shown(LegacyViewDependencies d, boolean heroes) {
@@ -296,92 +389,6 @@ public final class BattleScreen extends AccessScreen {
             }
         }
         return out;
-    }
-
-    private void units(GraphBuilder b, final LegacyViewDependencies d, UnitPortraits portraits) {
-        b.beginStop("units");
-        for (boolean heroes : new boolean[] {true, false}) {
-            List<Entity> all = shown(d, heroes);
-            if (all.isEmpty()) {
-                continue;
-            }
-            b.pushContext(Loc.get("ui", heroes ? "battle.heroes" : "battle.enemies"));
-            for (final Entity e : all) {
-                final boolean mine = heroes;
-                NodeVtable vt = new NodeVtable();
-                vt.controlType = ControlTypes.TEXT;
-                vt.subject = e;
-                vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        MapLocation at = MapLocation.any(e);
-                        List<String> parts = new ArrayList<String>();
-                        parts.add(Units.line(d, e));
-                        if (at != null) {
-                            parts.add(Board.of(d).coords(at.x, at.y));
-                        }
-                        return Actors.join(parts);
-                    }
-                }, AnnouncementKinds.LABEL));
-                vt.details = new Supplier<List<String>>() {
-                    @Override
-                    public List<String> get() {
-                        MapLocation at = MapLocation.any(e);
-                        return at == null ? new ArrayList<String>() : Board.of(d).details(at.x, at.y);
-                    }
-                };
-                // To the unit on the board, taking a hero in hand on the way.
-                vt.onActivate = new Runnable() {
-                    @Override
-                    public void run() {
-                        if (mine) {
-                            UISelectionState.in(d.entities).selectEntity(e.id);
-                        }
-                        MapLocation at = MapLocation.any(e);
-                        if (at != null) {
-                            go(at.x, at.y);
-                        }
-                    }
-                };
-                vt.onSecondary = new Runnable() {
-                    @Override
-                    public void run() {
-                        sheet(d, e);
-                    }
-                };
-                b.addItem(ControlId.referenced(e, CompositeKey.of("unit", e.id.toString())), vt);
-            }
-            b.popContext();
-        }
-        List<Board.Landmark> marks = Board.of(d).landmarks();
-        if (!marks.isEmpty()) {
-            b.pushContext(Loc.get("ui", "battle.landmarks"));
-            for (final Board.Landmark mark : marks) {
-                NodeVtable vt = new NodeVtable();
-                vt.controlType = ControlTypes.TEXT;
-                vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return Board.of(d).line(mark);
-                    }
-                }, AnnouncementKinds.LABEL));
-                vt.details = new Supplier<List<String>>() {
-                    @Override
-                    public List<String> get() {
-                        return Board.of(d).details(mark.x, mark.y);
-                    }
-                };
-                vt.onActivate = new Runnable() {
-                    @Override
-                    public void run() {
-                        go(mark.x, mark.y);
-                    }
-                };
-                b.addItem(ControlId.referenced(mark.entity, CompositeKey.of("landmark", mark.entity.id.toString())),
-                        vt);
-            }
-            b.popContext();
-        }
     }
 
     // ---- the turn, the goals and the top bar ----

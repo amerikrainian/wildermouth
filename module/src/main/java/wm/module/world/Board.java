@@ -123,10 +123,17 @@ public final class Board {
         if (!known(x, y)) {
             String ground = Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen");
             Entity shown = shownUnexplored(x, y);
-            return shown == null ? ground : Actors.join(java.util.Arrays.asList(Units.name(d, shown), ground));
+            List<String> far = new ArrayList<String>();
+            if (shown != null && Units.name(d, shown) != null) {
+                far.add(Units.name(d, shown));
+            }
+            far.add(ground);
+            stakes(far, x, y);
+            return Actors.join(far);
         }
         List<String> parts = new ArrayList<String>();
         contents(parts, x, y);
+        stakes(parts, x, y);
         if (!seen(x, y)) {
             parts.add(Loc.get("ui", "board.out_of_sight"));
         }
@@ -245,25 +252,105 @@ public final class Board {
 
     private static final String REWARD_TIMER = "rewardTimer";
 
-    /** Somewhere worth going: what stands there, and the goal it serves if one does. */
-    public static final class Landmark {
-        public final Entity entity;
+    /** A tile, as a point to go to. */
+    public static final class Spot {
         public final int x;
         public final int y;
-        public final String goal;
 
-        Landmark(Entity entity, int x, int y, String goal) {
-            this.entity = entity;
+        public Spot(int x, int y) {
             this.x = x;
             this.y = y;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Spot && ((Spot) o).x == x && ((Spot) o).y == y;
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * x + y;
+        }
+    }
+
+    /** What the map holds worth going to, in the order the keys turn through it. */
+    public enum Interest {
+        targets, enemies, heroes, goals, rewards, hazards, doors, scenery
+    }
+
+    /** Where they are; the units are the caller's, as the portraits show them. */
+    public List<Spot> points(Interest what) {
+        List<Spot> out = new ArrayList<Spot>();
+        switch (what) {
+            case targets:
+                for (int[] at : targets(0, 0)) {
+                    out.add(new Spot(at[0], at[1]));
+                }
+                break;
+            case goals:
+                for (Mark mark : marks()) {
+                    out.add(spot(mark.at));
+                }
+                break;
+            case rewards:
+                // They run out, and the map shows them from the start, explored or not.
+                for (Status status : d.entities.components(Status.class)) {
+                    MapLocation at = alwaysShown(status) ? MapLocation.any(status) : null;
+                    if (at != null) {
+                        out.add(spot(at));
+                    }
+                }
+                break;
+            case hazards:
+                add(out, Hazard.class);
+                break;
+            case doors:
+                add(out, Door.class);
+                break;
+            case scenery:
+                add(out, StaticScenery.class);
+                break;
+            default:
+        }
+        return out;
+    }
+
+    private void add(List<Spot> out, Class<? extends com.worldwalkergames.engine.Component> kind) {
+        for (com.worldwalkergames.engine.Component c : d.entities.components(kind)) {
+            MapLocation at = MapLocation.any(c);
+            Spot spot = at == null ? null : spot(at);
+            if (spot != null && known(spot.x, spot.y)
+                    && (kind != StaticScenery.class || named(at.entity()) && door(spot.x, spot.y) == null)) {
+                out.add(spot);
+            }
+        }
+    }
+
+    /** A tile it stands on: its corner, unless its shape leaves that out. */
+    public static Spot spot(MapLocation at) {
+        for (int dy = 0; dy < at.footprintHeight; dy++) {
+            for (int dx = 0; dx < at.footprintWidth; dx++) {
+                if (at.has(at.x + dx, at.y + dy)) {
+                    return new Spot(at.x + dx, at.y + dy);
+                }
+            }
+        }
+        return new Spot(at.x, at.y);
+    }
+
+    /** What the game marks on the map for one of its goals. */
+    private static final class Mark {
+        final MapLocation at;
+        final String goal;
+
+        Mark(MapLocation at, String goal) {
+            this.at = at;
             this.goal = goal;
         }
     }
 
-    /** What the game marks on the map for its goals, then rewards, then the hazards and doors in sight. */
-    public List<Landmark> landmarks() {
-        List<Landmark> out = new ArrayList<Landmark>();
-        java.util.Set<Object> listed = new java.util.HashSet<Object>();
+    private List<Mark> marks() {
+        List<Mark> out = new ArrayList<Mark>();
         for (Objective goal : Objective.all(d.entities)) {
             if (goal.type != GameType.MISSION || !(goal.visible || goal.feedbackVisibleAnyway)) {
                 continue;
@@ -275,53 +362,61 @@ public final class Board {
                     MapLocation at = MapLocation.byId(d.entities, targets.get(t).entityId);
                     Status status = at == null ? null : Status.any(at);
                     boolean gone = status != null && at.hasSibling(Individual.class) && !status.isAlive();
-                    if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))
-                            && listed.add(at.id())) {
-                        out.add(new Landmark(at.entity(), at.x, at.y,
-                                Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                    if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))) {
+                        out.add(new Mark(at, Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
                     }
                 }
             }
         }
-        // Rewards run out, and the map shows them from the start, explored or not.
-        for (Status status : d.entities.components(Status.class)) {
-            MapLocation at = alwaysShown(status) ? MapLocation.any(status) : null;
-            if (at != null && listed.add(at.id())) {
-                out.add(new Landmark(at.entity(), at.x, at.y, null));
-            }
-        }
-        add(out, listed, Hazard.class);
-        add(out, listed, Door.class);
         return out;
     }
 
-    private void add(List<Landmark> out, java.util.Set<Object> listed,
-            Class<? extends com.worldwalkergames.engine.Component> kind) {
-        for (com.worldwalkergames.engine.Component c : d.entities.components(kind)) {
-            MapLocation at = MapLocation.any(c);
-            if (at != null && known(at.x, at.y) && listed.add(at.id())) {
-                out.add(new Landmark(at.entity(), at.x, at.y, null));
+    // What is at stake on a tile: the goal it serves, and how long a reward there lasts.
+    private void stakes(List<String> parts, int x, int y) {
+        for (Mark mark : marks()) {
+            if (mark.at.has(x, y)) {
+                String name = Units.name(d, mark.at.entity());
+                if (!known(x, y) && name != null && !parts.contains(name)) {
+                    parts.add(0, name);
+                }
+                String goal = Loc.get("ui", "event.goal", "goal", mark.goal);
+                if (!parts.contains(goal)) {
+                    parts.add(goal);
+                }
             }
         }
-    }
-
-    /** A landmark's line: its name (a door's state), the goal, where it is. */
-    public String line(Landmark mark) {
-        List<String> parts = new ArrayList<String>();
-        Door door = Door.any(mark.entity.component(MapLocation.class));
-        parts.add(door == null ? Units.name(d, mark.entity)
-                : Loc.get("ui", door.open ? "board.door_open" : "board.door_closed"));
-        parts.add(mark.goal);
-        Status status = Status.any(mark.entity);
+        Entity reward = known(x, y) ? standing(x, y, Status.class) : shownUnexplored(x, y);
+        Status status = reward == null ? null : Status.any(reward);
         if (status != null && status.hasAspect(REWARD_TIMER)) {
             int left = (int) status.getAspectInstance(REWARD_TIMER).value;
             parts.add(Loc.get("ui", left == 1 ? "board.turn_left" : "board.turns_left", "n", left));
         }
-        parts.add(coords(mark.x, mark.y));
+    }
+
+    /** A tile told from another: what is there, then the way, "Rager, 5/8 Health, 2 east, 3 north". */
+    public String fromAfar(Spot here, Spot there) {
+        List<String> parts = new ArrayList<String>();
+        parts.add(contents(there.x, there.y));
+        way(parts, there.x - here.x, "compass.w", "compass.e"); // the map's x runs leftwards
+        way(parts, there.y - here.y, "compass.n", "compass.s");
+        if (here.equals(there)) {
+            parts.add(Loc.get("ui", "overland.here"));
+        }
         while (parts.remove(null)) {
             continue;
         }
         return Actors.join(parts);
+    }
+
+    private static void way(List<String> parts, int by, String more, String less) {
+        if (by != 0) {
+            parts.add(Loc.get("ui", "board.way", "n", Math.abs(by), "way", Loc.get("ui", by > 0 ? more : less)));
+        }
+    }
+
+    /** What a tile reads, but for where it is: tiles with the same are skipped over together. */
+    public String reading(int x, int y) {
+        return contents(x, y) + "|" + aim(x, y);
     }
 
     private static int distance(int[] at, int x, int y) {
@@ -336,7 +431,7 @@ public final class Board {
     public static String prediction(LegacyViewDependencies d, Entity aimedAt) {
         UISelectionState selection = UISelectionState.any(d.entities);
         PotentialAction action = selection == null ? null : selection.getHighestPriorityAction();
-        ActionOutcomeSummary p = action == null ? null : action.prediction;
+        ActionOutcomeSummary p = outcome(d);
         if (p == null || !p.adequate || p.numberOfRuns <= 0 || action.effect.verb == Effect.Verb.MOVE) {
             return null;
         }
@@ -360,6 +455,13 @@ public final class Board {
         return parts.isEmpty() ? null : Actors.join(parts);
     }
 
+    /** The game's forecast as it stands: a new one for each target, a frame after the cursor has moved. */
+    public static ActionOutcomeSummary outcome(LegacyViewDependencies d) {
+        UISelectionState selection = UISelectionState.any(d.entities);
+        PotentialAction action = selection == null ? null : selection.getHighestPriorityAction();
+        return action == null ? null : action.prediction;
+    }
+
     private static void amount(List<String> out, LegacyViewDependencies d, String key, float runs, float min,
             float max) {
         if (runs > 0) {
@@ -381,7 +483,7 @@ public final class Board {
                     com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
         }
         // What stands beside it: cover, walls, whoever is adjacent.
-        String[] sides = {"board.up", "board.right", "board.down", "board.left"};
+        String[] sides = {"compass.n", "compass.e", "compass.s", "compass.w"};
         int[][] steps = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
         for (int i = 0; i < 4; i++) {
             int nx = x + steps[i][0];

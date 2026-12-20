@@ -11,5 +11,6 @@ First version, for Wildermyth 1.16.
 - The campaign map: eight direction keys between lands, rivers and ranges in the way, places worth a visit and how far they are, goals, heroes, jobs and the calendar.
 - Between chapters: tidings, choices and the workshop.
 - The Omenroad: the road and its forks, rewards and results.
+- Points of interest by category, in missions and on the campaign map.
 - Review buffers for details and for what happened.
 - Every spoken part can be turned off in the mod menu (Ctrl+Shift+M). Positions ("2 of 5") are off by default.

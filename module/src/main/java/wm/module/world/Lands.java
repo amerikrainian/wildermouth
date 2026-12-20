@@ -232,6 +232,19 @@ public final class Lands {
         return -1;
     }
 
+    /** As the crow flies, between two lands or borders. */
+    public static double distance(LegacyViewDependencies d, EID a, EID b) {
+        Vector2 from = place(d, a);
+        Vector2 to = place(d, b);
+        return from == null || to == null ? Double.MAX_VALUE : from.dst(to);
+    }
+
+    private static Vector2 place(LegacyViewDependencies d, EID id) {
+        TileBorderSegment segment = TileBorderSegment.byId(d.entities, id);
+        OverlandTile tile = segment != null ? null : OverlandTile.byId(d.entities, id);
+        return segment != null ? segment.getNavPoint() : tile == null ? null : tile.nodeLocation;
+    }
+
     /** What makes a land worth a visit; one may be listed under several. */
     public enum Interest {
         goals, threats, sites, unscouted, heroes
