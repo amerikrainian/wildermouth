@@ -111,6 +111,18 @@ public final class GraphNavigator {
         }, state) : null;
     }
 
+    /** Another screen goes on reading what the attached one was: its cursor and what was said go with it. */
+    public void handOver(AccessScreen to) {
+        GraphState kept = state;
+        ControlId saidKey = lastSpokenKey;
+        GraphNode saidNode = lastSpokenNode;
+        states.remove(screen);
+        states.put(to, kept);
+        attach(to);
+        lastSpokenKey = saidKey;
+        lastSpokenNode = saidNode;
+    }
+
     /** The attached screen reads something new (AccessScreen.occasion): start it over as on first open. */
     public void reopen(AccessScreen s) {
         screenClosed(s);

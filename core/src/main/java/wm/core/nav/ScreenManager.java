@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 import wm.contracts.WmLog;
 import wm.contracts.speech.SpeechPipeline;
@@ -22,6 +23,18 @@ public final class ScreenManager {
     private final Set<AccessScreen> previouslyActive = new HashSet<AccessScreen>();
     private AccessScreen current;
     private Object currentOccasion;
+    private boolean nameDue; // it had no name yet when it opened
+
+    // The current screen has gone and has more to come: nothing is attached, and keys wait.
+    private static final long HOLD_LIMIT_NANOS = 2000000000L;
+    private boolean holding;
+    private long heldSince;
+    private LongSupplier clock = new LongSupplier() {
+        @Override
+        public long getAsLong() {
+            return System.nanoTime();
+        }
+    };
 
     public ScreenManager(GraphNavigator nav, SpeechPipeline speech) {
         this.nav = nav;
@@ -39,6 +52,31 @@ public final class ScreenManager {
     /** The navigator owns the keyboard while an access screen is attached. */
     public boolean ownsKeyboard() {
         return current != null;
+    }
+
+    /** Between a screen that has gone and what it leads to: no key has anything to act on. */
+    public boolean holding() {
+        return holding;
+    }
+
+    /** Tests substitute their own. */
+    void setClock(LongSupplier nanos) {
+        clock = nanos;
+    }
+
+    // Anything opening above (a popup) is what comes next; only what lay beneath waits, and not for ever.
+    private boolean holds(AccessScreen top, Set<AccessScreen> active) {
+        if (top == null || current == null || top == current || active.contains(current)
+                || top.layer() >= current.layer() || !safeMoreToCome(current)) {
+            return false;
+        }
+        long now = clock.getAsLong();
+        if (!holding) {
+            holding = true;
+            heldSince = now;
+            nav.attach(null);
+        }
+        return now - heldSince < HOLD_LIMIT_NANOS;
     }
 
     public void tick() {
@@ -62,25 +100,55 @@ public final class ScreenManager {
         previouslyActive.clear();
         previouslyActive.addAll(active);
 
+        if (holds(top, active)) {
+            return;
+        }
+        boolean held = holding;
+        holding = false;
+        if (held) {
+            WmLog.info("waited " + (clock.getAsLong() - heldSince) / 1000000 + " ms after " + current.key() + " for "
+                    + (top == null ? "nothing" : top.key()));
+        }
+
         Object occasion = top != null ? safeOccasion(top) : null;
         if (top != null && top == current
-                && !(occasion == null ? currentOccasion == null : occasion.equals(currentOccasion))) {
+                && (held || !(occasion == null ? currentOccasion == null : occasion.equals(currentOccasion)))) {
             // The same screen now reads something else: closed and opened again.
             currentOccasion = occasion;
             nav.reopen(top);
-            if (top.screenName() != null && !nav.quietLandingPending()) {
-                speech.speak(top.screenName(), true);
-            }
+            announce(top);
+        } else if (top != null && current != null && top != current && !held
+                && top.takesOver(current, currentOccasion)) {
+            current = top;
+            currentOccasion = occasion;
+            nav.handOver(top);
         } else if (top != current) {
             current = top;
             currentOccasion = occasion;
             nav.attach(top);
-            // A quiet landing covers the returning screen's name too.
-            if (top != null && top.screenName() != null && !nav.quietLandingPending()) {
-                speech.speak(top.screenName(), true); // a new screen supersedes
+            nameDue = false;
+            if (top != null) {
+                announce(top);
+            }
+        } else if (nameDue && top != null) {
+            // Opened before the game had filled it in: its name goes ahead of its first line.
+            if (nav.hasFocus()) {
+                nameDue = false;
+            } else {
+                announce(top);
             }
         }
         nav.ensureFocus();
+    }
+
+    // A new screen supersedes what is being said. A quiet landing covers the returning screen's name too.
+    private void announce(AccessScreen s) {
+        boolean quiet = nav.quietLandingPending();
+        String name = quiet ? null : s.screenName();
+        nameDue = !quiet && name == null;
+        if (name != null) {
+            speech.speak(name, true);
+        }
     }
 
     private static Object safeOccasion(AccessScreen s) {
@@ -89,6 +157,15 @@ public final class ScreenManager {
         } catch (Throwable t) {
             WmLog.error("occasion threw for screen " + s.key() + "; treating as unchanged", t);
             return null;
+        }
+    }
+
+    private static boolean safeMoreToCome(AccessScreen s) {
+        try {
+            return s.moreToCome();
+        } catch (Throwable t) {
+            WmLog.error("moreToCome threw for screen " + s.key() + "; treating as finished", t);
+            return false;
         }
     }
 

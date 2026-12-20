@@ -117,6 +117,9 @@ final class WmInput implements InputProcessor {
     // One resolved press; action is null when no chord of ours matched.
     private boolean run(InputAction action, int digit) {
         help.keyPressed();
+        if (screens.holding()) {
+            return true; // meant for the story that has just closed, not the game beneath
+        }
         boolean owns = screens.ownsKeyboard();
         // An overlay of the mod's own keeps every key from the game beneath.
         boolean exclusive = owns && screens.current().exclusive();
@@ -156,6 +159,9 @@ final class WmInput implements InputProcessor {
         if (field != null && nav.focusedTextField()) {
             // Typed into the field, unless the press that opened it typed it.
             return field != fieldAtPress;
+        }
+        if (screens.holding()) {
+            return true;
         }
         if (!screens.ownsKeyboard()) {
             return false;

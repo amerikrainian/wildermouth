@@ -70,6 +70,24 @@ public abstract class AccessScreen {
     }
 
     /**
+     * Whether this screen now reads the very thing another was reading (its
+     * occasion): a popup another slipped in beneath, one place up the stack.
+     * The player is where they were, so nothing is said and focus stays.
+     */
+    public boolean takesOver(AccessScreen from, Object occasion) {
+        return false;
+    }
+
+    /**
+     * Asked once the screen has gone: whether the game is still working on
+     * what comes next. While it is, what lay beneath is not announced, as it
+     * may be covered again at once (a story's choice, then its outcome).
+     */
+    public boolean moreToCome() {
+        return false;
+    }
+
+    /**
      * While attached, keys the navigator leaves unconsumed stay with the mod
      * instead of falling through to the game (an overlay of the mod's own,
      * with the game's screen still live underneath).

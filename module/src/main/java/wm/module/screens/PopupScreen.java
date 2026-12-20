@@ -68,6 +68,12 @@ public final class PopupScreen extends AccessScreen {
         return popup();
     }
 
+    /** The game slips some popups in beneath the open one, which is then a place further up. */
+    @Override
+    public boolean takesOver(AccessScreen from, Object occasion) {
+        return from instanceof PopupScreen && occasion != null && occasion == popup();
+    }
+
     @Override
     public int layer() {
         return 10 + level;

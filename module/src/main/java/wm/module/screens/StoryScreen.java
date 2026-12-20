@@ -36,6 +36,7 @@ public final class StoryScreen extends AccessScreen {
     private final GraphNavigator nav;
     private final Comics.Reader reader;
     private boolean offered;
+    private LegacyViewDependencies last;
 
     public StoryScreen(GraphNavigator nav, EventLog events) {
         this.nav = nav;
@@ -83,6 +84,12 @@ public final class StoryScreen extends AccessScreen {
         return 10 + level();
     }
 
+    /** A choice closes its dialog, and the outcome opens another once the server has answered. */
+    @Override
+    public boolean moreToCome() {
+        return last != null && last.api != null && last.api.isWaiting();
+    }
+
     /** The story's title, from the label the dialog draws it in. */
     @Override
     public String screenName() {
@@ -119,6 +126,7 @@ public final class StoryScreen extends AccessScreen {
     public void build(GraphBuilder b) {
         final PopUp dialog = dialog();
         final LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
+        last = d;
         ComicClickthrough comic = part(dialog, "mainClickthrough");
         b.beginStop("comic");
         if (reader.emit(b, comic, d, new Runnable() {
