@@ -102,6 +102,9 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof DungeonModeProgressionPopup) {
             return Blocks.of(p.getDisplay(), OdeNodes.pieces((DungeonModeProgressionPopup) p));
         }
+        if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {
+            return Blocks.of(p.getDisplay(), java.util.Collections.singletonList(NewGameNodes.odes((NewGameDialog) p)));
+        }
         if (!(p instanceof PopUpAllowMenuInteractions)) {
             return Blocks.of(p.getDisplay());
         }
@@ -237,6 +240,9 @@ public final class PopupScreen extends AccessScreen {
             b.beginStop("page");
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
+        if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {
+            NewGameNodes.chosenOdes(b, (NewGameDialog) p);
+        }
         Actor bar = p instanceof PopUpAllowMenuInteractions
                 ? Game.<Actor>field(p, PopUpAllowMenuInteractions.class, "menuButtons") : null;
         if (bar != null) {

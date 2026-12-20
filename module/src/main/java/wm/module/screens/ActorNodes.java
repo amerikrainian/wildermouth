@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.Selection;
@@ -29,6 +30,7 @@ import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.ui.AutoSwapDrawable;
 import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.FancyImageDrawable;
+import com.worldwalkergames.ui.CustomImageButton;
 import com.worldwalkergames.ui.FancyImageButton;
 import com.worldwalkergames.ui.NiceButtonBase;
 import com.worldwalkergames.ui.NiceCheckBox;
@@ -143,6 +145,11 @@ final class ActorNodes {
     private static final java.util.Set<String> UNNAMED = new java.util.HashSet<String>();
 
     private static String image(Actor a) {
+        if (a instanceof CustomImageButton) {
+            // The skin names each drawable it hands out.
+            Object up = Game.field(a, CustomImageButton.class, "up");
+            return up instanceof BaseDrawable ? ((BaseDrawable) up).getName() : null;
+        }
         if (a instanceof Image && ((Image) a).getDrawable() instanceof AutoSwapDrawable) {
             return ((AutoSwapDrawable) ((Image) a).getDrawable()).bestName();
         }
@@ -187,7 +194,8 @@ final class ActorNodes {
     static NodeVtable control(final Actor a, String name) {
         final NodeVtable vt = new NodeVtable();
         final String label = name != null ? name
-                : Loc.get("ui", "unlabeled", "type", a.getClass().getSimpleName());
+                : Loc.get("ui", "unlabeled", "type", a.getClass().isAnonymousClass()
+                        ? a.getClass().getSuperclass().getSimpleName() : a.getClass().getSimpleName());
         List<NodeAnnouncement> parts = new ArrayList<NodeAnnouncement>();
         parts.add(part(label, AnnouncementKinds.LABEL));
         vt.controlType = ControlTypes.BUTTON;

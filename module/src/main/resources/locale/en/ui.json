@@ -207,5 +207,9 @@
   "picture.icon_dice": "Random",
   "ode.level": "{n} of {max}",
   "ode.cost": "costs {n}",
-  "labors.free": "free"
+  "labors.free": "free",
+  "picture.perilSelectionLeft_up": "Less peril",
+  "picture.perilSelectionRight_up": "More peril",
+  "picture.mainMenu_promoBarX_up": "Hide this",
+  "newgame.class": "Class"
 }

@@ -167,6 +167,9 @@ final class NewGameNodes {
                 for (List<Blocks.Item> row : Blocks.of(child)) {
                     for (Blocks.Item item : row) {
                         if (item.control) {
+                            if (item.text == null && item.actor instanceof com.worldwalkergames.ui.Dropdown) {
+                                item.text = Loc.get("ui", "newgame.class");
+                            }
                             nodes.emit(item);
                         }
                     }
@@ -174,6 +177,30 @@ final class NewGameNodes {
             }
         }
         b.endRow();
+    }
+
+    /** The Omenroad's odes as its options page draws them, every one whether chosen or not: read as one line. */
+    static Actor odes(NewGameDialog dialog) {
+        return Game.<Actor>field(dialog, NewGameDialog.class, "odesDisplayTable");
+    }
+
+    static void chosenOdes(GraphBuilder b, NewGameDialog dialog) {
+        NewGameDialogData data = Game.field(dialog, NewGameDialog.class, "data");
+        LegacyViewDependencies d = Game.field(dialog, PopUp.class, "dependencies");
+        final List<String> chosen = new ArrayList<String>();
+        for (java.util.Map.Entry<String, Integer> ode : data.getDungeonModeProgression().entrySet()) {
+            if (ode.getValue() != null && ode.getValue() > 0) {
+                chosen.add(Actors.clean(d.gameStrings.aspectName(d.entities, ode.getKey())) + " " + ode.getValue());
+            }
+        }
+        if (!chosen.isEmpty()) {
+            b.addLabel(ControlId.structural("odes"), new Supplier<String>() {
+                @Override
+                public String get() {
+                    return Actors.join(chosen);
+                }
+            });
+        }
     }
 
     private static void buttons(GraphBuilder b, NewGameDialog dialog) {

@@ -59,6 +59,8 @@ def focused() -> str:
 
 def goto(name: str) -> str:
     """Down the rows, trying the cells to the right of each."""
+    if not any(l[2:].startswith(name) for l in call("/gui").splitlines() if l[:2] in ("> ", "  ")):
+        return f"(no {name})"
     call("/input", "home")
     seen = ""
     for _ in range(80):
