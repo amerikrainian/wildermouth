@@ -68,6 +68,16 @@ public final class PopupScreen extends AccessScreen {
         return popup();
     }
 
+    /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */
+    @Override
+    public boolean moreToCome() {
+        Object content = Game.content();
+        LegacyViewDependencies d = !(content instanceof com.worldwalkergames.legacy.ui.Screen) ? null
+                : Game.<LegacyViewDependencies>field(content, com.worldwalkergames.legacy.ui.Screen.class,
+                        "dependencies");
+        return d != null && d.api != null && d.entities != null && d.api.isWaiting();
+    }
+
     /** The game slips some popups in beneath the open one, which is then a place further up. */
     @Override
     public boolean takesOver(AccessScreen from, Object occasion) {
@@ -244,6 +254,9 @@ public final class PopupScreen extends AccessScreen {
                 }
                 return;
             }
+        }
+        if (rows.isEmpty() && p instanceof PopUpAllowMenuInteractions) {
+            return; // answered and emptied, about to close: the top bar is no place to land
         }
         // The title is the screen's name, said as it opens.
         String title = screenName();

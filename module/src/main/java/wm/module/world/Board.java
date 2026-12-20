@@ -492,7 +492,8 @@ public final class Board {
             return null;
         }
         List<String> parts = new ArrayList<String>();
-        float chance = p.successfulRuns / p.numberOfRuns;
+        // An attack of several parts counts a success for each.
+        float chance = Math.min(1f, p.successfulRuns / p.numberOfRuns);
         if (action.effect.verb == Effect.Verb.ATTACK || chance < 1f) {
             parts.add((int) Math.floor(chance * 100) + "%");
         }
