@@ -499,6 +499,33 @@ class GraphNavigatorTest {
     }
 
     @Test
+    void anOccasionBuiltAnewEachFrameButEqualIsTheSameVisit() {
+        Capture cap = new Capture();
+        GraphNavigator nav = new GraphNavigator(cap.pipeline);
+        ScreenManager mgr = new ScreenManager(nav, cap.pipeline);
+        final int[] page = {1};
+        mgr.register(new ListScreen("Next") {
+            @Override
+            public Object occasion() {
+                return new String("page " + page[0]);
+            }
+
+            @Override
+            public String screenName() {
+                return "Page " + page[0];
+            }
+        });
+        mgr.tick();
+        int said = cap.lines.size();
+        mgr.tick();
+        mgr.tick();
+        assertEquals(said, cap.lines.size());
+        page[0] = 2;
+        mgr.tick();
+        assertTrue(cap.lines.contains("!Page 2"));
+    }
+
+    @Test
     void screenWhoseOccasionChangesReopens() {
         // One screen reading two decisions in a row (a blessing pick, then a
         // curse pick): the second is a new screen to the player.

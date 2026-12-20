@@ -63,7 +63,8 @@ public final class ScreenManager {
         previouslyActive.addAll(active);
 
         Object occasion = top != null ? safeOccasion(top) : null;
-        if (top != null && top == current && occasion != currentOccasion) {
+        if (top != null && top == current
+                && !(occasion == null ? currentOccasion == null : occasion.equals(currentOccasion))) {
             // The same screen now reads something else: closed and opened again.
             currentOccasion = occasion;
             nav.reopen(top);
