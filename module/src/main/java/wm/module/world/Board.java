@@ -20,6 +20,7 @@ import com.worldwalkergames.legacy.game.mission.model.TerrainTile;
 import com.worldwalkergames.legacy.game.model.GameType;
 import com.worldwalkergames.legacy.game.model.Individual;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
+import com.worldwalkergames.legacy.game.model.effect.Role;
 import com.worldwalkergames.legacy.game.model.status.Stats;
 import com.worldwalkergames.legacy.game.model.status.Status;
 
@@ -157,6 +158,9 @@ public final class Board {
         if (hazard != null) {
             parts.add(Units.name(d, hazard));
         }
+        if (scenery != null && interfused(Status.any(scenery)) || hazard != null && interfused(Status.any(hazard))) {
+            parts.add(Loc.get("ui", "board.interfused"));
+        }
         TerrainTile tile = map.getTile(x, y);
         if (parts.isEmpty() && !tile.walkable()) {
             switch (tile.type) {
@@ -197,7 +201,8 @@ public final class Board {
             return null;
         }
         if (action.effect.verb != Effect.Verb.MOVE) {
-            return isTarget(selection.getChoosingTarget(), x, y) ? Loc.get("ui", "board.target") : null;
+            return isTarget(selection.getChoosingTarget(), x, y)
+                    ? Loc.get("ui", choosingSource() ? "board.source" : "board.target") : null;
         }
         Entity mover = d.entities.entity(selection.selectedEntity());
         com.worldwalkergames.legacy.client.mission.PathfindingState paths = mover == null ? null
@@ -211,6 +216,48 @@ public final class Board {
         int left = (int) Status.of(mover).getStat(Stats.ACTIONS);
         return cost <= 0 || cost > left ? null
                 : Loc.get("ui", cost == 1 ? "board.move_one" : "board.move_all", "n", cost);
+    }
+
+    // The game draws lightning from the mystic to it.
+    private static boolean interfused(Status status) {
+        return status != null && status.hasAnyAspect("interfusedWithMystic|");
+    }
+
+    /** Whether what is being chosen is the interfused thing to strike from, the target coming after. */
+    public boolean choosingSource() {
+        UISelectionState selection = UISelectionState.any(d.entities);
+        PotentialAction.Target choosing = selection == null ? null : selection.getChoosingTarget();
+        return choosing != null && isSource(choosing);
+    }
+
+    private static boolean isSource(PotentialAction.Target target) {
+        return target.abilityTarget.role == Role.source
+                && "interfusedWithEntity".equals(target.abilityTarget.relationship);
+    }
+
+    /**
+     * What an ability strikes from when that is not the one using it, "from
+     * Forge, 10 5": its range and line of sight are that thing's. Where several
+     * would do the player picks one first. Null for any other ability.
+     */
+    public static String source(LegacyViewDependencies d, PotentialAction action) {
+        PotentialAction.Target source = action.getTargetByRole(Role.source);
+        Board board = source == null || !isSource(source) ? null : of(d);
+        if (board == null) {
+            return null;
+        }
+        UISelectionState selection = UISelectionState.any(d.entities);
+        boolean open = selection != null && selection.getChoosingTarget() == source; // the one under the cursor is no choice yet
+        if (source.choices.size == 0 || open) {
+            return source.matches.size > 1 ? Loc.get("ui", "ability.choose_source") : null;
+        }
+        Entity from = d.entities.entity(source.firstChoice().entityId);
+        MapLocation at = from == null ? null : MapLocation.any(from);
+        if (at == null) {
+            return null;
+        }
+        Spot spot = spot(at);
+        return Loc.get("ui", "ability.source", "what", Units.name(d, from), "where", board.coords(spot.x, spot.y));
     }
 
     private boolean isTarget(PotentialAction.Target choosing, int x, int y) {
@@ -275,7 +322,7 @@ public final class Board {
 
     /** What the map holds worth going to, in the order the keys turn through it. */
     public enum Interest {
-        targets, enemies, heroes, goals, rewards, hazards, doors, scenery
+        targets, enemies, heroes, interfused, goals, rewards, hazards, doors, scenery
     }
 
     /** Where they are; the units are the caller's, as the portraits show them. */
@@ -285,6 +332,14 @@ public final class Board {
             case targets:
                 for (int[] at : targets(0, 0)) {
                     out.add(new Spot(at[0], at[1]));
+                }
+                break;
+            case interfused:
+                for (Status status : d.entities.components(Status.class)) {
+                    MapLocation at = interfused(status) ? MapLocation.any(status) : null;
+                    if (at != null) {
+                        out.add(spot(at));
+                    }
                 }
                 break;
             case goals:
@@ -425,7 +480,8 @@ public final class Board {
 
     /**
      * What the action being aimed would do, once the game has worked it out:
-     * "72%, 2-3 damage", others it touches by name. Null before, and where
+     * "72%, 2-3 damage, Rubble: 1 damage", the thing aimed at first and unnamed,
+     * then whatever else it touches. Null before, and where
      * nothing is aimed.
      */
     public static String prediction(LegacyViewDependencies d, Entity aimedAt) {
@@ -440,6 +496,7 @@ public final class Board {
         if (action.effect.verb == Effect.Verb.ATTACK || chance < 1f) {
             parts.add((int) Math.floor(chance * 100) + "%");
         }
+        int first = parts.size();
         for (ActionOutcomeSummary.EntityPrediction ep : p.entitySummaries.values()) {
             Entity e = d.entities.entity(ep.entityId);
             List<String> does = new ArrayList<String>();
@@ -447,9 +504,13 @@ public final class Board {
             amount(does, d, "prediction.shred", ep.runsWithAnyShred, ep.minShred, ep.maxShred);
             amount(does, d, "prediction.wardingShred", ep.runsWithAnyWardingShred, ep.minWardingShred,
                     ep.maxWardingShred);
-            if (e != null && !does.isEmpty()) {
-                parts.add(e == aimedAt ? Actors.join(does)
-                        : Loc.get("ui", "comic.says", "who", Units.name(d, e), "text", Actors.join(does)));
+            if (e == null || does.isEmpty()) {
+                continue;
+            }
+            if (e == aimedAt) {
+                parts.add(first, Actors.join(does));
+            } else {
+                parts.add(Loc.get("ui", "comic.says", "who", Units.name(d, e), "text", Actors.join(does)));
             }
         }
         return parts.isEmpty() ? null : Actors.join(parts);

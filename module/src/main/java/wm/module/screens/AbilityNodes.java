@@ -112,6 +112,12 @@ final class AbilityNodes {
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
+                        return wm.module.world.Board.source(d, action);
+                    }
+                }, AnnouncementKinds.VALUE),
+                NodeAnnouncement.kinded(new Supplier<String>() {
+                    @Override
+                    public String get() {
                         UISelectionState s = UISelectionState.any(d.entities);
                         return s != null && action.equals(s.getSelectedAction()) ? Loc.get("ui", "state.selected")
                                 : null;

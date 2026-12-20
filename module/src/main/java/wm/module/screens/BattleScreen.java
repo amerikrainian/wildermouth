@@ -178,7 +178,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             @Override
             public String get() {
                 // Worked out over the frames after the cursor arrives, for the tile it is on.
-                return tx == pad.x() && ty == pad.y() && !staleForecast(d) ? Board.prediction(d, Board.of(d).unit(tx, ty)) : null;
+                return tx == pad.x() && ty == pad.y() && !staleForecast(d) ? Board.prediction(d, Board.of(d).subject(tx, ty)) : null;
             }
         }, true, null);
         // Live: a hero arriving or a foe falling is said where the cursor stands.
@@ -274,8 +274,10 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     @Override
     public void category(int step) {
         if (points.turn(step)) {
-            nav.say(Loc.get("ui", "points.category", "name", Loc.get("ui", "battle.points." + points.category()), "n",
-                    points.count()));
+            boolean sources = Board.Interest.targets.name().equals(points.category())
+                    && Board.of(mission()).choosingSource();
+            nav.say(Loc.get("ui", "points.category", "name",
+                    Loc.get("ui", "battle.points." + (sources ? "sources" : points.category())), "n", points.count()));
         }
     }
 
@@ -303,17 +305,25 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         }
     }
 
-    // The ability last seen aimed: one newly in hand makes its targets the points to step through.
+    // The ability last seen aimed, and whether at its source: one newly in hand makes its targets the points
+    // to step through, and one whose source has just been picked goes on to the nearest target from there.
     private String aimed;
+    private boolean aimedSource;
 
     private void followAim(LegacyViewDependencies d, Board board) {
         UISelectionState s = UISelectionState.any(d.entities);
-        String now = s == null || s.getSelectedAction() == null || board.targets(x, y).isEmpty() ? null
-                : s.getSelectedAction().getEffectId();
-        if (now != null && !now.equals(aimed)) {
+        List<int[]> targets = s == null || s.getSelectedAction() == null ? new ArrayList<int[]>()
+                : board.targets(x, y);
+        String now = targets.isEmpty() ? null : s.getSelectedAction().getEffectId();
+        boolean source = now != null && board.choosingSource();
+        if (now != null && (!now.equals(aimed) || source != aimedSource)) {
             points.choose(Board.Interest.targets.name());
+            if (now.equals(aimed) && aimedSource) {
+                go(targets.get(0)[0], targets.get(0)[1]);
+            }
         }
         aimed = now;
+        aimedSource = source;
     }
 
     // ---- skipping ----
