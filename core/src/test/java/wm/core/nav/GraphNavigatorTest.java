@@ -90,6 +90,75 @@ class GraphNavigatorTest {
         assertEquals(Arrays.asList("alpha"), cap.lines); // queued landing, exactly once
     }
 
+    // Two headings of tabs, then a button in the same stop.
+    static final class TabScreen extends ListScreen {
+        String open = "b";
+
+        @Override
+        public void build(GraphBuilder b) {
+            b.pushContext("one");
+            tab(b, "a");
+            tab(b, "b");
+            b.popContext();
+            b.pushContext("two");
+            tab(b, "c");
+            b.popContext();
+            NodeVtable vt = new NodeVtable();
+            vt.announcements = Arrays.asList(NodeAnnouncement.of("button"));
+            b.addItem(ControlId.structural("button"), vt);
+        }
+
+        private void tab(GraphBuilder b, final String name) {
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = wm.core.graph.ControlTypes.TAB;
+            vt.announcements = Arrays.asList(NodeAnnouncement.of(name));
+            vt.selected = new java.util.function.BooleanSupplier() {
+                @Override
+                public boolean getAsBoolean() {
+                    return name.equals(open);
+                }
+            };
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    open = name;
+                }
+            };
+            b.addItem(ControlId.structural(name), vt);
+        }
+    }
+
+    @Test
+    void tabsRunLeftToRightAcrossHeadingsAndOpenAsFocusLands() {
+        TabScreen s = new TabScreen();
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        nav.attach(s);
+        nav.ensureFocus();
+        assertEquals(ControlId.structural("b"), nav.focusedId()); // the open one
+        nav.onAction(NavAction.RIGHT);
+        assertEquals("c", s.open);
+        nav.onAction(NavAction.LEFT);
+        assertEquals("b", s.open);
+        assertTrue(nav.wouldHandle(NavAction.HOME));
+        nav.onAction(NavAction.HOME);
+        assertEquals("a", s.open);
+        nav.onAction(NavAction.END);
+        assertEquals("c", s.open);
+    }
+
+    @Test
+    void goingBackUpToTabsLandsOnTheOpenOne() {
+        TabScreen s = new TabScreen();
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        nav.attach(s);
+        nav.ensureFocus();
+        nav.onAction(NavAction.DOWN);
+        assertEquals(ControlId.structural("button"), nav.focusedId());
+        nav.onAction(NavAction.UP);
+        assertEquals(ControlId.structural("b"), nav.focusedId());
+        assertEquals("b", s.open);
+    }
+
     @Test
     void anArrowTheControlTakesFollowsNoEdge() {
         Capture cap = new Capture();
@@ -296,7 +365,7 @@ class GraphNavigatorTest {
         assertTrue(screen.opened.isEmpty());
 
         // Arrowing onto a tab opens it; it is read as a tab, never as "selected".
-        nav.onAction(NavAction.DOWN);
+        nav.onAction(NavAction.RIGHT);
         assertEquals(Arrays.asList("Rolling"), screen.opened);
         nav.onAction(NavAction.HOME);
         assertEquals(Arrays.asList("Rolling", "Basics"), screen.opened);

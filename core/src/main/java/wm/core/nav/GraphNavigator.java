@@ -476,9 +476,9 @@ public final class GraphNavigator {
             case PREV_STOP:
                 return hasOtherStop(node);
             case HOME:
-                return KeyGraph.inTree(node) ? siblingEdge(node, true) != node : hasWay(node, GraphDir.UP);
+                return KeyGraph.inTree(node) ? siblingEdge(node, true) != node : hasWay(node, edgeWay(node, true));
             case END:
-                return KeyGraph.inTree(node) ? siblingEdge(node, false) != node : hasWay(node, GraphDir.DOWN);
+                return KeyGraph.inTree(node) ? siblingEdge(node, false) != node : hasWay(node, edgeWay(node, false));
             case REGION_PREV:
             case REGION_NEXT:
                 return graph.hasRegions();
@@ -725,6 +725,14 @@ public final class GraphNavigator {
         return true;
     }
 
+    // Home and End run along tabs, and up and down anything else.
+    private static GraphDir edgeWay(GraphNode node, boolean first) {
+        if (node.vtable.controlType == wm.core.graph.ControlTypes.TAB) {
+            return first ? GraphDir.LEFT : GraphDir.RIGHT;
+        }
+        return first ? GraphDir.UP : GraphDir.DOWN;
+    }
+
     private boolean jumpEdge(boolean first) {
         GraphNode focusNode = graph != null ? graph.currentNode() : null;
         if (focusNode == null) {
@@ -740,7 +748,7 @@ public final class GraphNavigator {
             return true;
         }
 
-        KeyGraph.MoveResult move = graph.moveToEdge(first ? GraphDir.UP : GraphDir.DOWN);
+        KeyGraph.MoveResult move = graph.moveToEdge(edgeWay(focusNode, first));
         if (move.moved) {
             announceMove(move);
         }

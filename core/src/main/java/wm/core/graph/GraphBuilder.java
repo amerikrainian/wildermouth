@@ -44,6 +44,7 @@ public final class GraphBuilder {
     }
 
     private static final class Row {
+        boolean tabs;
         final List<GraphNode> items = new ArrayList<GraphNode>();
         Object key;
         Object stopKey;
@@ -311,19 +312,28 @@ public final class GraphBuilder {
     }
 
     /**
-     * Add a control — into the open row, or as its own single-item row. A
-     * no-op inside a collapsed group's subtree.
+     * Add a control — into the open row, or as its own single-item row. Tabs
+     * declared one after another share a row, whatever the screen: Left and
+     * Right go between them everywhere. A no-op inside a collapsed group's
+     * subtree.
      */
     public GraphBuilder addItem(ControlId id, NodeVtable vtable) {
         if (suppressed()) {
             return this;
         }
+        GraphNode before = declared.isEmpty() ? null : declared.get(declared.size() - 1);
         GraphNode node = makeNode(id, vtable);
+        boolean tab = vtable.controlType == ControlTypes.TAB;
+        Row tabs = tab && before != null && Objects.equals(before.stopKey, stopKey) ? rowOf.get(before) : null;
         if (currentRow != null) {
             currentRow.items.add(node);
             rowOf.put(node, currentRow);
+        } else if (tabs != null && tabs.tabs) {
+            tabs.items.add(node);
+            rowOf.put(node, tabs);
         } else {
             Row row = new Row();
+            row.tabs = tab;
             row.stopKey = stopKey;
             row.items.add(node);
             rows.add(row);
@@ -511,22 +521,24 @@ public final class GraphBuilder {
         Map<List<Object>, List<GraphNode>> groups = new HashMap<List<Object>, List<GraphNode>>();
         List<List<Object>> keys = new ArrayList<List<Object>>();
         for (Row row : rows) {
-            if (row.items.size() > 1) {
+            if (row.items.size() > 1 && !row.tabs) {
                 stamp(row.items);
                 continue;
             }
-            GraphNode node = row.items.get(0);
-            if (node.parent != null && node.parent.suppressChildPositions) {
-                continue;
+            // A row of tabs counts as a list does, under each heading apart.
+            for (GraphNode node : row.items) {
+                if (node.parent != null && node.parent.suppressChildPositions) {
+                    continue;
+                }
+                List<Object> key = Arrays.asList(node.parent, node.stopKey);
+                List<GraphNode> list = groups.get(key);
+                if (list == null) {
+                    list = new ArrayList<GraphNode>();
+                    groups.put(key, list);
+                    keys.add(key);
+                }
+                list.add(node);
             }
-            List<Object> key = Arrays.asList(node.parent, node.stopKey);
-            List<GraphNode> list = groups.get(key);
-            if (list == null) {
-                list = new ArrayList<GraphNode>();
-                groups.put(key, list);
-                keys.add(key);
-            }
-            list.add(node);
         }
         for (List<Object> key : keys) {
             stamp(groups.get(key));
@@ -597,10 +609,16 @@ public final class GraphBuilder {
 
     // Where vertical navigation from position pos lands in the adjacent row:
     // the same position when the rows share a non-null key (column nav) and it
-    // exists there, else the first item.
+    // exists there, else the first item. A row of tabs is entered at the open
+    // one: landing on another would open it.
     private static ControlId verticalTarget(Row from, Row to, int pos) {
         if (from.key != null && to.key != null && Objects.equals(from.key, to.key) && pos < to.items.size()) {
             return to.items.get(pos).id;
+        }
+        for (GraphNode node : to.items) {
+            if (to.tabs && KeyGraph.isSelected(node)) {
+                return node.id;
+            }
         }
         return to.items.get(0).id;
     }

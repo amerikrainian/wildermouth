@@ -24,6 +24,8 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 
 Two review buffers: **control** holds the focused thing and its details (tooltips, stats, what surrounds a tile), **log** holds what happened.
 
+Tabs always run left to right, and open as you land on them; Tab goes on to the page.
+
 ## Screens
 
 ### Missions

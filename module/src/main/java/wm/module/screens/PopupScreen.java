@@ -273,7 +273,7 @@ public final class PopupScreen extends AccessScreen {
         if (tabs.size() + (tabs.isEmpty() ? 0 : tabs.get(0).size()) > 2 && tabs.size() < rows.size()) {
             rows.removeAll(tabs);
             b.beginStop("tabs");
-            // However many stand side by side on the page, one after another here.
+            // However the page wraps them, one row here.
             ActorNodes nodes = new ActorNodes(b, "tabs");
             for (List<Blocks.Item> row : tabs) {
                 for (Blocks.Item item : row) {
