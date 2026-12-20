@@ -65,12 +65,23 @@ final class ActorNodes {
 
     void emit(List<List<Blocks.Item>> rows) {
         for (List<Blocks.Item> row : rows) {
-            boolean sideBySide = row.size() > 1 && !holdsField(row);
+            List<ControlId> ids = new ArrayList<ControlId>();
+            List<NodeVtable> nodes = new ArrayList<NodeVtable>();
+            boolean buttons = true;
+            for (Blocks.Item item : row) {
+                String name = name(item);
+                NodeVtable vt = node(item, name);
+                ids.add(id(item.actor, name));
+                nodes.add(vt);
+                buttons &= vt.controlType == ControlTypes.BUTTON;
+            }
+            // Buttons alone are a list, however the game lines them up; a row is for a thing and its controls.
+            boolean sideBySide = row.size() > 1 && !buttons && !holdsField(row);
             if (sideBySide) {
                 b.startRow();
             }
-            for (Blocks.Item item : row) {
-                emit(item);
+            for (int i = 0; i < nodes.size(); i++) {
+                b.addItem(ids.get(i), nodes.get(i));
             }
             if (sideBySide) {
                 b.endRow();
@@ -90,7 +101,11 @@ final class ActorNodes {
 
     void emit(Blocks.Item item) {
         String name = name(item);
-        b.addItem(id(item.actor, name), item.control ? control(item.actor, name) : line(item));
+        b.addItem(id(item.actor, name), node(item, name));
+    }
+
+    private static NodeVtable node(Blocks.Item item, String name) {
+        return item.control ? control(item.actor, name) : line(item);
     }
 
     private ControlId id(Actor a, String name) {
