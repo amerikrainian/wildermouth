@@ -133,7 +133,8 @@ final class ActorNodes {
             List<String> tip = Actors.tooltip(a);
             text = tip.isEmpty() ? picture(a) : tip.get(0);
         }
-        return text;
+        // A name wrapped to fit its button is still one name.
+        return text == null ? null : text.replace('\n', ' ');
     }
 
     static String portrait(EntityCoin coin) {
