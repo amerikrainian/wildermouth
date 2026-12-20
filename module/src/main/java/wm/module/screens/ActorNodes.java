@@ -1,0 +1,337 @@
+package wm.module.screens;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
+import java.util.function.Supplier;
+
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.Selection;
+import com.badlogic.gdx.utils.Array;
+import com.worldwalkergames.legacy.ui.component.ExactSlider;
+import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
+import com.worldwalkergames.ui.Dropdown;
+import com.worldwalkergames.ui.NiceButtonBase;
+import com.worldwalkergames.ui.NiceCheckBox;
+
+import wm.core.graph.AnnouncementKinds;
+import wm.core.graph.CompositeKey;
+import wm.core.graph.ControlId;
+import wm.core.graph.ControlTypes;
+import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeAnnouncement;
+import wm.core.graph.NodeVtable;
+import wm.core.loc.Loc;
+import wm.module.Game;
+
+/** The game's UI as nodes: what {@link Blocks} reads, each widget under its role. */
+final class ActorNodes {
+    private final GraphBuilder b;
+    private final Object scope;
+    private final Map<Object, Integer> seen = new HashMap<Object, Integer>();
+
+    /** scope keys the nodes: two panels with a "Close" each stay two. */
+    ActorNodes(GraphBuilder b, Object scope) {
+        this.b = b;
+        this.scope = scope;
+    }
+
+    void emit(Actor root) {
+        emit(Blocks.of(root));
+    }
+
+    void emit(List<List<Blocks.Item>> rows) {
+        for (List<Blocks.Item> row : rows) {
+            boolean sideBySide = row.size() > 1 && !holdsField(row);
+            if (sideBySide) {
+                b.startRow();
+            }
+            for (Blocks.Item item : row) {
+                emit(item);
+            }
+            if (sideBySide) {
+                b.endRow();
+            }
+        }
+    }
+
+    // Left and Right are the caret's in a field, so nothing could be reached beside one.
+    private static boolean holdsField(List<Blocks.Item> row) {
+        for (Blocks.Item item : row) {
+            if (item.actor instanceof TextField) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void emit(Blocks.Item item) {
+        String name = name(item);
+        b.addItem(id(item.actor, name), item.control ? control(item.actor, name) : line(item));
+    }
+
+    private ControlId id(Actor a, String name) {
+        Object base = CompositeKey.of(scope, a.getClass().getName(), name);
+        Integer n = seen.get(base);
+        seen.put(base, n == null ? 1 : n + 1);
+        return ControlId.referenced(a, CompositeKey.of(base, n == null ? 0 : n));
+    }
+
+    private static NodeVtable line(final Blocks.Item item) {
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = ControlTypes.TEXT;
+        vt.announcements = Arrays.asList(part(item.text, AnnouncementKinds.LABEL));
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return Actors.tooltip(item.actor);
+            }
+        };
+        return vt;
+    }
+
+    private static String name(Blocks.Item item) {
+        if (item.text != null) {
+            return item.text;
+        }
+        Actor a = item.actor;
+        if (a instanceof TextField) {
+            return Actors.clean(((TextField) a).getMessageText());
+        }
+        String text = Actors.joined(a);
+        if (text == null) {
+            List<String> tip = Actors.tooltip(a);
+            text = tip.isEmpty() ? null : tip.get(0);
+        }
+        return text;
+    }
+
+    static NodeAnnouncement part(final String text, String kind) {
+        return NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return text;
+            }
+        }, kind);
+    }
+
+    static NodeVtable control(final Actor a, String name) {
+        final NodeVtable vt = new NodeVtable();
+        final String label = name != null ? name
+                : Loc.get("ui", "unlabeled", "type", a.getClass().getSimpleName());
+        List<NodeAnnouncement> parts = new ArrayList<NodeAnnouncement>();
+        parts.add(part(label, AnnouncementKinds.LABEL));
+        vt.controlType = ControlTypes.BUTTON;
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return Actors.tooltip(a);
+            }
+        };
+        vt.onActivate = new Runnable() {
+            @Override
+            public void run() {
+                Actors.click(a);
+            }
+        };
+        Supplier<String> value = null;
+        if (a instanceof TextField) {
+            value = field(vt, (TextField) a);
+        } else if (a instanceof Dropdown || a instanceof FilteredDropdown) {
+            value = dropdown(vt, a, label);
+        } else if (a instanceof Slider) {
+            value = slider(vt, (Slider) a);
+        } else if (a instanceof ExactSlider) {
+            value = slider(vt, (ExactSlider) a);
+        } else if (a instanceof NiceCheckBox) {
+            vt.controlType = ControlTypes.TOGGLE;
+            value = new Supplier<String>() {
+                @Override
+                public String get() {
+                    return Loc.get("ui", ((Button) a).isChecked() ? "state.checked" : "state.unchecked");
+                }
+            };
+            vt.stateText = value;
+        } else if (a instanceof NiceButtonBase && isTab((NiceButtonBase) a)) {
+            vt.controlType = ControlTypes.TAB;
+            vt.selected = new BooleanSupplier() {
+                @Override
+                public boolean getAsBoolean() {
+                    return ((NiceButtonBase) a).isChecked();
+                }
+            };
+        }
+        if (value != null) {
+            parts.add(NodeAnnouncement.kinded(value, AnnouncementKinds.VALUE));
+        }
+        parts.add(NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Actors.isDisabled(a) ? Loc.get("ui", "state.unavailable") : null;
+            }
+        }, AnnouncementKinds.ENABLED));
+        vt.announcements = parts;
+        return vt;
+    }
+
+    private static boolean isTab(NiceButtonBase button) {
+        NiceButtonBase.ButtonStyle style = button.getStyle();
+        return style != null && style.fancyStyle != null && style.fancyStyle.useTabs;
+    }
+
+    // ---- values ----
+
+    private static Supplier<String> slider(NodeVtable vt, final Slider s) {
+        Supplier<String> value = new Supplier<String>() {
+            @Override
+            public String get() {
+                return number(s.getValue(), s.getMinValue(), s.getMaxValue());
+            }
+        };
+        vt.controlType = ControlTypes.SLIDER;
+        vt.onActivate = null;
+        vt.stateText = value;
+        vt.onAdjust = new NodeVtable.Adjust() {
+            @Override
+            public void adjust(int sign, boolean large) {
+                if (!s.isDisabled()) {
+                    float step = Math.max(s.getStepSize(), (s.getMaxValue() - s.getMinValue()) / (large ? 5f : 20f));
+                    s.setValue(s.getValue() + sign * step);
+                }
+            }
+        };
+        return value;
+    }
+
+    private static Supplier<String> slider(NodeVtable vt, final ExactSlider s) {
+        Supplier<String> value = new Supplier<String>() {
+            @Override
+            public String get() {
+                return number(s.getValue(), 0f, 1f);
+            }
+        };
+        vt.controlType = ControlTypes.SLIDER;
+        vt.onActivate = null;
+        vt.stateText = value;
+        vt.onAdjust = new NodeVtable.Adjust() {
+            @Override
+            public void adjust(int sign, boolean large) {
+                s.setValue(MathUtils.clamp(s.getValue() + sign * (large ? 0.2f : 0.05f), 0f, 1f));
+                s.userChangedValue.dispatch(s.getValue());
+            }
+        };
+        return value;
+    }
+
+    private static String number(float v, float min, float max) {
+        if (min == 0f && max == 1f) {
+            return Loc.get("ui", "value.percent", "value", Math.round(v * 100));
+        }
+        return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(Math.round(v * 100) / 100f);
+    }
+
+    // The list the game drops down is drawn over the page; the mod opens its
+    // own (DropdownScreen) and chooses as a pick from the game's list does.
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Supplier<String> dropdown(NodeVtable vt, final Actor a, final String name) {
+        final Class<?> owner = a instanceof Dropdown ? Dropdown.class : FilteredDropdown.class;
+        final Array items = Game.field(a, owner, "items");
+        final Selection selection = Game.field(a, owner, "selection");
+        final Supplier<String> value = new Supplier<String>() {
+            @Override
+            public String get() {
+                Object chosen = selection.first();
+                return chosen == null ? null : label(a, owner, chosen);
+            }
+        };
+        vt.controlType = ControlTypes.DROPDOWN;
+        vt.onActivate = new Runnable() {
+            @Override
+            public void run() {
+                if (Actors.isDisabled(a)) {
+                    return;
+                }
+                List<String> labels = new ArrayList<String>();
+                for (int i = 0; i < items.size; i++) {
+                    labels.add(label(a, owner, items.get(i)));
+                }
+                DropdownScreen.open(name, labels, items.indexOf(selection.first(), false), new IntConsumer() {
+                    @Override
+                    public void accept(int index) {
+                        selection.choose(items.get(index));
+                    }
+                }, value);
+            }
+        };
+        return value;
+    }
+
+    // The widget's own toString(item), which its users override.
+    private static String label(Actor a, Class<?> owner, Object item) {
+        for (Class<?> c = a.getClass(); c != null && owner.isAssignableFrom(c); c = c.getSuperclass()) {
+            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals("toString") && m.getParameterTypes().length == 1 && !m.isBridge()) {
+                    return Actors.clean(Game.<String>call(a, c, "toString", item));
+                }
+            }
+        }
+        return Actors.clean(String.valueOf(item));
+    }
+
+    // ---- text fields ----
+
+    private static Supplier<String> field(NodeVtable vt, final TextField f) {
+        vt.controlType = ControlTypes.TEXT_FIELD;
+        vt.textField = new wm.core.text.TextField() {
+            @Override
+            public String text() {
+                return f.getText();
+            }
+
+            @Override
+            public int caret() {
+                return f.getCursorPosition();
+            }
+
+            @Override
+            public int anchor() {
+                return f.getSelection().isEmpty() ? -1 : f.getSelectionStart();
+            }
+        };
+        // A field is edited as long as focus is on it; Up, Down and Tab leave it.
+        vt.onFocus = new Runnable() {
+            @Override
+            public void run() {
+                if (!f.isDisabled() && f.getStage() != null) {
+                    f.getStage().setKeyboardFocus(f);
+                    f.setCursorPosition(f.getText().length());
+                }
+            }
+        };
+        vt.onBlur = new Runnable() {
+            @Override
+            public void run() {
+                f.clearSelection();
+                if (f.getStage() != null && f.getStage().getKeyboardFocus() == f) {
+                    f.getStage().setKeyboardFocus(null);
+                }
+            }
+        };
+        vt.onActivate = vt.onFocus;
+        return new Supplier<String>() {
+            @Override
+            public String get() {
+                String text = f.getText();
+                return text.isEmpty() ? Loc.get("ui", "text.blank") : text;
+            }
+        };
+    }
+}

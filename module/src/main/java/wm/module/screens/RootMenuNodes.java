@@ -1,0 +1,65 @@
+package wm.module.screens;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.worldwalkergames.legacy.ui.menu.RootMenuScreen;
+
+import wm.core.graph.GraphBuilder;
+import wm.core.nav.AccessScreen;
+import wm.module.Game;
+
+/**
+ * The title screen. RootMenu keeps every panel it can show on its stage, the
+ * hidden ones faded out, and says which is up in currentContent. One stop
+ * holds that panel; the second the rest of the page: who is playing, the
+ * version and the link icons.
+ */
+public final class RootMenuNodes extends AccessScreen {
+    private static Object menu() {
+        Object content = Game.content();
+        return content instanceof RootMenuScreen ? Game.field(content, RootMenuScreen.class, "content") : null;
+    }
+
+    private static Actor part(Object menu, String name) {
+        return Game.field(menu, menu.getClass(), name);
+    }
+
+    @Override
+    public String key() {
+        return "title";
+    }
+
+    @Override
+    public boolean isActive() {
+        return menu() != null;
+    }
+
+    @Override
+    public int layer() {
+        return 1;
+    }
+
+    /** The panel up: a move from one to another is a new page. */
+    @Override
+    public Object occasion() {
+        return part(menu(), "currentContent");
+    }
+
+    @Override
+    public void build(GraphBuilder b) {
+        Object menu = menu();
+        Actor panel = part(menu, "currentContent");
+        if (panel != null) {
+            b.beginStop("panel");
+            new ActorNodes(b, "panel").emit(panel);
+        }
+        b.beginStop("page");
+        ActorNodes page = new ActorNodes(b, "page");
+        for (String name : new String[] {"playingAsBar", "version", "links", "promo", "multiplayerStatusBar",
+                "crossplayBar"}) {
+            Actor a = part(menu, name);
+            if (a != null && a.getStage() != null) {
+                page.emit(a);
+            }
+        }
+    }
+}

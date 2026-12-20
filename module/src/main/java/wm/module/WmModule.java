@@ -1,0 +1,155 @@
+package wm.module;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
+import com.badlogic.gdx.InputProcessor;
+
+import wm.contracts.HostServices;
+import wm.contracts.ModModule;
+import wm.contracts.WmLog;
+import wm.core.buffers.EventLog;
+import wm.core.input.InputRegistry;
+import wm.core.loc.Loc;
+import wm.core.nav.GraphDefaults;
+import wm.core.nav.GraphNavigator;
+import wm.core.nav.NavAction;
+import wm.core.nav.ScreenManager;
+import wm.module.screens.DropdownScreen;
+import wm.module.screens.HelpScreen;
+import wm.module.screens.ModMenuScreen;
+import wm.module.screens.PopupScreen;
+import wm.module.screens.RootMenuNodes;
+import wm.module.screens.StageScreen;
+import wm.module.settings.ModSettings;
+
+/**
+ * The reloadable module: day-to-day work goes here. Wires the graph
+ * navigator, the screen stack and the input processor over the game. The
+ * class name is a fixed contract with the host's ModuleLoader.
+ */
+public class WmModule implements ModModule {
+    private static final boolean DEV = "1".equals(System.getProperty("wm.dev"));
+
+    private HostServices host;
+    private GraphNavigator nav;
+    private ScreenManager screens;
+    private WmInput input;
+    private HelpScreen help;
+    private DropdownScreen dropdown;
+    private Buffers buffers;
+    private EventLog events;
+    private boolean greeted;
+
+    @Override
+    public void load(HostServices h) {
+        this.host = h;
+        // A core resolved from a permanent loader would shadow every rebuilt one.
+        if (GraphNavigator.class.getClassLoader() != WmModule.class.getClassLoader()) {
+            throw new IllegalStateException("wm.core resolved from " + GraphNavigator.class.getClassLoader()
+                    + ", not the module loader: core must ship in the module jar only");
+        }
+        GraphDefaults.install();
+        Locales.load(); // before anything speaks
+        ModSettings settings = ModSettings.load();
+        nav = new GraphNavigator(h.speech());
+        screens = new ScreenManager(nav, h.speech());
+        events = new EventLog(h.speech(), settings.announcements);
+        screens.register(new StageScreen());
+        screens.register(new RootMenuNodes());
+        for (int level = 0; level < PopupScreen.LEVELS; level++) {
+            screens.register(new PopupScreen(level));
+        }
+        ModMenuScreen menu = new ModMenuScreen(h, nav);
+        screens.register(menu);
+        dropdown = new DropdownScreen(h, nav);
+        screens.register(dropdown);
+        help = new HelpScreen(h, nav);
+        screens.register(help);
+        buffers = new Buffers(nav, events, h.speech());
+        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, h.speech());
+        help.setKeys(keys);
+        input = new WmInput(screens, nav, help, keys);
+        WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
+        if (h.generation() > 1) {
+            greeted = true;
+            h.speech().speak(Loc.get("ui", "module_reloaded", "generation", h.generation()), true);
+        }
+    }
+
+    @Override
+    public void tick() {
+        if (DEV) {
+            DevDriver.ensureContinuousRendering();
+        }
+        if (Game.content() == null) {
+            return; // booting, or between two screens
+        }
+        Locales.tick(); // follow the game's live language option
+        if (!greeted) {
+            greeted = true;
+            host.speech().speak(Loc.get("ui", "greeting", "version", ModVersion.current()), false);
+        }
+        reassertInput();
+        screens.tick();
+        help.tick();
+        dropdown.tick();
+        buffers.tick();
+    }
+
+    // The game adds and removes processors as its screens change, so the head slot is checked every frame.
+    private void reassertInput() {
+        InputProcessor proc = Gdx.input.getInputProcessor();
+        if (!(proc instanceof InputMultiplexer)) {
+            return;
+        }
+        InputMultiplexer m = (InputMultiplexer) proc;
+        if (m.getProcessors().size == 0 || m.getProcessors().first() != input) {
+            m.removeProcessor(input);
+            m.addProcessor(0, input);
+            WmLog.info("input processor installed at multiplexer head");
+        }
+    }
+
+    @Override
+    public void dispose() {
+        // The game's multiplexer must not keep a reference into this module's classloader.
+        try {
+            InputProcessor proc = Gdx.input.getInputProcessor();
+            if (proc instanceof InputMultiplexer) {
+                ((InputMultiplexer) proc).removeProcessor(input);
+            }
+        } catch (Throwable t) {
+            WmLog.error("failed to remove input processor on dispose", t);
+        }
+    }
+
+    @Override
+    public String devCommand(String command, String arg) {
+        if ("input".equals(command) && arg != null) {
+            return DevDriver.input(arg, input);
+        }
+        if ("screenshot".equals(command) && arg != null) {
+            return DevDriver.screenshot(arg);
+        }
+        if ("gui".equals(command)) {
+            Object content = Game.content();
+            return "game screen: " + (content == null ? "none" : content.getClass().getSimpleName()) + "\npopups: "
+                    + DevDriver.popups() + "\n" + nav.devDump();
+        }
+        if ("actors".equals(command)) {
+            return DevDriver.actors();
+        }
+        if ("buffers".equals(command)) {
+            return buffers.devDump();
+        }
+        if ("nav".equals(command) && arg != null) {
+            try {
+                NavAction action = NavAction.valueOf(arg.trim().toUpperCase());
+                return "nav " + action + " consumed=" + nav.onAction(action);
+            } catch (IllegalArgumentException e) {
+                return "unknown nav action: " + arg;
+            }
+        }
+        return null;
+    }
+}

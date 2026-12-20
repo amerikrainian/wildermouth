@@ -1,0 +1,11 @@
+// wm-devrepl: the JShell-backed /eval implementation. Dev-only, never shipped
+// (jdk.jshell needs JDK 9+; the player build runs on the bundled Java 8 JRE).
+// The host discovers wm.devrepl.JShellEvaluator reflectively and degrades
+// gracefully when this jar is absent or the runtime is too old.
+dependencies {
+    implementation project(':contracts')
+}
+compileJava.options.release = 21
+compileJava.options.compilerArgs += ['--add-modules', 'jdk.jshell']
+
+jar { archiveBaseName = 'wm-devrepl' }

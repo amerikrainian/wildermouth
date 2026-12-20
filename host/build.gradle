@@ -1,0 +1,37 @@
+// wm-host: the permanent side — agent entry, Byte Buddy hooks, Prism (JNA),
+// dev HTTP server, module loader. The jar is a FAT agent jar (contracts + Byte
+// Buddy + JNA merged in) so `-javaagent:host-all.jar` is self-contained and the same
+// jar sits on the classpath.
+// Everything the game's manifest puts on its classpath (the 1.9.11 libGDX jars in lib/ are leftovers).
+def gameJars = files("${gameDir}/wildermyth.jar") + fileTree("${gameDir}/lib") {
+    include '*.jar'
+    exclude '*1.9.11*', '*3.2.3*', '*natives*', '*sources*', '*2.2.1*'
+}
+
+dependencies {
+    implementation project(':contracts')
+    implementation 'net.bytebuddy:byte-buddy:1.15.10'
+    implementation 'net.java.dev.jna:jna:5.14.0'
+    compileOnly gameJars
+}
+compileJava.options.release = 8
+// javac on the 21 toolchain calls release 8 obsolete; the game's bundled
+// OpenJ9 1.8 JRE fixes the target, so the [options] lint is noise here.
+compileJava.options.compilerArgs << '-Xlint:-options'
+
+jar {
+    archiveBaseName = 'wm-host-all'
+    manifest {
+        attributes(
+            'Premain-Class': 'wm.host.WmAgent',
+            'Agent-Class': 'wm.host.WmAgent',
+            'Can-Retransform-Classes': 'true',
+            'Can-Redefine-Classes': 'true',
+            'Multi-Release': 'true'
+        )
+    }
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/versions/*/module-info.class', 'module-info.class'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
