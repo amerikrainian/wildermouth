@@ -87,7 +87,7 @@ public final class PopupScreen extends AccessScreen {
             return null; // its one line takes the focus and says it all
         }
         for (List<Blocks.Item> row : rows(p)) {
-            if (!holdsControl(row)) {
+            if (!row.get(0).control && row.get(0).text != null) {
                 return row.get(0).text;
             }
         }

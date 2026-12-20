@@ -111,11 +111,7 @@ final class Comics {
     static String line(ComicPanel panel, LegacyViewDependencies d) {
         List<String> lines = lines(panel, d);
         if (!lines.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            for (String l : lines) {
-                sb.append(sb.length() > 0 ? " " : "").append(l);
-            }
-            return sb.toString();
+            return Actors.join(lines);
         }
         List<String> who = new ArrayList<String>();
         for (int i = 0; i < panel.actorSlots.size; i++) {
