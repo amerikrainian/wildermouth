@@ -2,6 +2,7 @@ package wm.module.screens;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -41,6 +42,19 @@ final class Blocks {
             this.actor = actor;
             this.control = control;
             this.text = text;
+        }
+    }
+
+    // Pieces of the tree being read that someone else reads; only the game thread walks.
+    private static List<Actor> leftOut = Collections.emptyList();
+
+    /** The rows of a piece of UI, without the given pieces of it. */
+    static List<List<Item>> of(Actor root, List<Actor> without) {
+        leftOut = without;
+        try {
+            return of(root);
+        } finally {
+            leftOut = Collections.emptyList();
         }
     }
 
@@ -121,7 +135,7 @@ final class Blocks {
     }
 
     private static void walk(Actor a, List<List<Item>> out) {
-        if (!Actors.shown(a)) {
+        if (!Actors.shown(a) || leftOut.contains(a)) {
             return;
         }
         // A clickable panel with controls inside is a panel.

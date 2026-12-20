@@ -1,13 +1,19 @@
 package wm.module.screens;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
+import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
+import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.popup.IPopUp;
 
+import wm.contracts.WmLog;
 import wm.core.graph.GraphBuilder;
 import wm.core.nav.AccessScreen;
 import wm.module.Game;
@@ -18,6 +24,8 @@ import wm.module.Game;
  */
 public final class PopupScreen extends AccessScreen {
     public static final int LEVELS = 8;
+
+    private static final Set<String> SEEN = new HashSet<String>();
 
     private final int level;
 
@@ -64,8 +72,29 @@ public final class PopupScreen extends AccessScreen {
             }
             return said.isEmpty() ? null : Actors.join(said);
         }
+        for (List<Blocks.Item> row : rows(p)) {
+            if (!holdsControl(row)) {
+                return row.get(0).text;
+            }
+        }
         List<String> texts = Actors.texts(p.getDisplay());
         return texts.isEmpty() ? null : texts.get(0);
+    }
+
+    // Some dialogs draw the screen's top bar and log again over themselves: the bar is a stop of its own,
+    // the log is the event buffer.
+    private static List<List<Blocks.Item>> rows(IPopUp p) {
+        if (!(p instanceof PopUpAllowMenuInteractions)) {
+            return Blocks.of(p.getDisplay());
+        }
+        List<Actor> without = new ArrayList<Actor>();
+        for (String field : new String[] {"menuButtons", "gameConsoleTable"}) {
+            Actor bar = Game.field(p, PopUpAllowMenuInteractions.class, field);
+            if (bar != null) {
+                without.add(bar);
+            }
+        }
+        return Blocks.of(p.getDisplay(), without);
     }
 
     private static boolean holdsControl(List<Blocks.Item> row) {
@@ -83,7 +112,10 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof NewGameDialog && NewGameNodes.emit(b, (NewGameDialog) p)) {
             return;
         }
-        List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay());
+        if (SEEN.add(p.getClass().getSimpleName())) {
+            WmLog.info("popup read from its layout: " + p.getClass().getSimpleName());
+        }
+        List<List<Blocks.Item>> rows = rows(p);
         if (p instanceof MessageBoxDialog) {
             List<List<Blocks.Item>> answers = new ArrayList<List<Blocks.Item>>();
             for (List<Blocks.Item> row : rows) {
@@ -109,9 +141,18 @@ public final class PopupScreen extends AccessScreen {
             }
         }
         // The title is the screen's name, said as it opens.
-        if (rows.size() > 1 && rows.get(0).size() == 1 && !rows.get(0).get(0).control
-                && rows.get(0).get(0).text.equals(screenName())) {
-            rows.remove(0);
+        String title = screenName();
+        for (int i = 0; i < rows.size() && rows.size() > 1; i++) {
+            if (!holdsControl(rows.get(i))) {
+                if (rows.get(i).get(0).text.equals(title)) {
+                    rows.remove(i);
+                }
+                break;
+            }
+        }
+        // The way to the hero's sheet is drawn above the news; it reads after the choices.
+        if (p instanceof PromotionAbilityChoicePopup && rows.size() > 1 && holdsControl(rows.get(0))) {
+            rows.add(rows.remove(0));
         }
         // Tabs are a stop of their own, so the page's arrows stay on the page.
         List<List<Blocks.Item>> tabs = new ArrayList<List<Blocks.Item>>();
@@ -137,5 +178,11 @@ public final class PopupScreen extends AccessScreen {
             b.beginStop("page");
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
+        Actor bar = p instanceof PopUpAllowMenuInteractions
+                ? Game.<Actor>field(p, PopUpAllowMenuInteractions.class, "menuButtons") : null;
+        if (bar != null) {
+            b.beginStop("bar");
+            new ActorNodes(b, "bar").emit(Blocks.of(bar));
+        }
     }
 }
