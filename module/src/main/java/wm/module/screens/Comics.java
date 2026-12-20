@@ -102,6 +102,9 @@ final class Comics {
             }
             text = text.replace('\n', ' ');
             String who = speaker(panel, box, d);
+            if (who == null && text.matches("[+-]\\d.*")) {
+                who = tagged(panel, d); // a change to someone's numbers: the name tag on the panel says whose
+            }
             out.add(who == null ? text : Loc.get("ui", "comic.says", "who", who, "text", text));
         }
         return out;
@@ -123,6 +126,19 @@ final class Comics {
         }
         return who.isEmpty() ? Loc.get("ui", "comic.wordless")
                 : Loc.get("ui", "comic.wordless_with", "who", Actors.join(who));
+    }
+
+    private static String tagged(ComicPanel panel, LegacyViewDependencies d) {
+        for (int i = 0; panel.showNameTags && i < panel.actorSlots.size; i++) {
+            ComicPanel.ActorSlot slot = panel.actorSlots.get(i);
+            if (slot != null && slot.nameTag != null && slot.nameTag != ComicPanel.Corner.none) {
+                String name = name(slot, d);
+                if (name != null) {
+                    return name;
+                }
+            }
+        }
+        return null;
     }
 
     // Narration and sound effects have no speaker, even where the panel points one out for its layout.
