@@ -81,13 +81,25 @@ public final class Board {
         return here.size == 0 ? null : here.first();
     }
 
+    // An open door stands on no tile, but keeps the ones it fills when shut.
+    private Entity door(int x, int y) {
+        for (Door door : Door.all(d.entities)) {
+            for (int i = 0; i < door.interior.size; i++) {
+                if (door.interior.get(i).x == x && door.interior.get(i).y == y) {
+                    return door.entity();
+                }
+            }
+        }
+        return null;
+    }
+
     /** What the tile's unit, else its door or scenery, is: whose tooltip and sheet it has. */
     public Entity subject(int x, int y) {
         if (!known(x, y)) {
             return null;
         }
         Entity e = unit(x, y);
-        e = e != null ? e : standing(x, y, Door.class);
+        e = e != null ? e : door(x, y);
         return e != null ? e : standing(x, y, StaticScenery.class);
     }
 
@@ -109,7 +121,7 @@ public final class Board {
         if (unit != null) {
             parts.add(Units.line(d, unit));
         }
-        Entity door = standing(x, y, Door.class);
+        Entity door = door(x, y);
         if (door != null) {
             parts.add(Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed"));
         }

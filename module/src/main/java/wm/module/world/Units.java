@@ -73,7 +73,9 @@ public final class Units {
         com.worldwalkergames.legacy.game.common.ui.EntityTooltip tip =
                 new com.worldwalkergames.legacy.game.common.ui.EntityTooltip(d, mode);
         tip.setCharacter(e);
-        return Actors.lines(tip);
+        List<String> lines = Actors.lines(tip);
+        lines.remove(Actors.clean(d.gameStrings.ui("tooltip.characterSheet"))); // a mouse's way in
+        return lines;
     }
 
     /** One line: name, vitals, and for the player's own the actions left. */
