@@ -20,6 +20,7 @@ import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.ui.Dropdown;
+import com.worldwalkergames.ui.NiceButtonBase;
 
 import wm.core.loc.Loc;
 
@@ -147,7 +148,7 @@ final class Blocks {
             return;
         }
         // A clickable panel with controls inside is a panel.
-        if (isControl(a) && (!(a instanceof Group) || a instanceof Button || !holdsControl((Group) a))) {
+        if (isControl(a) && (!(a instanceof Group) || a instanceof Button || !holdsControl((Group) a, a instanceof NiceButtonBase))) {
             single(out, new Item(a, true, null));
             return;
         }
@@ -174,12 +175,13 @@ final class Blocks {
         }
     }
 
-    private static boolean holdsControl(Group g) {
+    // A button that shows a hero's portrait is still one button.
+    private static boolean holdsControl(Group g, boolean button) {
         SnapshotArray<Actor> children = g.getChildren();
         for (int i = 0; i < children.size; i++) {
             Actor child = children.get(i);
-            if (Actors.shown(child)
-                    && (isControl(child) || (child instanceof Group && holdsControl((Group) child)))) {
+            if (Actors.shown(child) && !(button && child instanceof EntityCoin)
+                    && (isControl(child) || (child instanceof Group && holdsControl((Group) child, button)))) {
                 return true;
             }
         }

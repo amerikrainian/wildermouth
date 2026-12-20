@@ -1,7 +1,9 @@
 package wm.module.world;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
@@ -12,11 +14,14 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.components.TileBorderSegment;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Job;
+import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.Party;
 import com.worldwalkergames.legacy.game.campaign.model.Site;
 import com.worldwalkergames.legacy.game.campaign.model.Threat;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
+import com.worldwalkergames.legacy.game.action.Action;
+import com.worldwalkergames.legacy.game.model.GameType;
 import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.game.world.model.OverlandTile;
 import com.worldwalkergames.legacy.game.world.model.TileContents;
@@ -81,6 +86,27 @@ public final class Lands {
         return tile.getVisibilityState(null) == TileContents.TileVisibility.visible;
     }
 
+    /** What the game's goals point out on its map: the land, and the goal's name. */
+    public static Map<EID, String> goals(LegacyViewDependencies d) {
+        Map<EID, String> out = new HashMap<EID, String>();
+        for (Objective goal : Objective.all(d.entities)) {
+            if (goal.type != GameType.CAMPAIGN || !(goal.visible || goal.feedbackVisibleAnyway)) {
+                continue;
+            }
+            for (int i = 0; i < goal.feedback.size; i++) {
+                Objective.Feedback mark = goal.feedback.get(i);
+                Array<Action.ActionTarget> targets = mark.overland == null ? null : goal.targets.getAll(mark.role);
+                for (int t = 0; targets != null && t < targets.size; t++) {
+                    OverlandTile at = targets.get(t).bestTile(d.entities);
+                    if (at != null) {
+                        out.put(at.id(), Actors.clean(d.gameStrings.objectiveName(d.entities, goal)));
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
     /** Worth a place in the list: something stands there, someone is there, or it waits to be scouted. */
     public static boolean noteworthy(OverlandTile tile) {
         return tile.biome.passable && (!scouted(tile) || tile.countContents(Site.class) > 0
@@ -97,6 +123,10 @@ public final class Lands {
         List<String> parts = new ArrayList<String>();
         parts.add(Units.name(d, e));
         OverlandTile tile = OverlandTile.any(e);
+        String goal = tile == null ? null : goals(d).get(tile.id());
+        if (goal != null) {
+            parts.add(Loc.get("ui", "event.goal", "goal", goal));
+        }
         if (tile != null && tile.biome.passable) {
             switch (tile.condition) {
                 case flooded:

@@ -236,8 +236,9 @@ public final class OverlandScreen extends AccessScreen {
     private void places(GraphBuilder b, final LegacyViewDependencies d) {
         List<OverlandTile> lands = new ArrayList<OverlandTile>();
         Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
+        final Set<EID> goals = Lands.goals(d).keySet();
         for (int i = 0; i < all.size; i++) {
-            if (Lands.noteworthy(all.get(i))) {
+            if (Lands.noteworthy(all.get(i)) || goals.contains(all.get(i).id())) {
                 lands.add(all.get(i));
             }
         }
@@ -249,7 +250,10 @@ public final class OverlandScreen extends AccessScreen {
         Collections.sort(lands, new Comparator<OverlandTile>() {
             @Override
             public int compare(OverlandTile a, OverlandTile c) {
-                return Float.compare(a.nodeLocation.dst2(at), c.nodeLocation.dst2(at));
+                // Goals first, then the nearest.
+                int byGoal = Boolean.compare(goals.contains(c.id()), goals.contains(a.id()));
+                return byGoal != 0 ? byGoal
+                        : Float.compare(a.nodeLocation.dst2(at), c.nodeLocation.dst2(at));
             }
         });
         b.beginStop("places");
