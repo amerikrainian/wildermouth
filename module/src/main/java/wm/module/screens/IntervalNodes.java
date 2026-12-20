@@ -234,6 +234,7 @@ public final class IntervalNodes extends AccessScreen {
             said.add(Actors.clean(d.gameStrings.itemTier(item)));
         }
         NodeVtable vt = ActorNodes.control(button, Actors.join(said));
+        vt.controlType = ControlTypes.BUTTON;
         vt.selected = checked(button);
         vt.onActivate = new Runnable() {
             @Override
@@ -266,7 +267,16 @@ public final class IntervalNodes extends AccessScreen {
             name = d.gameStrings.dynamicOptional("item." + kind.uniqueCategory);
         }
         List<String> said = new ArrayList<String>();
-        said.add(Actors.clean(name == null ? d.gameStrings.dynamic("item." + id) : name));
+        if (name == null) {
+            // Named only once it is made: until then by its kind, as the game's headings have it.
+            name = d.gameStrings.dynamic(kind.subCategory != null
+                    ? "intervalLabors.subCategory." + kind.subCategory.name()
+                    : "intervalLabors.category." + kind.category.name());
+        }
+        said.add(Actors.clean(name));
+        if (kind.element != null) {
+            said.add(Actors.clean(d.gameStrings.ui("element." + kind.element.name())));
+        }
         said.add(Actors.clean(d.gameStrings.ui("characterSheet.gearTier", "" + kind.tier)));
         NodeVtable vt = ActorNodes.control(button, Actors.join(said));
         vt.controlType = ControlTypes.CHOICE;
@@ -314,6 +324,9 @@ public final class IntervalNodes extends AccessScreen {
         boolean lacking = false;
         for (int i = 0; i < list.size; i++) {
             ItemCostCalculator.Cost cost = list.get(i);
+            if (cost.amount == 0) {
+                continue;
+            }
             said.add(cost.amount + " " + Actors.clean(d.gameStrings.dynamic(cost.amount == 1
                     ? cost.resourceType.singularKey : cost.resourceType.pluralKey)));
             lacking |= CampaignResources.in(d.entities).value(cost.resourceType) < cost.amount;
@@ -321,6 +334,6 @@ public final class IntervalNodes extends AccessScreen {
         if (lacking) {
             said.add(Loc.get("ui", "labors.short"));
         }
-        return said.isEmpty() ? null : Actors.join(said);
+        return said.isEmpty() ? Loc.get("ui", "labors.free") : Actors.join(said);
     }
 }

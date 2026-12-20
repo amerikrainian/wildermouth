@@ -206,5 +206,6 @@
   "road.unnamed": "unknown stop",
   "picture.icon_dice": "Random",
   "ode.level": "{n} of {max}",
-  "ode.cost": "costs {n}"
+  "ode.cost": "costs {n}",
+  "labors.free": "free"
 }
