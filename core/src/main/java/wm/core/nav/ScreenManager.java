@@ -64,10 +64,10 @@ public final class ScreenManager {
         clock = nanos;
     }
 
-    // Anything opening above (a popup) is what comes next; only what lay beneath waits, and not for ever.
+    // Anything opening above (a popup) is what comes next; only the screen beneath it all waits, and not for ever.
     private boolean holds(AccessScreen top, Set<AccessScreen> active) {
         if (top == null || current == null || top == current || active.contains(current)
-                || top.layer() >= current.layer() || !safeMoreToCome(current)) {
+                || top.layer() >= current.layer() || !top.waitsBeneath() || !safeMoreToCome(current)) {
             return false;
         }
         long now = clock.getAsLong();

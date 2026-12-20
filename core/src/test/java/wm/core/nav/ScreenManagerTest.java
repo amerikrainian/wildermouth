@@ -30,6 +30,7 @@ class ScreenManagerTest {
         String name;
         String text;
         Object follows;
+        boolean beneath;
         final int layer;
         boolean active;
         boolean more;
@@ -72,6 +73,11 @@ class ScreenManagerTest {
         }
 
         @Override
+        public boolean waitsBeneath() {
+            return beneath;
+        }
+
+        @Override
         public boolean moreToCome() {
             return more;
         }
@@ -106,6 +112,7 @@ class ScreenManagerTest {
                 return millis * 1000000;
             }
         });
+        map.beneath = true;
         screens.register(map);
         screens.register(story);
         screens.register(popup);
@@ -188,6 +195,16 @@ class ScreenManagerTest {
         screens.tick();
         screens.tick();
         assertEquals(Arrays.asList("Foe Cards", "Rager line first"), spoken);
+    }
+
+    @Test
+    void aPopupBeneathIsReadAtOnce() {
+        Page lower = new Page("Gear", 8);
+        screens.register(lower);
+        lower.active = true;
+        screens.tick();
+        assertFalse(screens.holding());
+        assertEquals(Arrays.asList("Gear", "Gear line first"), spoken);
     }
 
     @Test

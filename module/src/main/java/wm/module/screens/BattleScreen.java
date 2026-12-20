@@ -95,6 +95,11 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     }
 
     @Override
+    public boolean waitsBeneath() {
+        return true;
+    }
+
+    @Override
     public int layer() {
         return 1;
     }

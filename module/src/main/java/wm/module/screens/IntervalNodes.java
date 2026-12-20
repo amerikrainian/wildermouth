@@ -74,6 +74,11 @@ public final class IntervalNodes extends AccessScreen {
     }
 
     @Override
+    public boolean waitsBeneath() {
+        return true;
+    }
+
+    @Override
     public int layer() {
         return 1;
     }

@@ -79,6 +79,15 @@ public abstract class AccessScreen {
     }
 
     /**
+     * Whether this is what lies beneath everything else (a battle, the map),
+     * which waits while what was over it has more to come. A popup or a story
+     * coming back is read at once.
+     */
+    public boolean waitsBeneath() {
+        return false;
+    }
+
+    /**
      * Asked once the screen has gone: whether the game is still working on
      * what comes next. While it is, what lay beneath is not announced, as it
      * may be covered again at once (a story's choice, then its outcome).

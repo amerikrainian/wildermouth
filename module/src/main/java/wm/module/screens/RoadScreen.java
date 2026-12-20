@@ -84,6 +84,11 @@ public final class RoadScreen extends AccessScreen {
     }
 
     @Override
+    public boolean waitsBeneath() {
+        return true;
+    }
+
+    @Override
     public int layer() {
         return 1;
     }

@@ -263,6 +263,137 @@ public final class PopupScreen extends AccessScreen {
         b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("gear", name)), vt);
     }
 
+    // "+2, Damage, 6" or "Damage, 6": a number of an item, with what it changes by.
+    private static final java.util.regex.Pattern STAT = java.util.regex.Pattern.compile(
+            "(?:([-+][0-9.]+), )?(.+), ([-+]?[0-9.]+)");
+
+    private static String stat(String line) {
+        java.util.regex.Matcher m = line == null ? null : STAT.matcher(line);
+        if (m == null || !m.matches()) {
+            return null;
+        }
+        return m.group(2) + " " + m.group(3) + (m.group(1) == null ? "" : " (" + m.group(1) + ")");
+    }
+
+    private static String statName(String line) {
+        java.util.regex.Matcher m = STAT.matcher(line);
+        return m.matches() ? m.group(2) : null;
+    }
+
+    private static Supplier<List<String>> fixed(final List<String> lines) {
+        return new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return lines;
+            }
+        };
+    }
+
+    private static void line(GraphBuilder b, Object key, String said, List<String> details) {
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = wm.core.graph.ControlTypes.TEXT;
+        vt.announcements = java.util.Arrays.asList(ActorNodes.part(said, wm.core.graph.AnnouncementKinds.LABEL));
+        vt.details = fixed(details);
+        b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("claim", key)), vt);
+    }
+
+    /**
+     * Claiming gear: who, what they have, what they would have, a line each,
+     * their numbers and the rest to review; then the name to give it and the
+     * answers. A weapon's line says its damage, range and spell damage; other
+     * gear all its numbers.
+     */
+    private static void claim(GraphBuilder b, IPopUp p, List<List<Blocks.Item>> rows) {
+        LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+        String current = Actors.clean(d.gameStrings.ui("intervalLabors.current"));
+        String fresh = Actors.clean(d.gameStrings.ui("intervalLabors.new"));
+        int was = -1;
+        int now = -1;
+        int controls = rows.size();
+        for (int i = 0; i < rows.size(); i++) {
+            String t = holdsControl(rows.get(i)) ? null : text(rows.get(i));
+            if (holdsControl(rows.get(i)) && controls == rows.size()) {
+                controls = i;
+            } else if (current != null && current.equals(t) && was < 0) {
+                was = i;
+            } else if (fresh != null && fresh.equals(t) && now < 0) {
+                now = i;
+            }
+        }
+        int top = was >= 0 ? was : now;
+        if (now < 0 || top < 1 || controls <= now) {
+            WmLog.info("claiming gear: no \"" + fresh + "\" before the answers; read as laid out");
+            return;
+        }
+        // The numbers follow both descriptions, the current item's first: a name met again starts the new one's.
+        int stats = -1;
+        for (int i = now + 1; i < controls && stats < 0; i++) {
+            if (stat(text(rows.get(i))) != null) {
+                stats = i;
+            }
+        }
+        List<String> before = new ArrayList<String>();
+        List<String> after = new ArrayList<String>();
+        int prose = stats < 0 ? controls : stats;
+        Set<String> seen = new HashSet<String>();
+        for (int i = stats; stats >= 0 && i < controls && stat(text(rows.get(i))) != null; i++) {
+            String name = statName(text(rows.get(i)));
+            boolean second = was < 0 || !seen.add(name) || !after.isEmpty();
+            (second ? after : before).add(stat(text(rows.get(i))));
+            prose = i + 1;
+        }
+        List<String> who = new ArrayList<String>();
+        for (List<Blocks.Item> row : rows.subList(0, top)) {
+            who.add(text(row));
+        }
+        line(b, "who", Actors.join(who), new ArrayList<String>());
+        if (was >= 0) {
+            line(b, "current", described(rows.subList(was, now), before, false), before);
+        }
+        List<String> rest = new ArrayList<String>(after);
+        Set<String> meanings = new java.util.LinkedHashSet<String>();
+        for (List<Blocks.Item> row : rows.subList(prose, controls)) {
+            if (text(row) != null) {
+                rest.add(text(row));
+            }
+            for (Blocks.Item item : row) {
+                meanings.addAll(Actors.definitions(item.actor));
+            }
+        }
+        rest.addAll(meanings);
+        List<String> weapon = new ArrayList<String>();
+        for (String aspect : new String[] {"weaponDamage", "spellDamage"}) {
+            weapon.add(Actors.clean(d.gameStrings.aspectName(d.entities, aspect)));
+        }
+        weapon.add(Actors.clean(d.gameStrings.ui("characterSheet.gearRange")));
+        List<String> said = new ArrayList<String>();
+        boolean armed = false;
+        for (String line : after) {
+            armed |= weapon.contains(line.replaceAll(" [-+]?[0-9.]+( \\(.*\\))?$", ""));
+        }
+        for (String line : after) {
+            if (!armed || weapon.contains(line.replaceAll(" [-+]?[0-9.]+( \\(.*\\))?$", ""))) {
+                said.add(line);
+            }
+        }
+        line(b, "new", described(rows.subList(now, stats < 0 ? controls : stats), said, true), rest);
+        rows.subList(0, controls).clear();
+    }
+
+    // "New: Pantherlife's Quill, Two-Handed, (Tier 1)", then the numbers that matter.
+    private static String described(List<List<Blocks.Item>> heading, List<String> stats, boolean main) {
+        List<String> parts = new ArrayList<String>();
+        for (List<Blocks.Item> row : heading) {
+            if (text(row) != null) {
+                parts.add(text(row));
+            }
+        }
+        if (main) {
+            parts.addAll(stats);
+        }
+        return Actors.join(parts);
+    }
+
     private static String text(List<Blocks.Item> row) {
         List<String> parts = new ArrayList<String>();
         for (Blocks.Item item : row) {
@@ -349,10 +480,15 @@ public final class PopupScreen extends AccessScreen {
         }
         // The title is the screen's name, said as it opens.
         String title = screenName();
+        // The first line of words, even one sharing its row with a button.
         for (int i = 0; i < rows.size() && rows.size() > 1; i++) {
-            if (!holdsControl(rows.get(i))) {
-                if (rows.get(i).get(0).text.equals(title)) {
-                    rows.remove(i);
+            List<Blocks.Item> row = rows.get(i);
+            if (!row.get(0).control) {
+                if (title != null && title.equals(row.get(0).text)) {
+                    row.remove(0);
+                    if (row.isEmpty()) {
+                        rows.remove(i);
+                    }
                 }
                 break;
             }
@@ -366,6 +502,9 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.GearChoicePopup) {
             gear(b, p, rows);
+        }
+        if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.ReplaceItemPopup) {
+            claim(b, p, rows);
         }
         if (p instanceof DungeonModeProgressionPopup) {
             OdeNodes.emit(b, (DungeonModeProgressionPopup) p);
