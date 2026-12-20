@@ -37,8 +37,6 @@ public final class TypeAheadSearch {
 
     /** Announce-and-move callback (called with the ORIGINAL item index). */
     private Consumer<Integer> announceResult;
-    /** Spoken when the buffer matches nothing (gets the buffer text). */
-    public Consumer<String> onNoMatch;
 
     public TypeAheadSearch() {
         for (int t = 0; t < TIER_COUNT; t++) {
@@ -109,9 +107,6 @@ public final class TypeAheadSearch {
             resultNames.clear();
             resultCursor = 0;
             searchActive = true;
-            if (onNoMatch != null) {
-                onNoMatch.accept(bufferStr);
-            }
             return;
         }
 
@@ -160,9 +155,6 @@ public final class TypeAheadSearch {
             resultNames.clear();
             resultCursor = 0;
             searchActive = true;
-            if (onNoMatch != null) {
-                onNoMatch.accept(bufferStr);
-            }
         } else {
             List<Integer> tempIndices = resultIndices;
             List<String> tempNames = resultNames;

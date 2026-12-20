@@ -23,9 +23,7 @@ class GraphNavigatorTest {
     @org.junit.jupiter.api.BeforeEach
     void installWording() {
         java.util.Map<String, String> ui = new java.util.HashMap<String, String>();
-        ui.put("nav.no_match", "no match for {text}");
         ui.put("nav.search_cleared", "search cleared");
-        ui.put("nav.no_details", "no details");
         java.util.Map<String, java.util.Map<String, String>> tables =
                 new java.util.HashMap<String, java.util.Map<String, String>>();
         tables.put("ui", ui);
@@ -90,6 +88,46 @@ class GraphNavigatorTest {
         nav.ensureFocus();
         nav.ensureFocus();
         assertEquals(Arrays.asList("alpha"), cap.lines); // queued landing, exactly once
+    }
+
+    @Test
+    void anArrowTheControlTakesFollowsNoEdge() {
+        Capture cap = new Capture();
+        final List<wm.core.graph.GraphDir> taken = new ArrayList<wm.core.graph.GraphDir>();
+        GraphNavigator nav = new GraphNavigator(cap.pipeline);
+        nav.attach(new ListScreen("alpha", "beta") {
+            @Override
+            public void build(GraphBuilder b) {
+                NodeVtable vt = new NodeVtable();
+                vt.announcements = Arrays.asList(NodeAnnouncement.of("map"));
+                vt.onArrow = new NodeVtable.Arrow() {
+                    @Override
+                    public void arrow(wm.core.graph.GraphDir dir) {
+                        taken.add(dir);
+                    }
+                };
+                b.addItem(ControlId.structural("map"), vt);
+                super.build(b);
+            }
+        });
+        nav.ensureFocus();
+        assertTrue(nav.onAction(NavAction.DOWN));
+        assertTrue(nav.onAction(NavAction.LEFT));
+        assertEquals(Arrays.asList(wm.core.graph.GraphDir.DOWN, wm.core.graph.GraphDir.LEFT), taken);
+        assertEquals(Arrays.asList("map"), cap.lines);
+    }
+
+    @Test
+    void whatWasCrossedIsSpokenAheadOfTheLandingOnce() {
+        Capture cap = new Capture();
+        GraphNavigator nav = new GraphNavigator(cap.pipeline);
+        nav.attach(new ListScreen("alpha", "beta"));
+        nav.ensureFocus();
+        nav.focusNode(ControlId.structural("beta"), true, true, "River");
+        nav.ensureFocus();
+        nav.focusNode(ControlId.structural("alpha"), true, true);
+        nav.ensureFocus();
+        assertEquals(Arrays.asList("alpha", "!River, beta", "!alpha"), cap.lines);
     }
 
     @Test

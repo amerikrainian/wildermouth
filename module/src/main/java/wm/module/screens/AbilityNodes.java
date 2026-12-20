@@ -44,6 +44,11 @@ final class AbilityNodes {
         this.nav = nav;
     }
 
+    /** The player goes elsewhere of their own accord: the focus is not to be kept among the abilities. */
+    void leave() {
+        listed.clear();
+    }
+
     /** One stop of the bar's abilities, or the note the game draws in their place. */
     void emit(GraphBuilder b, LegacyViewDependencies d, AbilityBar bar, Chosen then, ControlId home) {
         // An ability used up leaves the focus on what is left to do, else on the map where it was used:

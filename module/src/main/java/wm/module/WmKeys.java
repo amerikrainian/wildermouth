@@ -5,11 +5,13 @@ import java.util.function.IntConsumer;
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
 import wm.core.input.KeyChord;
+import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.NavAction;
 import wm.module.screens.BattleScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
+import wm.module.screens.OverlandScreen;
 
 /**
  * The mod's key table: every key of our own, bound here and nowhere else.
@@ -18,8 +20,9 @@ import wm.module.screens.ModMenuScreen;
  * the key help's order within a group: what the focused control answers,
  * then movement.
  *
- * <p>Picking a key: no bare letters (type-ahead owns them outside a fight), so
- * new keys take Ctrl, Shift or Alt tiers. Keycodes are the game's libGDX
+ * <p>Picking a key: no bare letters (type-ahead owns them in menus), so new
+ * keys take Ctrl, Shift or Alt tiers. The campaign map has no type-ahead and
+ * steers by letters; all the game does with those there has another key too. Keycodes are the game's libGDX
  * ({@code Input.Keys}).
  */
 final class WmKeys {
@@ -27,7 +30,7 @@ final class WmKeys {
     }
 
     static InputRegistry build(final HelpScreen help, final ModMenuScreen menu, final GraphNavigator nav,
-            final Buffers buffers, final BattleScreen battle) {
+            final Buffers buffers, final BattleScreen battle, final OverlandScreen overland) {
         InputRegistry keys = new InputRegistry();
 
         keys.register(InputAction.of("menu", "help.menu")
@@ -115,7 +118,7 @@ final class WmKeys {
 
         keys.register(InputAction.of("target.next", "help.target.next")
                 .bind(KeyChord.of(56, "key.period"))
-                .when(inBattle(nav, battle))
+                .when(on(nav, battle))
                 .yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
@@ -125,7 +128,7 @@ final class WmKeys {
                 }));
         keys.register(InputAction.of("target.prev", "help.target.prev")
                 .bind(KeyChord.of(55, "key.comma"))
-                .when(inBattle(nav, battle))
+                .when(on(nav, battle))
                 .yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
@@ -133,14 +136,45 @@ final class WmKeys {
                         battle.cycle(-1);
                     }
                 }));
+
+        // The screen offers the key help those that lead somewhere, by name (OverlandScreen.keys).
+        for (int i = 0; i < OverlandScreen.KEYS.length; i++) {
+            final int eighth = i;
+            String letter = OverlandScreen.KEYS[i];
+            KeyChord chord = KeyChord.of(29 + letter.charAt(0) - 'a', "key." + letter);
+            keys.register(InputAction.of("map." + letter, "screen.overland").bind(chord)
+                    .when(on(nav, overland)).yieldsToGame().unlisted()
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            overland.step(eighth, false);
+                        }
+                    }));
+            keys.register(InputAction.of("map.border." + letter, "screen.overland").bind(chord.shift())
+                    .when(on(nav, overland)).yieldsToGame().unlisted()
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            overland.step(eighth, true);
+                        }
+                    }));
+        }
+        keys.register(InputAction.of("map.around", "help.map.around").bind(KeyChord.of(47, "key.s"))
+                .when(on(nav, overland)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        overland.around();
+                    }
+                }));
         return keys;
     }
 
-    private static java.util.function.BooleanSupplier inBattle(final GraphNavigator nav, final BattleScreen battle) {
+    private static java.util.function.BooleanSupplier on(final GraphNavigator nav, final AccessScreen screen) {
         return new java.util.function.BooleanSupplier() {
             @Override
             public boolean getAsBoolean() {
-                return nav.screen() == battle;
+                return nav.screen() == screen;
             }
         };
     }

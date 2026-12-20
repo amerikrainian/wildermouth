@@ -50,17 +50,17 @@ public final class GraphNavigator {
     private ControlId pendingFocus;
     private boolean pendingAnnounce;
     private boolean pendingInterrupt;
+    private String pendingLabel;
     private boolean interruptLanding;
     private Object pendingStop;
 
     public GraphNavigator(SpeechPipeline speech) {
         this.speech = speech;
-        search.onNoMatch = new Consumer<String>() {
-            @Override
-            public void accept(String text) {
-                speak(wm.core.loc.Loc.get("ui", "nav.no_match", "text", text), true);
-            }
-        };
+    }
+
+    /** Answer a key that moves nothing, cutting off what is being said. */
+    public void say(String text) {
+        speak(text, true);
     }
 
     private void speak(String text, boolean interrupt) {
@@ -132,9 +132,15 @@ public final class GraphNavigator {
 
     /** As {@link #focusNode(ControlId, boolean)}; interrupt: the landing cuts off what is being said (a page change). */
     public void focusNode(ControlId id, boolean announce, boolean interrupt) {
+        focusNode(id, announce, interrupt, null);
+    }
+
+    /** As above; label: what was crossed on the way, spoken ahead of the landing. */
+    public void focusNode(ControlId id, boolean announce, boolean interrupt, String label) {
         if (id == null) {
             return;
         }
+        pendingLabel = label;
         pendingFocus = id;
         pendingAnnounce = announce;
         pendingInterrupt = interrupt;
@@ -181,9 +187,12 @@ public final class GraphNavigator {
                 return; // nothing focusable this frame — retry
             }
         }
+        String landingLabel = null;
         // Also on the first render: a screen may ask for its landing while it builds.
         if (graph.current() != null) {
             if (pendingFocus != null) {
+                landingLabel = pendingLabel;
+                pendingLabel = null;
                 // One retry frame for a target focused mid-build; a target
                 // that still isn't in the render was removed — drop it.
                 if (graph.current().nodes.containsKey(pendingFocus)) {
@@ -214,7 +223,7 @@ public final class GraphNavigator {
             // Queued (not interrupting): landings follow the screen name /
             // preceding feedback — unless the focus request asked otherwise.
             if (!takeQuietLanding()) {
-                speak(GraphAnnouncer.compose(lastSpokenNode, node), interruptLanding);
+                speak(GraphAnnouncer.compose(lastSpokenNode, node, landingLabel), interruptLanding);
             }
             lastSpokenKey = node.id;
             lastSpokenNode = node;
@@ -485,6 +494,9 @@ public final class GraphNavigator {
     }
 
     private boolean hasWay(GraphNode node, GraphDir dir) {
+        if (node.vtable.onArrow != null) {
+            return true;
+        }
         Transition t = node.transitions.get(dir);
         GraphNode dest = t != null ? graph.current().nodeAt(t.destination) : null;
         return dest != null && dest != node;
@@ -617,6 +629,11 @@ public final class GraphNavigator {
             return false;
         }
 
+        if (focusNode.vtable.onArrow != null) {
+            focusNode.vtable.onArrow.arrow(dir);
+            return true;
+        }
+
         // A focused slider adjusts on Left/Right (priority over navigation).
         if (dir == GraphDir.LEFT || dir == GraphDir.RIGHT) {
             if (vtableAdjust(dir == GraphDir.RIGHT ? 1 : -1)) {
@@ -640,7 +657,6 @@ public final class GraphNavigator {
                     speakFocusedState();
                     return true;
                 case EMPTY_GROUP:
-                    speak(wm.core.loc.Loc.get("ui", "nav.no_details"), true);
                     return true;
                 case DESCENDED:
                 case ASCENDED:

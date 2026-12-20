@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -43,28 +41,38 @@ import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
+import wm.core.nav.KeyOffer;
+import wm.core.nav.NavAction;
 import wm.module.Game;
 import wm.module.world.Lands;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
 
 /**
- * The campaign's map. The arrows step from a land to the one lying that way,
- * or onto the river or range between them where a bridge or pass could go, as
- * the game's gamepad does; standing on a land selects it, so the next stop is
- * what can be done there. Then every land worth a visit, the heroes, and the
- * calendar with its goals, countdowns and stores.
+ * The campaign's map. Eight keys around S step to the land lying that way
+ * (the arrows to the four main ones); where several do, a list of them opens,
+ * and the opposite key always leads back. With Shift they stop on the river or
+ * range between, where a bridge or pass could go. Standing on a land selects
+ * it, so the next stop is what can be done there. Then every land worth a
+ * visit by what is there, the heroes, and the calendar with its goals,
+ * countdowns and stores.
  */
 public final class OverlandScreen extends AccessScreen {
     private static final Object MAP = "map";
-    private static final GraphDir[] DIRS = {GraphDir.UP, GraphDir.DOWN, GraphDir.LEFT, GraphDir.RIGHT};
-    private static final Vector2[] WAYS = {new Vector2(0, 1), new Vector2(0, -1), new Vector2(-1, 0),
-            new Vector2(1, 0)};
+    private static final Object CHOICE = "ways";
+    /** The key for each of the eight ways, clockwise from north. */
+    public static final String[] KEYS = {"w", "e", "d", "c", "x", "z", "a", "q"};
 
     private final GraphNavigator nav;
     private final VirtualPad pad;
     private final AbilityNodes abilities;
     private EID here;
+    /** The lands stood on before this one, the latest last. */
+    private final List<EID> trail = new ArrayList<EID>();
+    // Several lands lie the way pressed: which way from where, and whether their borders were asked for.
+    private EID choosingFrom;
+    private int choosingWay;
+    private boolean choosingBorder;
 
     public OverlandScreen(GraphNavigator nav, VirtualPad pad) {
         this.nav = nav;
@@ -128,6 +136,13 @@ public final class OverlandScreen extends AccessScreen {
     @Override
     public void build(GraphBuilder b) {
         final LegacyViewDependencies d = campaign();
+        if (choosingFrom != null) {
+            if (choosingFrom.equals(pad.land()) && choice(b, d)) {
+                return;
+            }
+            choosingFrom = null;
+            nav.focusNode(landId(pad.land()), true);
+        }
         map(b, d);
         abilities.emit(b, d, OverlandScreen.<AbilityBar>part("abilityBar"), new AbilityNodes.Chosen() {
             @Override
@@ -161,18 +176,192 @@ public final class OverlandScreen extends AccessScreen {
         }
         b.beginStop(MAP);
         b.addNode(landId(here), land(d, here));
-        Set<EID> declared = new HashSet<EID>();
-        declared.add(here);
-        for (int i = 0; i < WAYS.length; i++) {
-            EID next = Lands.toward(d, here, WAYS[i]);
-            if (next == null) {
-                continue;
-            }
-            if (declared.add(next)) {
-                b.addNode(landId(next), land(d, next));
-            }
-            b.connect(landId(here), DIRS[i], landId(next));
+    }
+
+    // ---- moving over it ----
+
+    /** A direction key, 0 to 7 clockwise from north; border: to the river or range that way, not past it. */
+    public void step(int eighth, boolean border) {
+        LegacyViewDependencies d = campaign();
+        List<Lands.Way> ways = toward(d, pad.land(), eighth, border);
+        if (ways.isEmpty()) {
+            return;
         }
+        if (ways.size() == 1) {
+            take(d, ways.get(0), border);
+        } else if (choosingFrom != null && choosingWay == eighth && choosingBorder == border) {
+            nav.onAction(NavAction.DOWN); // the same key again: the next of them
+        } else {
+            choosingFrom = pad.land();
+            choosingWay = eighth;
+            choosingBorder = border;
+            abilities.leave();
+            nav.focusNode(choiceId(ways.get(0)), true, true);
+        }
+    }
+
+    private static List<Lands.Way> toward(LegacyViewDependencies d, EID from, int eighth, boolean border) {
+        List<Lands.Way> out = new ArrayList<Lands.Way>();
+        for (Lands.Way way : Lands.ways(d, from)) {
+            if (way.eighth() == eighth && (!border || way.border != null)) {
+                out.add(way);
+            }
+        }
+        return out;
+    }
+
+    private void take(LegacyViewDependencies d, Lands.Way way, boolean border) {
+        if (border) {
+            travel(d, way.border, null);
+        } else {
+            travel(d, way.to, way.crossing());
+        }
+    }
+
+    /** To a land or border, remembering the one left. */
+    private void travel(LegacyViewDependencies d, EID to, String crossing) {
+        if (!to.equals(pad.land())) {
+            trail.add(pad.land());
+        }
+        arrive(d, to, crossing);
+    }
+
+    private void arrive(LegacyViewDependencies d, EID to, String crossing) {
+        choosingFrom = null;
+        abilities.leave();
+        go(d, to);
+        nav.focusNode(landId(to), true, true, crossing);
+    }
+
+    /** Backspace: the way you came, jumps and all. */
+    private void back(LegacyViewDependencies d) {
+        while (!trail.isEmpty()) {
+            EID to = trail.remove(trail.size() - 1);
+            if (d.entities.entity(to) != null) { // a new campaign has other lands
+                arrive(d, to, null);
+                return;
+            }
+        }
+    }
+
+    /** S: every land around, and exactly where it lies. */
+    public void around() {
+        List<String> all = Lands.neighbours(campaign(), pad.land());
+        StringBuilder sb = new StringBuilder();
+        for (String one : all) {
+            sb.append(sb.length() > 0 ? ". " : "").append(one);
+        }
+        if (sb.length() > 0) {
+            nav.say(sb.toString());
+        }
+    }
+
+    /** Only the directions that lead somewhere, each with where. */
+    @Override
+    public List<KeyOffer> keys() {
+        List<KeyOffer> out = new ArrayList<KeyOffer>();
+        final LegacyViewDependencies d = campaign();
+        for (int i = 0; i < KEYS.length; i++) {
+            for (final boolean border : new boolean[] {false, true}) {
+                final int eighth = i;
+                List<String> names = new ArrayList<String>();
+                for (Lands.Way way : toward(d, pad.land(), i, border)) {
+                    names.add(Units.name(d, d.entities.entity(border ? way.border : way.to)));
+                }
+                while (names.remove(null)) {
+                    continue;
+                }
+                if (names.isEmpty()) {
+                    continue;
+                }
+                names.add(0, Lands.eighthName(i));
+                String key = Loc.get("ui", "key." + KEYS[i]);
+                out.add(new KeyOffer("map." + i + border, border ? Loc.get("ui", "key.shift", "key", key) : key,
+                        Actors.join(names), new Runnable() {
+                            @Override
+                            public void run() {
+                                step(eighth, border);
+                            }
+                        }));
+            }
+        }
+        return out;
+    }
+
+    // ---- several lands one way ----
+
+    private ControlId choiceId(Lands.Way way) {
+        return ControlId.structural(CompositeKey.of("way", choosingWay, choosingBorder, way.to.toString()));
+    }
+
+    private boolean choice(GraphBuilder b, final LegacyViewDependencies d) {
+        List<Lands.Way> ways = toward(d, choosingFrom, choosingWay, choosingBorder);
+        if (ways.isEmpty()) {
+            return false;
+        }
+        final boolean border = choosingBorder;
+        b.beginStop(CHOICE);
+        b.pushContext(Lands.eighthName(choosingWay));
+        for (final Lands.Way way : ways) {
+            final EID to = border ? way.border : way.to;
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.TEXT;
+            vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
+                @Override
+                public String get() {
+                    List<String> parts = new ArrayList<String>();
+                    // Two rivers may share a name: the land beyond tells them apart.
+                    parts.add(border ? Units.name(d, d.entities.entity(way.to)) : way.crossing());
+                    parts.add(Lands.line(d, to));
+                    while (parts.remove(null)) {
+                        continue;
+                    }
+                    return Actors.join(parts);
+                }
+            }, AnnouncementKinds.LABEL), terrain(d, to));
+            vt.details = new Supplier<List<String>>() {
+                @Override
+                public List<String> get() {
+                    return Lands.details(d, to);
+                }
+            };
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    take(d, way, border);
+                }
+            };
+            vt.onSecondary = new Runnable() {
+                @Override
+                public void run() {
+                    onCancel();
+                }
+            };
+            b.addItem(choiceId(way), vt);
+        }
+        b.popContext();
+        return true;
+    }
+
+    /** Escape or Backspace with the list open: back to the land it was opened from. */
+    @Override
+    public boolean onCancel() {
+        if (choosingFrom == null) {
+            return false;
+        }
+        EID from = choosingFrom;
+        choosingFrom = null;
+        nav.focusNode(landId(from), true, true);
+        return true;
+    }
+
+    private static NodeAnnouncement terrain(final LegacyViewDependencies d, final EID id) {
+        return NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Lands.terrain(d, id);
+            }
+        }, AnnouncementKinds.VALUE);
     }
 
     private NodeVtable land(final LegacyViewDependencies d, final EID id) {
@@ -192,19 +381,28 @@ public final class OverlandScreen extends AccessScreen {
             }
         }, AnnouncementKinds.LABEL);
         line.live = true;
-        vt.announcements = Arrays.asList(line);
+        vt.announcements = Arrays.asList(line, terrain(d, id), NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Lands.exits(d, id);
+            }
+        }, AnnouncementKinds.TOOLTIP));
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
                 return Lands.details(d, id);
             }
         };
-        vt.onFocus = new Runnable() {
+        vt.onArrow = new NodeVtable.Arrow() {
+            @Override
+            public void arrow(GraphDir dir) {
+                step(dir.ordinal() * 2, false); // up, right, down, left: north, east, south, west
+            }
+        };
+        vt.onSecondary = new Runnable() {
             @Override
             public void run() {
-                if (!id.equals(here)) {
-                    go(d, id);
-                }
+                back(d);
             }
         };
         vt.onActivate = new Runnable() {
@@ -233,59 +431,69 @@ public final class OverlandScreen extends AccessScreen {
                 pad.controller(), id, aiming(d));
     }
 
-    // ---- every land worth a visit ----
+    // ---- every land worth a visit, by what is there ----
 
     private void places(GraphBuilder b, final LegacyViewDependencies d) {
-        List<OverlandTile> lands = new ArrayList<OverlandTile>();
         Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
-        final Set<EID> goals = Lands.goals(d).keySet();
-        for (int i = 0; i < all.size; i++) {
-            if (Lands.noteworthy(all.get(i)) || goals.contains(all.get(i).id())) {
-                lands.add(all.get(i));
-            }
-        }
-        if (lands.isEmpty()) {
-            return;
-        }
+        Map<EID, String> goals = Lands.goals(d);
         OverlandTile from = OverlandTile.best(d.entities, here);
         final Vector2 at = from == null ? new Vector2() : from.nodeLocation;
-        Collections.sort(lands, new Comparator<OverlandTile>() {
-            @Override
-            public int compare(OverlandTile a, OverlandTile c) {
-                // Goals first, then the nearest.
-                int byGoal = Boolean.compare(goals.contains(c.id()), goals.contains(a.id()));
-                return byGoal != 0 ? byGoal
-                        : Float.compare(a.nodeLocation.dst2(at), c.nodeLocation.dst2(at));
-            }
-        });
         b.beginStop("places");
         b.pushContext(Loc.get("ui", "overland.places"));
-        for (OverlandTile tile : lands) {
-            final EID id = tile.id();
-            NodeVtable vt = new NodeVtable();
-            vt.controlType = ControlTypes.TEXT;
-            vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-                @Override
-                public String get() {
-                    return Lands.line(d, id);
+        for (Lands.Interest why : Lands.Interest.values()) {
+            List<OverlandTile> lands = new ArrayList<OverlandTile>();
+            for (int i = 0; i < all.size; i++) {
+                if (Lands.of(why, all.get(i), goals)) {
+                    lands.add(all.get(i));
                 }
-            }, AnnouncementKinds.LABEL));
-            vt.details = new Supplier<List<String>>() {
+            }
+            if (lands.isEmpty()) {
+                continue;
+            }
+            Collections.sort(lands, new Comparator<OverlandTile>() {
                 @Override
-                public List<String> get() {
-                    return Lands.details(d, id);
+                public int compare(OverlandTile a, OverlandTile c) {
+                    return Float.compare(a.nodeLocation.dst2(at), c.nodeLocation.dst2(at));
                 }
-            };
-            vt.onActivate = new Runnable() {
-                @Override
-                public void run() {
-                    go(d, id);
-                    nav.focusNode(landId(id), true, true);
-                }
-            };
-            b.addItem(ControlId.structural(CompositeKey.of("place", id.toString())), vt);
+            });
+            b.setRegion(why.name());
+            b.pushContext(Loc.get("ui", "overland.places." + why.name()));
+            for (OverlandTile tile : lands) {
+                b.addItem(ControlId.structural(CompositeKey.of("place", why.name(), tile.id().toString())),
+                        place(d, tile.id()));
+            }
+            b.popContext();
         }
         b.popContext();
+    }
+
+    private NodeVtable place(final LegacyViewDependencies d, final EID id) {
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = ControlTypes.TEXT;
+        vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Lands.line(d, id);
+            }
+        }, AnnouncementKinds.LABEL), NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Lands.whereabouts(d, pad.land(), id);
+            }
+        }, AnnouncementKinds.VALUE));
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return Lands.details(d, id);
+            }
+        };
+        vt.onActivate = new Runnable() {
+            @Override
+            public void run() {
+                travel(d, id, null);
+            }
+        };
+        return vt;
     }
 
     // ---- the heroes ----
@@ -320,8 +528,7 @@ public final class OverlandScreen extends AccessScreen {
                 public void run() {
                     OverlandTile at = OverlandTile.best(d.entities, hero);
                     if (at != null) {
-                        go(d, at.id());
-                        nav.focusNode(landId(at.id()), true, true);
+                        travel(d, at.id(), null);
                     }
                 }
             };

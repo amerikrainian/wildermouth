@@ -100,17 +100,10 @@ class TypeAheadSearchTest {
     }
 
     @Test
-    void noMatchFiresCallback() {
+    void noMatchLandsNowhere() {
         TypeAheadSearch s = new TypeAheadSearch();
-        final List<String> misses = new ArrayList<String>();
-        s.onNoMatch = new Consumer<String>() {
-            @Override
-            public void accept(String text) {
-                misses.add(text);
-            }
-        };
         run(s, Arrays.asList("alpha"), "zz");
-        assertEquals(2, misses.size());
+        assertEquals(0, s.resultCount());
     }
 
     @Test

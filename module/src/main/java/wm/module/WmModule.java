@@ -85,7 +85,7 @@ public class WmModule implements ModModule {
         screens.register(help);
         narrator = new Narrator(events);
         buffers = new Buffers(nav, events, h.speech());
-        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle);
+        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle, overland);
         help.setKeys(keys);
         input = new WmInput(screens, nav, help, keys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());

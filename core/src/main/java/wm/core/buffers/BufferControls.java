@@ -8,7 +8,7 @@ import wm.core.loc.Loc;
  * shares one behavior: switching a buffer speaks its name and current line;
  * stepping speaks just the line — next is further from the buffer's home
  * line (Ctrl+Up), previous back toward it (Ctrl+Down) — and an edge re-reads
- * the current line rather than going silent. Everything interrupts, as an answer to a key press.
+ * the current line rather than going silent. With nothing to review the keys do nothing. Everything interrupts, as an answer to a key press.
  */
 public final class BufferControls {
     private final BufferManager buffers;
@@ -48,7 +48,6 @@ public final class BufferControls {
     private void reportBuffer() {
         Buffer buffer = buffers.current();
         if (buffer == null) {
-            speech.speak(Loc.get("ui", "buffer.none"), true);
             return;
         }
         speech.speak(Loc.get("ui", "buffer.line", "buffer", buffer.label(), "line", buffer.currentLine()), true);
@@ -56,6 +55,8 @@ public final class BufferControls {
 
     private void reportLine(Buffer buffer) {
         String line = buffer != null ? buffer.currentLine() : null;
-        speech.speak(line != null ? line : Loc.get("ui", "buffer.none"), true);
+        if (line != null) {
+            speech.speak(line, true);
+        }
     }
 }

@@ -8,7 +8,7 @@ First version, for Wildermyth 1.16.
 - New stories and Omenroad runs: story, options, peril, odes and party.
 - Stories: each comic panel spoken with its speaker, and the choices.
 - Missions: the board by tile, movement cost, abilities, targets with chance and damage, units, rewards with the turns left, doors, hazards and goals.
-- The campaign map: lands, places worth a visit, goals, heroes, jobs and the calendar.
+- The campaign map: eight direction keys between lands, rivers and ranges in the way, places worth a visit and how far they are, goals, heroes, jobs and the calendar.
 - Between chapters: tidings, choices and the workshop.
 - The Omenroad: the road and its forks, rewards and results.
 - Review buffers for details and for what happened.

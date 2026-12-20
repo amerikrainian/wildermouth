@@ -30,7 +30,6 @@ class BufferTest {
     @BeforeEach
     void installWording() {
         Map<String, String> ui = new HashMap<String, String>();
-        ui.put("buffer.none", "nothing to review");
         ui.put("buffer.line", "{buffer}: {line}");
         Map<String, Map<String, String>> tables = new HashMap<String, Map<String, String>>();
         tables.put("ui", ui);
@@ -200,7 +199,7 @@ class BufferTest {
         BufferControls none = new BufferControls(new BufferManager(), pipeline);
         none.nextBuffer();
         none.nextLine();
-        assertEquals(Arrays.asList("!nothing to review", "!nothing to review"), spoken);
+        assertEquals(new ArrayList<String>(), spoken); // nothing to review: the keys do nothing
     }
 
     @Test

@@ -387,9 +387,7 @@ public final class ModMenuScreen extends AccessScreen {
             @Override
             public void run() {
                 if (!order.move(part.key, by)) {
-                    host.speech().speak(Loc.get("ui", by < 0 ? "settings.already_first" : "settings.already_last"),
-                            true);
-                    return;
+                    return; // already at that end
                 }
                 host.speech().speak(movedText(order.order(), part.key, (CategorySetting) part.parent()), true);
             }

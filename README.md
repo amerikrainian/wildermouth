@@ -6,11 +6,14 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 
 | Key                    | Action                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------- |
-| Arrow keys             | Move between controls, board tiles, lands                                     |
+| Arrow keys             | Move between controls, board tiles; on the map, to the land north, south, west or east |
+| Q W E A D Z X C        | On the map, to the land lying that way: W north, E northeast, and round       |
+| Shift+Q W E A D Z X C  | On the map, to the river or mountain range that way                           |
+| S                      | On the map, every land around and exactly where it lies                       |
 | Tab / Shift+Tab        | Next / previous group                                                         |
 | Home / End             | First / last control of the group                                             |
 | Enter                  | Activate                                                                      |
-| Backspace              | Character sheet of the hero or foe in focus                                   |
+| Backspace              | Character sheet of the hero or foe in focus; on the map, back the way you came |
 | Ctrl+Up / Ctrl+Down    | Review: further through the buffer / back toward its start                    |
 | Ctrl+Left / Ctrl+Right | Review: previous / next buffer                                                |
 | Period / Comma         | In a mission, next / previous target; with no ability in hand, next unit      |
@@ -29,7 +32,7 @@ Groups: the board, abilities, units and points of interest, and the turn (goals,
 
 ### Campaign map
 
-The arrows step from land to land; the next group is what can be done there. Then every place worth a visit, the heroes, and the calendar.
+Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then every place worth a visit (goals, threats, sites, unscouted land, heroes; Alt+Up and Alt+Down step between these) with where it lies and how many lands away, the heroes, and the calendar.
 
 ### Stories
 

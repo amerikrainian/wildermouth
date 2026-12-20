@@ -1,10 +1,14 @@
 package wm.module.world;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.EID;
@@ -27,6 +31,7 @@ import com.worldwalkergames.legacy.game.world.model.OverlandTile;
 import com.worldwalkergames.legacy.game.world.model.TileContents;
 
 import wm.core.loc.Loc;
+import wm.core.nav.Compass;
 import wm.module.screens.Actors;
 
 /** The overland map in words: its lands, the borders between them, and who is where. */
@@ -34,52 +39,221 @@ public final class Lands {
     private Lands() {
     }
 
+    /** A land next to this one: where it lies, and the river or range to cross, if there is one. */
+    public static final class Way {
+        public final EID to;
+        /** The river or range between, a thing of its own to stand on; null for a plain border. */
+        public final EID border;
+        private final OverlandTile.BorderType type;
+        private final float dx;
+        private final float dy;
+
+        Way(EID to, EID border, OverlandTile.BorderType type, Vector2 from, Vector2 at) {
+            this.to = to;
+            this.border = border;
+            this.type = type;
+            this.dx = at.x - from.x;
+            this.dy = at.y - from.y;
+        }
+
+        /** Which of the eight ways, clockwise from north. */
+        public int eighth() {
+            return Compass.point(dx, dy, 8);
+        }
+
+        /** "south-southeast". */
+        public String exactly() {
+            return Loc.get("ui", "compass." + Compass.name(Compass.point(dx, dy, 16), 16));
+        }
+
+        /** "River, no bridge"; null over a plain border. */
+        public String crossing() {
+            return type == null || type == OverlandTile.BorderType.none ? null
+                    : Loc.get("ui", "overland.border." + type.name());
+        }
+    }
+
+    public static String eighthName(int eighth) {
+        return Loc.get("ui", "compass." + Compass.name(eighth, 8));
+    }
+
     /**
-     * The land lying that way from here, or the border to build on between
-     * them: the nearest bearing within the game's own tolerance. Null where
-     * nothing lies that way.
+     * Every land next to this one, clockwise from north, by the line between
+     * their centres: the way back is then always the opposite way. From a
+     * river or range, the land on either side.
      */
-    public static EID toward(LegacyViewDependencies d, EID from, Vector2 way) {
+    public static List<Way> ways(LegacyViewDependencies d, EID from) {
+        List<Way> out = new ArrayList<Way>();
         TileBorderSegment segment = TileBorderSegment.byId(d.entities, from);
         if (segment != null) {
-            EID best = null;
-            float bestDot = 0.3f;
-            for (OverlandTile side : new OverlandTile[] {segment.getTileA(), segment.getTileB()}) {
-                float dot = bearing(segment.getNavPoint(), side.nodeLocation, way);
-                if (side.inPlay && dot > bestDot) {
-                    bestDot = dot;
-                    best = side.id();
-                }
+            OverlandTile a = segment.getTileA();
+            OverlandTile b = segment.getTileB();
+            if (a.inPlay) {
+                out.add(new Way(a.id(), null, null, b.nodeLocation, a.nodeLocation));
             }
-            return best;
+            if (b.inPlay) {
+                out.add(new Way(b.id(), null, null, a.nodeLocation, b.nodeLocation));
+            }
         }
-        OverlandTile tile = OverlandTile.best(d.entities, from);
+        OverlandTile tile = segment != null ? null : OverlandTile.best(d.entities, from);
+        for (int i = 0; tile != null && i < tile.edges.size; i++) {
+            OverlandTile.Border edge = tile.edges.get(i);
+            OverlandTile next = edge.neighbor == null || !edge.neighborInPlay || edge.neighborBiome == null ? null
+                    : edge.getNeighbor(d.entities);
+            if (next == null) {
+                continue;
+            }
+            TileBorderSegment between = edge.isSelectable()
+                    ? TileBorderSegment.find(d.entities, tile.id(), edge.neighbor) : null;
+            out.add(new Way(next.id(), between == null ? null : between.id(), edge.borderType, tile.nodeLocation,
+                    next.nodeLocation));
+        }
+        Collections.sort(out, new Comparator<Way>() {
+            @Override
+            public int compare(Way a, Way b) {
+                return Double.compare(Compass.clockwise(a.dx, a.dy), Compass.clockwise(b.dx, b.dy));
+            }
+        });
+        return out;
+    }
+
+    /** The ways on, "northeast, southeast 2, south". */
+    public static String exits(LegacyViewDependencies d, EID from) {
+        int[] count = new int[8];
+        for (Way way : ways(d, from)) {
+            count[way.eighth()]++;
+        }
+        List<String> out = new ArrayList<String>();
+        for (int i = 0; i < count.length; i++) {
+            if (count[i] > 0) {
+                out.add(count[i] == 1 ? eighthName(i)
+                        : Loc.get("ui", "overland.exits_several", "way", eighthName(i), "n", count[i]));
+            }
+        }
+        return out.isEmpty() ? null : Actors.join(out);
+    }
+
+    /** Each land next to this one, a line each: its name, where it lies, what is in the way. */
+    public static List<String> neighbours(LegacyViewDependencies d, EID from) {
+        List<String> out = new ArrayList<String>();
+        for (Way way : ways(d, from)) {
+            List<String> parts = new ArrayList<String>();
+            parts.add(Units.name(d, d.entities.entity(way.to)));
+            parts.add(way.exactly());
+            parts.add(way.crossing());
+            OverlandTile tile = OverlandTile.byId(d.entities, way.to);
+            parts.add(tile.biome.passable ? null : Loc.get("ui", "overland.impassable"));
+            while (parts.remove(null)) {
+                continue;
+            }
+            out.add(Actors.join(parts));
+        }
+        return out;
+    }
+
+    /** "pine forest": the game's own word for the land. Null for a river or range. */
+    public static String terrain(LegacyViewDependencies d, EID id) {
+        OverlandTile tile = OverlandTile.byId(d.entities, id);
+        return tile == null || tile.biome == null || tile.biome == OverlandTile.Biome.none ? null
+                : Actors.clean(d.gameStrings.dynamic("biomeLong." + tile.biome.name()));
+    }
+
+    /** Which part of the lands now in play it lies in, "northeast of the region". */
+    public static String part(LegacyViewDependencies d, EID id) {
+        OverlandTile tile = OverlandTile.byId(d.entities, id);
         if (tile == null) {
             return null;
         }
-        OverlandTile.Border best = null;
-        float bestDot = 0.3f;
-        for (int i = 0; i < tile.edges.size; i++) {
-            OverlandTile.Border edge = tile.edges.get(i);
-            if (edge.neighbor == null || !edge.neighborInPlay || edge.neighborBiome == null) {
-                continue;
-            }
-            float dot = bearing(tile.nodeLocation, edge.getNavPoint(), way);
-            if (dot > bestDot) {
-                bestDot = dot;
-                best = edge;
+        Rectangle all = null;
+        Array<OverlandTile> tiles = OverlandTile.allInPlay(d.entities);
+        for (int i = 0; i < tiles.size; i++) {
+            Vector2 at = tiles.get(i).nodeLocation;
+            if (all == null) {
+                all = new Rectangle(at.x, at.y, 0, 0);
+            } else {
+                all.merge(at);
             }
         }
-        if (best == null) {
+        if (all == null) {
             return null;
         }
-        TileBorderSegment between = best.isSelectable()
-                ? TileBorderSegment.find(d.entities, tile.id(), best.neighbor) : null;
-        return between != null ? between.id() : best.neighbor;
+        int x = third(tile.nodeLocation.x - all.x, all.width);
+        int y = third(tile.nodeLocation.y - all.y, all.height);
+        return x == 0 && y == 0 ? Loc.get("ui", "overland.middle")
+                : Loc.get("ui", "overland.part", "way", eighthName(Compass.point(x, y, 8)));
     }
 
-    private static float bearing(Vector2 from, Vector2 to, Vector2 way) {
-        return way.dot(new Vector2(to).sub(from).nor());
+    private static int third(float at, float size) {
+        return size <= 0 ? 0 : at < size / 3 ? -1 : at > size * 2 / 3 ? 1 : 0;
+    }
+
+    /**
+     * Where it lies from here, "south-southeast, 2 lands away": the fewest
+     * lands on foot, over open borders and through scouted land, as heroes go.
+     */
+    public static String whereabouts(LegacyViewDependencies d, EID from, EID to) {
+        TileBorderSegment segment = TileBorderSegment.byId(d.entities, from);
+        OverlandTile a = segment != null ? segment.getTileA() : OverlandTile.best(d.entities, from);
+        OverlandTile b = OverlandTile.best(d.entities, to);
+        if (a == null || b == null) {
+            return null;
+        }
+        if (a == b) {
+            return Loc.get("ui", "overland.here");
+        }
+        int steps = steps(d, a, b);
+        return Actors.join(Arrays.asList(
+                new Way(b.id(), null, null, a.nodeLocation, b.nodeLocation).exactly(),
+                steps < 0 ? Loc.get("ui", "overland.no_way")
+                        : Loc.get("ui", steps == 1 ? "overland.next" : "overland.away", "n", steps)));
+    }
+
+    private static int steps(LegacyViewDependencies d, OverlandTile from, OverlandTile to) {
+        Map<OverlandTile, Integer> far = new HashMap<OverlandTile, Integer>();
+        List<OverlandTile> queue = new ArrayList<OverlandTile>();
+        far.put(from, 0);
+        queue.add(from);
+        for (int q = 0; q < queue.size(); q++) {
+            OverlandTile at = queue.get(q);
+            if (at == to) {
+                return far.get(at);
+            }
+            if (at != from && !scouted(at)) {
+                continue;
+            }
+            for (int i = 0; i < at.edges.size; i++) {
+                OverlandTile next = at.edges.get(i).isPassable() ? at.edges.get(i).getNeighbor(d.entities) : null;
+                if (next != null && !far.containsKey(next)) {
+                    far.put(next, far.get(at) + 1);
+                    queue.add(next);
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** What makes a land worth a visit; one may be listed under several. */
+    public enum Interest {
+        goals, threats, sites, unscouted, heroes
+    }
+
+    public static boolean of(Interest why, OverlandTile tile, Map<EID, String> goals) {
+        if (why == Interest.goals) {
+            return goals.containsKey(tile.id());
+        }
+        if (!tile.biome.passable) {
+            return false;
+        }
+        switch (why) {
+            case threats:
+                return tile.countContents(Threat.class) > 0;
+            case sites:
+                return scouted(tile) && tile.countContents(Site.class) > 0;
+            case unscouted:
+                return !scouted(tile);
+            default:
+                return tile.countContents(Hero.class) > 0;
+        }
     }
 
     private static boolean scouted(OverlandTile tile) {
@@ -105,12 +279,6 @@ public final class Lands {
             }
         }
         return out;
-    }
-
-    /** Worth a place in the list: something stands there, someone is there, or it waits to be scouted. */
-    public static boolean noteworthy(OverlandTile tile) {
-        return tile.biome.passable && (!scouted(tile) || tile.countContents(Site.class) > 0
-                || tile.countContents(Threat.class) > 0 || tile.countContents(Hero.class) > 0);
     }
 
     /** One line: the land's name, what is known of it, its sites, foes and heroes. */
@@ -196,10 +364,19 @@ public final class Lands {
         }
     }
 
-    /** The game's tooltip for it, a line each. */
+    /** The game's tooltip for it, then the lands around it and its part of the region, a line each. */
     public static List<String> details(LegacyViewDependencies d, EID id) {
         Entity e = d.entities.entity(id);
-        return e == null ? new ArrayList<String>() : Units.tooltip(d, e, EntityTooltip.Mode.overland);
+        if (e == null) {
+            return new ArrayList<String>();
+        }
+        List<String> out = new ArrayList<String>(Units.tooltip(d, e, EntityTooltip.Mode.overland));
+        out.addAll(neighbours(d, id));
+        out.add(part(d, id));
+        while (out.remove(null)) {
+            continue;
+        }
+        return out;
     }
 
     /** A hero on the map: name, class, vitals, what they are about, where. */

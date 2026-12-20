@@ -7,14 +7,18 @@ import java.util.function.Supplier;
  * The behaviors of a control, as data. {@link #announcements} is required (its
  * parts compose the spoken focus readout; the first part is the control's
  * label for search/dedupe purposes); the rest are optional — a null slot means
- * the control doesn't have that behavior and the navigator speaks its "nothing
- * there" feedback instead.
+ * the control doesn't have that behavior and its key does nothing, silently.
  */
 public final class NodeVtable {
     /** Horizontal value adjust (a slider). */
     public interface Adjust {
         /** sign is -1 (decrease) / +1 (increase); large = coarse step. */
         void adjust(int sign, boolean large);
+    }
+
+    /** The arrows, for a control whose ways on are worked out as they are pressed. */
+    public interface Arrow {
+        void arrow(GraphDir dir);
     }
 
     /**
@@ -87,6 +91,9 @@ public final class NodeVtable {
 
     /** Optional. When set, Left/Right adjust instead of navigating. */
     public Adjust onAdjust;
+
+    /** Optional. When set, every arrow comes here instead of following an edge. */
+    public Arrow onArrow;
 
     /**
      * Optional. The control's state line, spoken IMMEDIATELY (interrupting)
