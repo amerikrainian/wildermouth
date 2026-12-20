@@ -11,7 +11,8 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | Shift+Q W E A D Z X C  | On the map, to the river or mountain range that way                           |
 | S                      | On the map, every land around and exactly where it lies                       |
 | Tab / Shift+Tab        | Next / previous group                                                         |
-| Home / End             | First / last control of the group                                             |
+| Home / End             | First / last control of the group; on a mission's board, first / last column of the row |
+| Ctrl+Home              | In a mission, go to the selected hero; with none selected, the first who can act |
 | Enter                  | Activate                                                                      |
 | Backspace              | Character sheet of the hero or foe in focus; on the map, back the way you came |
 | Ctrl+Up / Ctrl+Down    | Review: further through the buffer / back toward its start                    |

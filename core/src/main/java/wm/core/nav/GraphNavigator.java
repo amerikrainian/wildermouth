@@ -488,9 +488,26 @@ public final class GraphNavigator {
             case PREV_STOP:
                 return hasOtherStop(node);
             case HOME:
-                return KeyGraph.inTree(node) ? siblingEdge(node, true) != node : hasWay(node, edgeWay(node, true));
             case END:
-                return KeyGraph.inTree(node) ? siblingEdge(node, false) != node : hasWay(node, edgeWay(node, false));
+                if (node.vtable.onEdge != null) {
+                    return true;
+                }
+                return action == NavAction.HOME ? homeWay(node) : endWay(node);
+            default:
+                return otherWay(node, action);
+        }
+    }
+
+    private boolean homeWay(GraphNode node) {
+        return KeyGraph.inTree(node) ? siblingEdge(node, true) != node : hasWay(node, edgeWay(node, true));
+    }
+
+    private boolean endWay(GraphNode node) {
+        return KeyGraph.inTree(node) ? siblingEdge(node, false) != node : hasWay(node, edgeWay(node, false));
+    }
+
+    private boolean otherWay(GraphNode node, NavAction action) {
+        switch (action) {
             case REGION_PREV:
             case REGION_NEXT:
                 return graph.hasRegions();
@@ -749,6 +766,10 @@ public final class GraphNavigator {
         GraphNode focusNode = graph != null ? graph.currentNode() : null;
         if (focusNode == null) {
             return false;
+        }
+        if (focusNode.vtable.onEdge != null) {
+            focusNode.vtable.onEdge.edge(first);
+            return true;
         }
 
         // In a tree: first/last sibling at the current depth.

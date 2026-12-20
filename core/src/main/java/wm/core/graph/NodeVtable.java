@@ -95,6 +95,14 @@ public final class NodeVtable {
     /** Optional. When set, every arrow comes here instead of following an edge. */
     public Arrow onArrow;
 
+    /** Home and End, for a control that knows its own edges: a board's row. */
+    public interface Edge {
+        void edge(boolean first);
+    }
+
+    /** Optional. When set, Home and End come here. */
+    public Edge onEdge;
+
     /**
      * Optional. The control's state line, spoken IMMEDIATELY (interrupting)
      * after an activation/adjust — the synchronous feedback path. Async

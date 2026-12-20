@@ -45,6 +45,16 @@ public final class Board {
         return map == null ? null : new Board(d, map);
     }
 
+    /** The first column on screen, the left. */
+    public int rightmostX() {
+        return bounds.maxX;
+    }
+
+    /** The last column on screen, the right. */
+    public int leftmostX() {
+        return bounds.minX;
+    }
+
     public boolean contains(int x, int y) {
         return x >= bounds.minX && x <= bounds.maxX && y >= bounds.minY && y <= bounds.maxY;
     }

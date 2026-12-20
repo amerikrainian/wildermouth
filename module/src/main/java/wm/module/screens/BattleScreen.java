@@ -19,6 +19,8 @@ import com.worldwalkergames.legacy.game.mission.ui.MissionHud;
 import com.worldwalkergames.legacy.game.mission.ui.MissionScreen;
 import com.worldwalkergames.legacy.game.mission.ui.PortraitCard;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.status.Stats;
+import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.ui.Screen;
 import com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup;
 
@@ -221,6 +223,14 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                 pad.press();
             }
         };
+        // The row's first and last column, as in other boards: the leftmost on screen is the map's highest x.
+        vt.onEdge = new NodeVtable.Edge() {
+            @Override
+            public void edge(boolean first) {
+                Board board = Board.of(d);
+                goTo(new Board.Spot(first ? board.rightmostX() : board.leftmostX(), ty));
+            }
+        };
         vt.onSecondary = new Runnable() {
             @Override
             public void run() {
@@ -324,6 +334,25 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         }
         aimed = now;
         aimedSource = source;
+    }
+
+    /** To the hero in hand, whose abilities are listed; with none, to the first who can still act. */
+    public void goToHero() {
+        LegacyViewDependencies d = mission();
+        List<Entity> heroes = shown(d, true);
+        Entity to = d.entities.entity(UISelectionState.in(d.entities).selectedEntity());
+        if (!heroes.contains(to)) {
+            to = null;
+            for (Entity hero : heroes) {
+                if (to == null && Status.of(hero).getStat(Stats.ACTIONS) > 0) {
+                    to = hero;
+                }
+            }
+        }
+        MapLocation at = to == null ? null : MapLocation.any(to);
+        if (at != null) {
+            goTo(Board.spot(at));
+        }
     }
 
     // ---- skipping ----

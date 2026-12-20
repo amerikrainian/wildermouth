@@ -187,6 +187,35 @@ class GraphNavigatorTest {
     }
 
     @Test
+    void homeAndEndGoToAControlThatKnowsItsEdges() {
+        final List<Boolean> asked = new ArrayList<Boolean>();
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        nav.attach(new ListScreen("alpha", "beta") {
+            @Override
+            public void build(GraphBuilder b) {
+                NodeVtable vt = new NodeVtable();
+                vt.announcements = Arrays.asList(NodeAnnouncement.of("tile"));
+                vt.onEdge = new NodeVtable.Edge() {
+                    @Override
+                    public void edge(boolean first) {
+                        asked.add(first);
+                    }
+                };
+                b.addItem(ControlId.structural("tile"), vt);
+                super.build(b);
+            }
+        });
+        nav.ensureFocus();
+        assertTrue(nav.wouldHandle(NavAction.END));
+        assertTrue(nav.onAction(NavAction.HOME));
+        assertTrue(nav.onAction(NavAction.END));
+        assertEquals(Arrays.asList(true, false), asked);
+        nav.onAction(NavAction.DOWN);
+        nav.onAction(NavAction.END); // a plain list: its last item
+        assertEquals(ControlId.structural("beta"), nav.focusedId());
+    }
+
+    @Test
     void whatWasCrossedIsSpokenAheadOfTheLandingOnce() {
         Capture cap = new Capture();
         GraphNavigator nav = new GraphNavigator(cap.pipeline);

@@ -180,6 +180,15 @@ final class WmKeys {
                     }
                 }));
 
+        keys.register(InputAction.of("hero", "help.hero").bind(KeyChord.of(3, "key.home").ctrl())
+                .when(on(nav, battle)).elsewhere(NavAction.HOME)
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.goToHero();
+                    }
+                }));
+
         final GraphDir[] dirs = {GraphDir.UP, GraphDir.DOWN, GraphDir.LEFT, GraphDir.RIGHT};
         for (int i = 0; i < dirs.length; i++) {
             final GraphDir dir = dirs[i];
