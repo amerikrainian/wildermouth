@@ -137,6 +137,7 @@
   "board.source": "source",
   "board.interfused": "interfused",
   "board.escape": "escape zone",
+  "ability.adjacent": "adjacent",
   "ability.source": "from {what}, {where}",
   "ability.choose_source": "choose a source",
   "board.move_one": "1 action",

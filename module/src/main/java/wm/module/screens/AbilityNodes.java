@@ -8,14 +8,20 @@ import java.util.function.Supplier;
 
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.expressions.RangeUtil;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.action.ActionLookupHost;
 import com.worldwalkergames.legacy.game.action.PotentialAction;
+import com.worldwalkergames.legacy.game.action.RoleMap;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.common.ui.AbilityBar;
 import com.worldwalkergames.legacy.game.common.ui.AbilityButton;
 import com.worldwalkergames.legacy.game.common.ui.AbilityTooltip;
+import com.worldwalkergames.legacy.game.model.effect.AbilityTarget;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.effect.Role;
+import com.worldwalkergames.legacy.game.model.item.Item;
+import com.worldwalkergames.tags.TagUtil;
 
 import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
@@ -90,6 +96,42 @@ final class AbilityNodes {
         return Actors.clean(d.gameStrings.abilityLongName(action.effect, d.entities, action));
     }
 
+    /**
+     * "6 damage, adjacent, 2 knockback": the game's own line for the attack
+     * with the weapon it uses, and the reach it leaves unsaid when that is
+     * only the tiles beside.
+     */
+    private static String attack(LegacyViewDependencies d, PotentialAction action, Entity self) {
+        Entity weapon = d.entities.entity(action.getFirstEntity(Role.weapon));
+        Item item = weapon == null ? null : Item.any(weapon);
+        String stats = Actors.clean(d.gameStrings.getAttackStats(d.entities, self, action.effect, item, false));
+        if (stats == null || !adjacent(d, action.effect, self, weapon)) {
+            return stats;
+        }
+        String adjacent = Loc.get("ui", "ability.adjacent");
+        String separator = d.gameStrings.ui("abilityDescriptionSeparator") + " ";
+        int damage = stats.indexOf(separator);
+        return damage < 0 ? stats + separator + adjacent
+                : stats.substring(0, damage) + separator + adjacent + stats.substring(damage);
+    }
+
+    // The game says a range only from 2 up.
+    private static boolean adjacent(LegacyViewDependencies d, Effect effect, Entity self, Entity weapon) {
+        AbilityTarget target = effect.getTargetByRole(Role.target);
+        if (target == null || target.range == null || effect.info == null || !TagUtil.contains(effect.info.tags, "melee")
+                || effect.ability != null && effect.ability.extraUI != null
+                        && effect.ability.extraUI.overrideRangeShown != null) {
+            return false;
+        }
+        RoleMap roles = RoleMap.with(Role.attacker, self).add(Role.self, self);
+        if (weapon != null) {
+            roles.add(Role.weapon, weapon);
+        }
+        ActionLookupHost host = new ActionLookupHost(roles);
+        host.setEntities(d.entities);
+        return (int) target.range.asFloat(host, RangeUtil.maxRandom) == 1;
+    }
+
     private static NodeVtable node(final LegacyViewDependencies d, final AbilityButton button, final Chosen then) {
         final PotentialAction action = button.getPotentialAction();
         final Entity self = d.entities.entity(action.getFirstEntity(Role.self));
@@ -105,8 +147,8 @@ final class AbilityNodes {
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
-                        return self == null || action.effect.verb != Effect.Verb.ATTACK ? null : Actors.clean(
-                                d.gameStrings.getAttackStats(d.entities, self, action.effect, null, false));
+                        return self == null || action.effect.verb != Effect.Verb.ATTACK ? null
+                                : attack(d, action, self);
                     }
                 }, AnnouncementKinds.VALUE),
                 NodeAnnouncement.kinded(new Supplier<String>() {
