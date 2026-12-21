@@ -18,12 +18,14 @@ import com.worldwalkergames.legacy.game.campaign.ui.LaborsScreenPopup;
 import com.worldwalkergames.legacy.game.campaign.ui.RewardCeremonyPopup;
 import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
+import com.worldwalkergames.legacy.game.common.ui.OptionButton;
 import com.worldwalkergames.legacy.game.model.Faction.FactionStatus;
 import com.worldwalkergames.legacy.game.model.item.Item;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
+import com.worldwalkergames.legacy.ui.menu.AchievementsDialog;
 import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
@@ -138,6 +140,11 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof ExperienceCeremonyPopup || p instanceof RewardCeremonyPopup) {
             return null; // its one line takes the focus and says it all
         }
+        if (p instanceof AchievementsDialog) {
+            // No title is drawn: its first tab has the name.
+            Actor tab = Game.field(p, AchievementsDialog.class, "achievementsBtn");
+            return tab == null ? null : Actors.joined(tab);
+        }
         if (p instanceof LaborsScreenPopup) {
             LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
             return Actors.clean(d.gameStrings.ui("intervalLabors.craftButton"));
@@ -159,6 +166,20 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {
             return Blocks.of(p.getDisplay(), java.util.Collections.singletonList(NewGameNodes.odes((NewGameDialog) p)));
+        }
+        if (p instanceof AchievementsDialog) {
+            Actor grid = ElementNodes.grid((AchievementsDialog) p);
+            List<List<Blocks.Item>> rows = grid == null ? Blocks.of(p.getDisplay())
+                    : Blocks.of(p.getDisplay(), java.util.Collections.singletonList(grid));
+            // Done is drawn in the frame behind the page, and reads after it.
+            for (int i = 0; i < rows.size(); i++) {
+                Blocks.Item first = rows.get(i).get(0);
+                if (first.actor instanceof OptionButton && !ActorNodes.isTab(first.actor)) {
+                    rows.add(rows.remove(i));
+                    break;
+                }
+            }
+            return rows;
         }
         if (!(p instanceof PopUpAllowMenuInteractions)) {
             return Blocks.of(p.getDisplay());
@@ -668,6 +689,10 @@ public final class PopupScreen extends AccessScreen {
                 rows.subList(0, words).clear();
                 rows.addAll(above);
             }
+        }
+        Actor grid = p instanceof AchievementsDialog ? ElementNodes.grid((AchievementsDialog) p) : null;
+        if (grid != null) {
+            ElementNodes.emit(b, (AchievementsDialog) p, grid);
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
         if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {
