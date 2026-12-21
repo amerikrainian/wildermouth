@@ -134,7 +134,12 @@ public final class Actors {
         return texts.isEmpty() ? null : join(texts);
     }
 
-    /** Parts as one line: a comma between two, unless the first ends in its own punctuation. */
+    private static final java.util.regex.Pattern AMOUNT = java.util.regex.Pattern.compile("[-+]?[0-9.]+");
+
+    /**
+     * Parts as one line: a comma between two, unless the first ends in its own
+     * punctuation, or the line opens with an amount: "2 Hides".
+     */
     public static String join(List<String> parts) {
         StringBuilder sb = new StringBuilder();
         boolean becomes = false;
@@ -157,6 +162,8 @@ public final class Actors {
             if (becomes) {
                 sb.append(' ').append(Loc.get("ui", "label.becomes")).append(' ');
                 becomes = false;
+            } else if (AMOUNT.matcher(sb).matches() && !p.isEmpty() && Character.isLetter(p.charAt(0))) {
+                sb.append(' ');
             } else if (sb.length() > 0) {
                 sb.append(":.!?,".indexOf(sb.charAt(sb.length() - 1)) >= 0 ? " " : ", ");
             }
