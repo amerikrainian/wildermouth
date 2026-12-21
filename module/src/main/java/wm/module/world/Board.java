@@ -316,7 +316,7 @@ public final class Board {
         if (at == null) {
             return null;
         }
-        Spot spot = spot(at);
+        Spot spot = board.spot(at);
         return Loc.get("ui", "ability.source", "what", Units.name(d, from), "where", board.coords(spot.x, spot.y));
     }
 
@@ -346,7 +346,8 @@ public final class Board {
         for (int i = 0; i < choosing.matches.size; i++) {
             Action.ActionTarget match = choosing.matches.get(i);
             MapLocation at = match.entityId == null ? null : MapLocation.byId(d.entities, match.entityId);
-            out.add(at != null ? new int[] {at.x, at.y} : new int[] {match.tileX, match.tileY});
+            Spot spot = at == null ? new Spot(match.tileX, match.tileY) : spot(at);
+            out.add(new int[] {spot.x, spot.y});
         }
         java.util.Collections.sort(out, new java.util.Comparator<int[]>() {
             @Override
@@ -447,8 +448,27 @@ public final class Board {
         }
     }
 
-    /** A tile it stands on: its corner, unless its shape leaves that out. */
-    public static Spot spot(MapLocation at) {
+    /**
+     * The tile to know it by: of those it stands on, the first in sight, else
+     * the first explored, else its corner. A big foe may show only a flank.
+     */
+    public Spot spot(MapLocation at) {
+        Spot explored = null;
+        for (int i = 0; at.footprint != null && i < at.footprint.elements.size; i++) {
+            Region.Element element = at.footprint.elements.get(i);
+            Spot tile = new Spot(at.x + element.dx, at.y + element.dy);
+            if (seen(tile.x, tile.y)) {
+                return tile;
+            }
+            if (explored == null && known(tile.x, tile.y)) {
+                explored = tile;
+            }
+        }
+        return explored != null ? explored : corner(at);
+    }
+
+    // Its corner, unless its shape leaves that out.
+    private static Spot corner(MapLocation at) {
         for (int dy = 0; dy < at.footprintHeight; dy++) {
             for (int dx = 0; dx < at.footprintWidth; dx++) {
                 if (at.has(at.x + dx, at.y + dy)) {

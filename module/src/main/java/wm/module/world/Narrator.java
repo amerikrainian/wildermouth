@@ -99,6 +99,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
     private static final int AT_REST = 12; // frames in one place: a walk passes each tile faster
 
     private static final class Stand {
+        Board.Spot shown; // the tile to say: one of its own that is in sight
         int saidX;
         int saidY;
         int x;
@@ -142,6 +143,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             }
             boolean hidden = foe.contains(LastKnown.class);
             s.lost &= hidden;
+            if (!hidden || s.shown == null) {
+                s.shown = board.spot(at);
+            }
             if (s.x != at.x || s.y != at.y) {
                 s.x = at.x;
                 s.y = at.y;
@@ -172,7 +176,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             s.saidX = s.x;
             s.saidY = s.y;
             events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", s.name, "where",
-                    board.coords(s.x, s.y)), false);
+                    board.coords(s.shown.x, s.shown.y)), false);
         }
     }
 

@@ -285,7 +285,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             for (Entity e : shown(d, what == Board.Interest.heroes)) {
                 MapLocation at = MapLocation.any(e);
                 if (at != null) {
-                    out.add(Board.spot(at));
+                    out.add(Board.of(d).spot(at));
                 }
             }
             return out;
@@ -367,7 +367,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         }
         MapLocation at = to == null ? null : MapLocation.any(to);
         if (at != null) {
-            goTo(Board.spot(at));
+            goTo(Board.of(d).spot(at));
         }
     }
 

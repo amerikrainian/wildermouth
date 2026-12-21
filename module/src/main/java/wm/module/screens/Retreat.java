@@ -95,7 +95,7 @@ final class Retreat {
         UISelectionState selection = UISelectionState.any(d.entities);
         Entity hero = selection == null ? null : d.entities.entity(selection.selectedEntity());
         MapLocation at = hero == null ? null : MapLocation.any(hero);
-        Board.Spot from = at == null ? null : Board.spot(at);
+        Board.Spot from = at == null ? null : board.spot(at);
         List<String> parts = new ArrayList<String>();
         for (List<Board.Spot> exit : exits) {
             Board.Spot to = from == null ? exit.get(0) : Board.nearest(exit, from);
