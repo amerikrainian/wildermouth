@@ -189,6 +189,8 @@
   "labors.slot3": "Offhand",
   "labors.owned": "in use",
   "labors.short": "not enough",
+  "labors.trade_one": "1 Legacy Point covers the rest",
+  "labors.trade": "{n} Legacy Points cover the rest",
   "road.here": "you are here",
   "road.visited": "visited",
   "road.passed": "out of reach",

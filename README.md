@@ -47,7 +47,7 @@ Each panel is spoken as it appears; Enter brings the next. Earlier panels stay a
 
 ### Between chapters
 
-The workshop is a grid, a hero a row and a slot a column. Enter on a slot lists what could fill it; moving through that list shows each item's numbers and cost, and Enter makes it.
+The workshop, also a town's Craft Item on the map, is a grid, a hero a row and a slot a column. Enter on a slot lists what could fill it; moving through that list shows each item's numbers and cost, with the Legacy Points it takes where materials are short, and Enter makes it.
 
 ### The Omenroad
 

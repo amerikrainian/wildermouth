@@ -9,21 +9,23 @@ import java.util.function.Supplier;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.campaign.model.CampaignResources;
+import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
+import com.worldwalkergames.legacy.game.campaign.model.RewardCeremony;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
+import com.worldwalkergames.legacy.game.campaign.ui.ExperienceCeremonyPopup;
+import com.worldwalkergames.legacy.game.campaign.ui.LaborsScreenPopup;
+import com.worldwalkergames.legacy.game.campaign.ui.RewardCeremonyPopup;
+import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.model.Faction.FactionStatus;
-import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
-import com.worldwalkergames.legacy.game.campaign.model.CampaignResources;
-import com.worldwalkergames.legacy.game.campaign.model.RewardCeremony;
-import com.worldwalkergames.legacy.game.campaign.ui.ExperienceCeremonyPopup;
-import com.worldwalkergames.legacy.game.campaign.ui.RewardCeremonyPopup;
 import com.worldwalkergames.legacy.game.model.item.Item;
-import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
-import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
+import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
 import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
+import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.popup.IPopUp;
 
@@ -46,9 +48,11 @@ public final class PopupScreen extends AccessScreen {
     private final int level;
 
     private final wm.core.nav.GraphNavigator nav;
+    private final WorkshopNodes workshop;
 
     public PopupScreen(int level, wm.core.nav.GraphNavigator nav) {
         this.nav = nav;
+        this.workshop = new WorkshopNodes(nav);
         this.level = level;
     }
 
@@ -133,6 +137,10 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof ExperienceCeremonyPopup || p instanceof RewardCeremonyPopup) {
             return null; // its one line takes the focus and says it all
+        }
+        if (p instanceof LaborsScreenPopup) {
+            LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+            return Actors.clean(d.gameStrings.ui("intervalLabors.craftButton"));
         }
         for (List<Blocks.Item> row : rows(p)) {
             if (!row.get(0).control && row.get(0).text != null) {
@@ -522,6 +530,15 @@ public final class PopupScreen extends AccessScreen {
                 }
             };
             b.addItem(wm.core.graph.ControlId.structural("rewards"), vt);
+            return;
+        }
+        IntervalLaborsPanel labors = p instanceof LaborsScreenPopup
+                ? IntervalNodes.find(p.getDisplay(), IntervalLaborsPanel.class) : null;
+        if (labors != null) {
+            workshop.emit(b, Game.<LegacyViewDependencies>field(p, PopUp.class, "dependencies"), labors);
+            b.beginStop("page");
+            new ActorNodes(b, "page").emit(Blocks.of(p.getDisplay(),
+                    java.util.Collections.<Actor>singletonList(labors)));
             return;
         }
         if (SEEN.add(p.getClass().getSimpleName())) {
