@@ -132,6 +132,9 @@ public final class IntervalNodes extends AccessScreen {
         for (Actor panel : panels(display)) {
             if (panel instanceof IntervalLaborsPanel) {
                 workshop.emit(b, d, (IntervalLaborsPanel) panel);
+            } else if (panel instanceof IntervalChoicesPanel) {
+                choice(b, d, panel, rows);
+                return;
             } else {
                 comic(b, d, panel);
             }
@@ -140,21 +143,43 @@ public final class IntervalNodes extends AccessScreen {
         new ActorNodes(b, "page").emit(rows);
     }
 
+    // A change to accept or refuse: the question, what it would give, the answers and the bar, all one list.
+    private void choice(GraphBuilder b, LegacyViewDependencies d, Actor panel, List<List<Blocks.Item>> bar) {
+        ComicClickthrough comic = find(panel, ComicClickthrough.class);
+        List<List<Blocks.Item>> rows = comic == null ? Blocks.of(panel)
+                : Blocks.of(panel, Arrays.<Actor>asList(comic));
+        b.beginStop("choice");
+        ActorNodes nodes = new ActorNodes(b, "controls");
+        if (comic != null) {
+            // The heading stays above the question, which takes the focus as it appears.
+            if (!rows.isEmpty() && !rows.get(0).get(0).control) {
+                nodes.emit(java.util.Collections.singletonList(rows.remove(0)));
+            }
+            read(b, d, comic);
+        }
+        nodes.emit(rows);
+        new ActorNodes(b, "page").emit(bar);
+    }
+
     private void comic(GraphBuilder b, LegacyViewDependencies d, Actor panel) {
         ComicClickthrough comic = find(panel, ComicClickthrough.class);
         if (comic != null) {
             b.beginStop("comic");
-            reader.emit(b, comic, d, new Runnable() {
-                @Override
-                public void run() {
-                    com.worldwalkergames.legacy.game.mission.InputActionBus bus = Game.field(Game.content(),
-                            IntervalScreen.class, "actionBus");
-                    bus.dispatch(com.worldwalkergames.legacy.options.Keymap.Actions.comics_nextPanel);
-                }
-            });
+            read(b, d, comic);
         }
         b.beginStop("controls");
         new ActorNodes(b, "controls").emit(comic == null ? Blocks.of(panel)
                 : Blocks.of(panel, Arrays.<Actor>asList(comic)));
+    }
+
+    private void read(GraphBuilder b, LegacyViewDependencies d, ComicClickthrough comic) {
+        reader.emit(b, comic, d, new Runnable() {
+            @Override
+            public void run() {
+                com.worldwalkergames.legacy.game.mission.InputActionBus bus = Game.field(Game.content(),
+                        IntervalScreen.class, "actionBus");
+                bus.dispatch(com.worldwalkergames.legacy.options.Keymap.Actions.comics_nextPanel);
+            }
+        });
     }
 }
