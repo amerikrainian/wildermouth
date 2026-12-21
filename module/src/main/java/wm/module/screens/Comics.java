@@ -5,11 +5,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
 import com.worldwalkergames.legacy.ui.comics.ComicClickthrough;
+import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 
 import wm.core.buffers.EventLog;
 import wm.core.graph.AnnouncementKinds;
@@ -19,6 +21,7 @@ import wm.core.graph.GraphBuilder;
 import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.GraphNavigator;
+import wm.core.nav.ReadingOrder;
 import wm.module.Game;
 
 /**
@@ -91,11 +94,50 @@ final class Comics {
         return out;
     }
 
+    // How far apart two boxes' tops are, as a part of the panel, for one to be clearly the higher.
+    private static final float LEVEL = 0.1f;
+
+    /**
+     * Its boxes in reading order. The panel lists them as they were written,
+     * now and then an answer before its question; where they are drawn is what
+     * a reader goes by. As listed until the panel is laid out.
+     */
+    private static List<ComicPanel.TextBox> boxes(ComicPanel panel) {
+        List<ComicPanel.TextBox> listed = new ArrayList<ComicPanel.TextBox>();
+        if (panel.display instanceof PanelDisplayImpl) {
+            // The boxes drawn, those with words alone; the name tags among them have no label.
+            Array<?> drawn = Game.field(panel.display, PanelDisplayImpl.class, "textboxes");
+            List<Float> tops = new ArrayList<Float>();
+            for (int i = 0; drawn != null && i < drawn.size; i++) {
+                Object info = drawn.get(i);
+                Actor label = Game.field(info, info.getClass(), "label");
+                if (label != null) {
+                    listed.add(panel.textSlots.get(Game.<Integer>field(info, info.getClass(), "textBoxIndex")));
+                    tops.add(label.getY() + label.getHeight());
+                }
+            }
+            float[] heights = new float[tops.size()];
+            for (int i = 0; i < heights.length; i++) {
+                heights[i] = tops.get(i);
+            }
+            List<ComicPanel.TextBox> out = new ArrayList<ComicPanel.TextBox>();
+            for (int i : ReadingOrder.of(heights, LEVEL * ((Actor) panel.display).getHeight())) {
+                out.add(listed.get(i));
+            }
+            if (!out.isEmpty()) {
+                return out;
+            }
+        }
+        for (int i = 0; i < panel.textSlots.size; i++) {
+            listed.add(panel.textSlots.get(i));
+        }
+        return listed;
+    }
+
     /** "Speaker: words" for each of its boxes, a line each. */
     static List<String> lines(ComicPanel panel, LegacyViewDependencies d) {
         List<String> out = new ArrayList<String>();
-        for (int i = 0; i < panel.textSlots.size; i++) {
-            ComicPanel.TextBox box = panel.textSlots.get(i);
+        for (ComicPanel.TextBox box : boxes(panel)) {
             String text = box == null ? null : Actors.clean(box.text);
             if (text == null) {
                 continue;
