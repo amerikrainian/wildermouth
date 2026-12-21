@@ -411,7 +411,14 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 return id.equals(cameTo) && points.from() != null ? Lands.whereabouts(d, points.from(), id) : null;
             }
         }, AnnouncementKinds.VALUE);
-        vt.announcements = Arrays.asList(line, whereabouts, terrain(d, id),
+        // Apart from the line, which is read again whenever it changes: the days count down as time runs.
+        NodeAnnouncement arrival = NodeAnnouncement.kinded(new Supplier<String>() {
+            @Override
+            public String get() {
+                return Lands.arrival(d, id);
+            }
+        }, AnnouncementKinds.VALUE);
+        vt.announcements = Arrays.asList(line, arrival, whereabouts, terrain(d, id),
                 NodeAnnouncement.kinded(new Supplier<String>() {
             @Override
             public String get() {
@@ -477,6 +484,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         @Override
         public List<EID> points(String category) {
             LegacyViewDependencies d = campaign();
+            if (ordered(category)) {
+                return Lands.incursionRoutes(d);
+            }
             Map<EID, String> goals = Lands.goals(d);
             Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
             List<EID> out = new ArrayList<EID>();
@@ -491,6 +501,11 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         @Override
         public double distance(EID a, EID b) {
             return Lands.distance(campaign(), a, b);
+        }
+
+        @Override
+        public boolean ordered(String category) {
+            return Lands.Interest.incursions.name().equals(category);
         }
     });
     // The land a point key came to, read with where it lies from where the player set out.
@@ -510,7 +525,12 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             EID there = points.look(step, pad.land());
             if (there != null) {
                 LegacyViewDependencies d = campaign();
-                nav.say(Actors.join(Arrays.asList(Lands.line(d, there), Lands.whereabouts(d, pad.land(), there))));
+                List<String> parts = new ArrayList<String>(Arrays.asList(Lands.line(d, there),
+                        Lands.arrival(d, there), Lands.whereabouts(d, pad.land(), there)));
+                while (parts.remove(null)) {
+                    continue;
+                }
+                nav.say(Actors.join(parts));
             }
             return;
         }

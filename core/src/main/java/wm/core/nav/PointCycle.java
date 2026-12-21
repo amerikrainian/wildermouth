@@ -22,6 +22,11 @@ public final class PointCycle<P> {
         List<P> points(String category);
 
         double distance(P a, P b);
+
+        /** Whether the points of a category come in an order of their own, as a route does, not nearest first. */
+        default boolean ordered(String category) {
+            return false;
+        }
     }
 
     private final Source<P> source;
@@ -81,7 +86,7 @@ public final class PointCycle<P> {
         if (from == null || !points(category).contains(here)) {
             from = here;
         }
-        List<P> points = nearestFirst(from);
+        List<P> points = inOrder(from);
         int at = points.indexOf(here);
         if (at < 0) {
             return points.get(step > 0 ? 0 : points.size() - 1);
@@ -98,7 +103,7 @@ public final class PointCycle<P> {
         if (!any()) {
             return null;
         }
-        List<P> points = nearestFirst(here);
+        List<P> points = inOrder(here);
         int at = here.equals(seenFrom) ? points.indexOf(seen) : -1;
         if (at >= 0 && points.size() == 1) {
             return null;
@@ -121,8 +126,11 @@ public final class PointCycle<P> {
         return turn(1);
     }
 
-    private List<P> nearestFirst(final P origin) {
+    private List<P> inOrder(final P origin) {
         List<P> points = points(category);
+        if (source.ordered(category)) {
+            return points;
+        }
         Collections.sort(points, new Comparator<P>() {
             @Override
             public int compare(P a, P b) {

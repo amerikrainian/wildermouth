@@ -16,6 +16,7 @@ import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.GameStrings;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.components.TileBorderSegment;
+import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Job;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
@@ -26,6 +27,7 @@ import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
 import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.game.world.model.OverlandTile;
 import com.worldwalkergames.legacy.game.world.model.TileContents;
@@ -247,7 +249,7 @@ public final class Lands {
 
     /** What makes a land worth a visit; one may be listed under several. */
     public enum Interest {
-        goals, threats, sites, unscouted, heroes
+        goals, threats, incursions, sites, unscouted, heroes
     }
 
     public static boolean of(Interest why, OverlandTile tile, Map<EID, String> goals) {
@@ -335,8 +337,10 @@ public final class Lands {
             if (Status.of(tile).hasAnyAspect("infestedTile")) {
                 parts.add(Loc.get("ui", "overland.infested"));
             }
-            if (Status.of(tile).hasAnyAspect("incursionMovingHere")) {
-                parts.add(Loc.get("ui", "overland.incursion"));
+            incursions(d, tile, parts);
+            AspectInstance defense = Status.of(tile).getAspectInstance("overlandPreparedDefense");
+            if (defense != null && defense.value > 0) {
+                parts.add(Loc.get("ui", "overland.defense", "n", (int) defense.value));
             }
             Array<Hero> heroes = tile.filterContents(Hero.class);
             for (int i = 0; i < heroes.size; i++) {
@@ -348,6 +352,92 @@ public final class Lands {
             continue;
         }
         return Actors.join(parts);
+    }
+
+    // ---- incursions: armies on the march, their route drawn on the game's map ----
+
+    private static List<Threat> incursions(LegacyViewDependencies d) {
+        List<Threat> out = new ArrayList<Threat>();
+        for (Threat threat : Threat.all(d.entities)) {
+            if (threat.getIncursionSize() > 0 && OverlandTile.best(d.entities, threat.id()) != null) {
+                out.add(threat);
+            }
+        }
+        return out;
+    }
+
+    // The lands still ahead of it, the next one first; it plans again at each stop.
+    private static List<EID> ahead(LegacyViewDependencies d, Threat threat) {
+        List<EID> out = new ArrayList<EID>();
+        EID at = OverlandTile.best(d.entities, threat.id()).id();
+        for (int i = 0; threat.path != null && i < threat.path.size; i++) {
+            EID next = threat.path.getItemAt(i);
+            if (!next.equals(at)) {
+                out.add(next);
+            }
+        }
+        return out;
+    }
+
+    /** Where each incursion is, then the lands on its route, in the order it comes to them. */
+    public static List<EID> incursionRoutes(LegacyViewDependencies d) {
+        List<EID> out = new ArrayList<EID>();
+        for (Threat threat : incursions(d)) {
+            out.add(OverlandTile.best(d.entities, threat.id()).id());
+            out.addAll(ahead(d, threat));
+        }
+        return out;
+    }
+
+    // Whether this incursion is on its way to the land now, not only later on its route.
+    private static AspectInstance coming(OverlandTile tile, Threat threat) {
+        Array<AspectInstance> notices = Status.of(tile).getAllMatchingAspects("incursionMovingHere");
+        for (int i = 0; i < notices.size; i++) {
+            if (threat.id().equals(notices.get(i).aspect.parameters.get(1).id)) {
+                return notices.get(i);
+            }
+        }
+        return null;
+    }
+
+    private static void incursions(LegacyViewDependencies d, OverlandTile tile, List<String> parts) {
+        for (Threat threat : incursions(d)) {
+            String key = OverlandTile.best(d.entities, threat.id()) == tile ? "overland.incursion_here"
+                    : coming(tile, threat) != null ? "overland.incursion"
+                    : ahead(d, threat).contains(tile.id()) ? "overland.incursion_route" : null;
+            if (key != null) {
+                parts.add(Loc.get("ui", key, "n", threat.getIncursionSize()));
+            }
+        }
+    }
+
+    /** "arrives in 5 days", for the land an incursion comes to next; null for any other. */
+    public static String arrival(LegacyViewDependencies d, EID id) {
+        OverlandTile tile = OverlandTile.byId(d.entities, id);
+        List<String> out = new ArrayList<String>();
+        for (Threat threat : tile == null ? new ArrayList<Threat>() : incursions(d)) {
+            AspectInstance notice = coming(tile, threat);
+            if (notice != null) {
+                long span = (long) (notice.aspect.parameters.get(2).number - (float) CampaignTime.in(d.entities).now);
+                out.add(Loc.get("ui", "overland.incursion_arrives", "days",
+                        Actors.clean(d.gameStrings.timeSpanDays(Math.max(0, span)))));
+            }
+        }
+        return out.isEmpty() ? null : Actors.join(out);
+    }
+
+    // For the land an incursion is on: "Raging Gorgons, route: Rowan Plains, Knightwild".
+    private static void routes(LegacyViewDependencies d, EID id, List<String> out) {
+        for (Threat threat : incursions(d)) {
+            List<String> names = new ArrayList<String>();
+            for (EID next : ahead(d, threat)) {
+                names.add(Units.name(d, d.entities.entity(next)));
+            }
+            if (!names.isEmpty() && OverlandTile.best(d.entities, threat.id()).id().equals(id)) {
+                out.add(Loc.get("ui", "overland.incursion_path", "who", Units.name(d, threat.entity()), "lands",
+                        Actors.join(names)));
+            }
+        }
     }
 
     private static void sites(LegacyViewDependencies d, OverlandTile tile, List<String> parts) {
@@ -384,6 +474,7 @@ public final class Lands {
             return new ArrayList<String>();
         }
         List<String> out = new ArrayList<String>(Units.tooltip(d, e, EntityTooltip.Mode.overland));
+        routes(d, id, out);
         out.addAll(neighbours(d, id));
         out.add(part(d, id));
         while (out.remove(null)) {

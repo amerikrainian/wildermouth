@@ -19,7 +19,7 @@ class PointCycleTest {
     private final PointCycle<Integer> cycle = new PointCycle<Integer>(new PointCycle.Source<Integer>() {
         @Override
         public List<String> categories() {
-            return Arrays.asList("targets", "foes", "doors");
+            return Arrays.asList("targets", "foes", "doors", "route");
         }
 
         @Override
@@ -30,6 +30,11 @@ class PointCycleTest {
         @Override
         public double distance(Integer a, Integer b) {
             return Math.abs(a - b);
+        }
+
+        @Override
+        public boolean ordered(String category) {
+            return category.equals("route");
         }
     });
 
@@ -46,6 +51,17 @@ class PointCycleTest {
         assertEquals("foes", cycle.category());
         cycle.turn(-1);
         assertEquals("doors", cycle.category());
+    }
+
+    @Test
+    void aRouteIsSteppedThroughInItsOwnOrder() {
+        points.put("route", Arrays.asList(8, 3, 5));
+        cycle.turn(1);
+        assertEquals(8, cycle.step(1, 4));
+        assertEquals(3, cycle.step(1, 8));
+        assertEquals(5, cycle.step(1, 3));
+        assertEquals(8, cycle.look(1, 4));
+        assertEquals(3, cycle.look(1, 4));
     }
 
     @Test

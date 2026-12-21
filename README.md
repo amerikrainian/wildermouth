@@ -39,7 +39,7 @@ Groups: the board, abilities, and the turn (goals, End Turn, menu). Points of in
 
 ### Campaign map
 
-Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then the heroes, and the calendar. Points of interest are goals, threats, sites, unscouted land and heroes, each read with where it lies and how many lands away it is from where you set out; Backspace goes back.
+Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then the heroes, and the calendar. Points of interest are goals, threats, the lands on an incursion's route in the order it comes to them, sites, unscouted land and heroes, each read with where it lies and how many lands away it is from where you set out; Backspace goes back.
 
 ### Stories
 
