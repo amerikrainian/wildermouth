@@ -124,8 +124,14 @@ public final class Units {
 
     /** One line: name, vitals, buffs and debuffs, and for the player's own the actions left. */
     public static String line(LegacyViewDependencies d, Entity e) {
+        return line(d, e, null);
+    }
+
+    /** The same, with its size after the name, "Gorgon 2x2"; null for a unit of one tile. */
+    static String line(LegacyViewDependencies d, Entity e, String size) {
         List<String> parts = new ArrayList<String>();
-        parts.add(name(d, e));
+        String name = name(d, e);
+        parts.add(name == null || size == null ? name : name + " " + size);
         Status s = Status.any(e);
         if (s != null) {
             parts.addAll(vitals(d, s));

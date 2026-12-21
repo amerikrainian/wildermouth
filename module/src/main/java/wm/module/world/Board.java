@@ -97,6 +97,55 @@ public final class Board {
         return here.size == 0 ? null : here.first();
     }
 
+    // The tiles a unit stands on as a box, {lowest x, lowest y, highest x, highest y}; null for one tile.
+    private int[] box(Entity unit, boolean exploredOnly) {
+        MapLocation at = MapLocation.any(unit);
+        if (at == null || at.footprint == null || at.footprint.elements.size < 2) {
+            return null;
+        }
+        int[] box = null;
+        for (int i = 0; i < at.footprint.elements.size; i++) {
+            int x = at.x + at.footprint.elements.get(i).dx;
+            int y = at.y + at.footprint.elements.get(i).dy;
+            if (exploredOnly && !known(x, y)) {
+                continue;
+            }
+            box = box == null ? new int[] {x, y, x, y} : new int[] {Math.min(box[0], x), Math.min(box[1], y),
+                    Math.max(box[2], x), Math.max(box[3], y)};
+        }
+        return box;
+    }
+
+    // "2x2": how wide and high a unit of several tiles is; null for one tile.
+    private String size(Entity unit) {
+        int[] box = box(unit, false);
+        return box == null ? null
+                : Loc.get("ui", "board.size", "w", box[2] - box[0] + 1, "h", box[3] - box[1] + 1);
+    }
+
+    /**
+     * "22 17 to 23 18": the corners of a unit of several tiles, or the tiles
+     * one by one where some of it stands on ground nobody has explored.
+     */
+    private String extent(Entity unit) {
+        int[] box = box(unit, true);
+        if (box == null) {
+            return null;
+        }
+        MapLocation at = MapLocation.of(unit);
+        List<String> tiles = new ArrayList<String>();
+        for (int y = box[1]; y <= box[3]; y++) {
+            for (int x = box[2]; x >= box[0]; x--) {
+                if (at.has(x, y) && known(x, y)) {
+                    tiles.add(coords(x, y));
+                }
+            }
+        }
+        boolean whole = tiles.size() > 1 && tiles.size() == (box[2] - box[0] + 1) * (box[3] - box[1] + 1);
+        return whole ? Loc.get("ui", "board.extent", "from", coords(box[2], box[1]), "to", coords(box[0], box[3]))
+                : Actors.join(tiles);
+    }
+
     // An open door stands on no tile, but keeps the ones it fills when shut.
     private Entity door(int x, int y) {
         for (Door door : Door.all(d.entities)) {
@@ -159,7 +208,7 @@ public final class Board {
     private void contents(List<String> parts, int x, int y) {
         Entity unit = unit(x, y);
         if (unit != null) {
-            parts.add(Units.line(d, unit));
+            parts.add(Units.line(d, unit, size(unit)));
         }
         Entity door = door(x, y);
         if (door != null) {
@@ -707,6 +756,11 @@ public final class Board {
     /** The map's own tooltip for what stands there, abilities and all, a line each, then for the ground itself; S says what is beside it. */
     public List<String> details(int x, int y) {
         List<String> out = new ArrayList<String>();
+        Entity unit = known(x, y) ? unit(x, y) : null;
+        String extent = unit == null ? null : extent(unit);
+        if (extent != null) {
+            out.add(extent);
+        }
         Entity e = subject(x, y);
         if (e != null) {
             out.addAll(Units.tooltip(d, e,
@@ -740,7 +794,9 @@ public final class Board {
             int nx = x + steps[i][0];
             int ny = y + steps[i][1];
             List<String> beside = new ArrayList<String>();
-            if (contains(nx, ny) && known(nx, ny)) {
+            Entity unit = unit(x, y);
+            boolean same = unit != null && MapLocation.of(unit).has(nx, ny); // a big one is not its own neighbour
+            if (contains(nx, ny) && known(nx, ny) && !same) {
                 contents(beside, nx, ny);
             }
             if (!beside.isEmpty()) {

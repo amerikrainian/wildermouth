@@ -127,6 +127,8 @@
   "board.coords": "{x} {y}",
   "board.nothing": "nothing",
   "board.unseen": "unseen",
+  "board.size": "{w}x{h}",
+  "board.extent": "{from} to {to}",
   "board.door_open": "open door",
   "board.door_closed": "closed door",
   "board.wall": "wall",
