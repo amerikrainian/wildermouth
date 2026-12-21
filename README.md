@@ -37,6 +37,10 @@ Tabs always run left to right, and open as you land on them; Tab goes on to the 
 
 Groups: the board, abilities, and the turn (goals, End Turn, menu). Points of interest are targets (while aiming), enemies, heroes, what a mystic is interfused with, goals, escape zones, rewards, hazards, doors and scenery; choosing an ability turns to its targets. An interfusion ability says what it strikes from, which is where its range is counted from; with several to choose between, the source is picked first. Each tile says what stands on it, a unit with its buffs and debuffs, a big one with its size (2x2), what covers its ground (corruption, acid, fire; the control buffer says what that does), what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter. Retreat does not end the mission: it opens the escape zone and says which way it lies from the selected hero, and each hero leaves on reaching it.
 
+### Saving and loading
+
+A save is a row: Up and Down go from save to save, Left and Right to what else can be done with it. The save's name is said on entering its row. The game erases at once, without asking.
+
 ### Campaign map
 
 Eight keys around S step to the land lying that way, and the opposite key leads back. Where several lands lie one way, a list of them opens. A river or mountain range crossed is said first, and each land ends with the ways on from it. The next group is what can be done there. Then the heroes, and the calendar. Points of interest are goals, threats, the lands on an incursion's route in the order it comes to them, sites, unscouted land and heroes, each read with where it lies and how many lands away it is from where you set out; Backspace goes back.

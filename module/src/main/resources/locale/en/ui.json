@@ -193,6 +193,8 @@
   "elements.none": "none unlocked",
   "elements.unlocked": "{element}, unlocked",
   "elements.locked": "{element}, locked",
+  "saves.erased": "Erased",
+  "saves.peril": "Peril {peril}, Odes {odes}",
   "labors.short": "not enough",
   "labors.trade_one": "1 Legacy Point covers the rest",
   "labors.trade": "{n} Legacy Points cover the rest",

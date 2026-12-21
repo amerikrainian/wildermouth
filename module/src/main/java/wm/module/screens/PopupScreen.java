@@ -26,6 +26,7 @@ import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
 import com.worldwalkergames.legacy.ui.menu.AchievementsDialog;
+import com.worldwalkergames.legacy.ui.menu.SaveLoadDialog;
 import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
@@ -609,6 +610,10 @@ public final class PopupScreen extends AccessScreen {
                 }
                 break;
             }
+        }
+        if (p instanceof SaveLoadDialog) {
+            new SaveNodes(nav).emit(b, (SaveLoadDialog) p, title);
+            return;
         }
         // The way to the hero's sheet is drawn above the news; it reads after the choices.
         if (p instanceof PromotionAbilityChoicePopup && rows.size() > 1 && holdsControl(rows.get(0))) {
