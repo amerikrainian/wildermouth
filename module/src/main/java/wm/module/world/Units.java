@@ -1,13 +1,19 @@
 package wm.module.world;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.GameStrings;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
 import com.worldwalkergames.legacy.game.model.Controlled;
+import com.worldwalkergames.legacy.game.model.status.Aspect;
+import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Stats;
 import com.worldwalkergames.legacy.game.model.status.Status;
 
@@ -61,6 +67,44 @@ public final class Units {
         }
     }
 
+    /**
+     * What helps or hinders it now, "Pinned", "Poisoned x2": what the game's
+     * tooltip lists with its good and bad marks, in its order, the same name
+     * once, and the game's own count where that is more than one. What a
+     * calamity gave its kind is there for good, and left to the review.
+     */
+    public static List<String> conditions(LegacyViewDependencies d, Status s) {
+        List<AspectInstance> all = new ArrayList<AspectInstance>();
+        for (AspectInstance a : s.aspects.values()) {
+            if ((a.aspect.boostType == Aspect.BoostType.ADVANTAGE || a.aspect.boostType == Aspect.BoostType.DISADVANTAGE)
+                    && a.aspect.listImportance >= 0 && a.aspect.origin != Aspect.Origin.CALAMITY) {
+                all.add(a);
+            }
+        }
+        Collections.sort(all, new Comparator<AspectInstance>() {
+            @Override
+            public int compare(AspectInstance a, AspectInstance b) {
+                int kind = a.aspect.boostType.compareTo(b.aspect.boostType);
+                return kind != 0 ? kind : Float.compare(b.aspect.listImportance, a.aspect.listImportance);
+            }
+        });
+        Map<String, Integer> counts = new LinkedHashMap<String, Integer>();
+        for (AspectInstance a : all) {
+            String name = Actors.clean(d.gameStrings.aspectName(d.entities, a.aspect.id, s.id()));
+            if (name != null) {
+                Integer before = counts.get(name);
+                int n = before != null || a.aspect.showValue ? (int) a.value : 1;
+                counts.put(name, before == null ? n : before + n);
+            }
+        }
+        List<String> out = new ArrayList<String>();
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            out.add(e.getValue() <= 1 ? e.getKey()
+                    : Loc.get("ui", "cards.count", "who", e.getKey(), "n", e.getValue()));
+        }
+        return out;
+    }
+
     /** Actions left to a unit of the player's. */
     public static String actions(Status s) {
         int left = (int) s.getStat(Stats.ACTIONS);
@@ -78,13 +122,14 @@ public final class Units {
         return lines;
     }
 
-    /** One line: name, vitals, and for the player's own the actions left. */
+    /** One line: name, vitals, buffs and debuffs, and for the player's own the actions left. */
     public static String line(LegacyViewDependencies d, Entity e) {
         List<String> parts = new ArrayList<String>();
         parts.add(name(d, e));
         Status s = Status.any(e);
         if (s != null) {
             parts.addAll(vitals(d, s));
+            parts.addAll(conditions(d, s));
             if (mine(d, e)) {
                 parts.add(actions(s));
             }

@@ -699,7 +699,11 @@ public final class Board {
                         RoleMap.with(Role.self, ground.mapLocation.id())));
                 String line = does == null ? groundName(ground.region)
                         : Loc.get("ui", "comic.says", "who", groundName(ground.region), "text", does);
-                if (!out.contains(line)) {
+                boolean said = false; // a foe that leaves corruption has it explained in its own tooltip
+                for (String other : out) {
+                    said |= other.startsWith(line);
+                }
+                if (!said) {
                     out.add(line);
                 }
             }
