@@ -1,15 +1,20 @@
 package wm.module.screens;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.action.RoleMap;
+import com.worldwalkergames.legacy.game.model.Faction.FactionRole;
 import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
+import com.worldwalkergames.legacy.game.model.effect.Outcome.Mission.AddCombatModifier.CombatModifier;
 import com.worldwalkergames.legacy.game.ui.LightweightStoryDialog;
 import com.worldwalkergames.legacy.game.ui.StoryDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
@@ -22,6 +27,7 @@ import wm.core.graph.ControlId;
 import wm.core.graph.ControlTypes;
 import wm.core.graph.GraphBuilder;
 import wm.core.graph.NodeVtable;
+import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.module.Game;
@@ -169,7 +175,7 @@ public final class StoryScreen extends AccessScreen {
         }
     }
 
-    private static NodeVtable option(final ComicPanel panel, LegacyViewDependencies d) {
+    private static NodeVtable option(final ComicPanel panel, final LegacyViewDependencies d) {
         NodeVtable vt = new NodeVtable();
         vt.controlType = ControlTypes.BUTTON;
         vt.announcements = Arrays.asList(ActorNodes.part(Comics.line(panel, d), AnnouncementKinds.LABEL));
@@ -181,6 +187,7 @@ public final class StoryScreen extends AccessScreen {
                 if (own != null) {
                     tip.add(0, own);
                 }
+                tip.addAll(modifiers(Comics.line(panel, d), d));
                 return tip;
             }
         };
@@ -191,6 +198,28 @@ public final class StoryScreen extends AccessScreen {
             }
         };
         return vt;
+    }
+
+    /**
+     * What a choice promises for the battle to come, "+Intimidation", in the
+     * words of the game's own card for it: "Intimidation, All Foes: Take 2
+     * damage". Only what the choice itself names. Some reach one hero alone,
+     * which the line does not say, so a side is given only for the foes.
+     */
+    private static List<String> modifiers(String line, LegacyViewDependencies d) {
+        List<String> out = new ArrayList<String>();
+        for (CombatModifier modifier : line == null ? new CombatModifier[0] : CombatModifier.values()) {
+            String name = Actors.clean(d.gameStrings.abilityNameById(modifier.effectId));
+            if (name == null || !Pattern.compile("\\+\\s*" + Pattern.quote(name) + "(?!\\p{L})").matcher(line).find()) {
+                continue;
+            }
+            String does = Actors.clean(d.gameStrings.abilityBlurbById(modifier.effectId, d.entities, new RoleMap()));
+            String who = modifier.faction == FactionRole.VILLAIN && modifier != CombatModifier.ANTICIPATION
+                    ? Actors.join(Arrays.asList(name, Actors.clean(d.gameStrings.ui("CombatModifierCardDrawDialog.allFoes"))))
+                    : name;
+            out.add(does == null ? who : Loc.get("ui", "comic.says", "who", who, "text", does));
+        }
+        return out;
     }
 
     // What the dialog's Next answers; the last panel of a short story closes on the confirm key instead.
