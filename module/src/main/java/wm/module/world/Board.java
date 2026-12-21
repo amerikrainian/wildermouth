@@ -9,6 +9,7 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.action.PotentialAction;
+import com.worldwalkergames.legacy.game.action.RoleMap;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.mission.model.Door;
@@ -194,8 +195,53 @@ public final class Board {
                     parts.add(Loc.get("ui", "board.blocked"));
             }
         }
+        for (GridMapBase.RegionEntry ground : ground(x, y)) {
+            String name = groundName(ground.region);
+            if (!parts.contains(name)) { // a fire is a hazard and burns the ground under it
+                parts.add(name);
+            }
+        }
         while (parts.remove(null)) {
             continue;
+        }
+    }
+
+    /** What lies over the tile that the game explains on hover: corruption, acid, fire, fog. */
+    private List<GridMapBase.RegionEntry> ground(int x, int y) {
+        List<GridMapBase.RegionEntry> out = new ArrayList<GridMapBase.RegionEntry>();
+        GridMapBase.GridEntry entry = map.tiles.get(x, y);
+        if (entry != null) {
+            for (GridMapBase.RegionEntry region : entry.regions) {
+                if (groundName(region.region) != null) {
+                    out.add(region);
+                }
+            }
+        }
+        return out;
+    }
+
+    private String groundName(Region region) {
+        return Actors.clean(d.gameStrings.dynamicOptional("regionTooltip." + region.id + ".name"));
+    }
+
+    // Ground that helps the heroes, or hurts only their foes.
+    private static final java.util.Set<String> KIND_GROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "celestialRegion", "celestialRegionUpgrade", "ecthis_thrixlDamageRegion"));
+
+    private void addHarmfulGround(List<Spot> out) {
+        for (int y = bounds.minY; y <= bounds.maxY; y++) {
+            for (int x = bounds.minX; x <= bounds.maxX; x++) {
+                Spot spot = new Spot(x, y);
+                if (!known(x, y) || out.contains(spot)) {
+                    continue;
+                }
+                for (GridMapBase.RegionEntry ground : ground(x, y)) {
+                    if (!KIND_GROUND.contains(ground.region.id)) {
+                        out.add(spot);
+                        break;
+                    }
+                }
+            }
         }
     }
 
@@ -377,6 +423,7 @@ public final class Board {
                 break;
             case hazards:
                 add(out, Hazard.class);
+                addHarmfulGround(out);
                 break;
             case doors:
                 add(out, Door.class);
@@ -637,13 +684,25 @@ public final class Board {
         return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(Math.round(v * 10) / 10f);
     }
 
-    /** The map's own tooltip for what stands there, abilities and all, a line each; S says what is beside it. */
+    /** The map's own tooltip for what stands there, abilities and all, a line each, then for the ground itself; S says what is beside it. */
     public List<String> details(int x, int y) {
         List<String> out = new ArrayList<String>();
         Entity e = subject(x, y);
         if (e != null) {
             out.addAll(Units.tooltip(d, e,
                     com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
+        }
+        if (known(x, y)) {
+            for (GridMapBase.RegionEntry ground : ground(x, y)) {
+                String does = Actors.clean(d.gameStrings.processTags(
+                        d.gameStrings.dynamic("regionTooltip." + ground.region.id + ".blurb"), d.entities,
+                        RoleMap.with(Role.self, ground.mapLocation.id())));
+                String line = does == null ? groundName(ground.region)
+                        : Loc.get("ui", "comic.says", "who", groundName(ground.region), "text", does);
+                if (!out.contains(line)) {
+                    out.add(line);
+                }
+            }
         }
         return out;
     }
