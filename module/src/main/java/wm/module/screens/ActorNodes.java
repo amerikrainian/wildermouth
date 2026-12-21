@@ -14,24 +14,33 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.Selection;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.action.RoleMap;
+import com.worldwalkergames.legacy.game.campaign.model.PromotionAbilityChoice;
 import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
+import com.worldwalkergames.legacy.game.model.effect.Effect;
+import com.worldwalkergames.legacy.game.model.effect.EffectTrigger;
+import com.worldwalkergames.legacy.game.model.effect.Role;
+import com.worldwalkergames.legacy.game.model.status.Aspect;
+import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
+import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup.AbilityChoiceButton;
+import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.AutoSwapDrawable;
-import com.worldwalkergames.ui.Dropdown;
-import com.worldwalkergames.ui.FancyImageDrawable;
 import com.worldwalkergames.ui.CustomImageButton;
+import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.FancyImageButton;
+import com.worldwalkergames.ui.FancyImageDrawable;
 import com.worldwalkergames.ui.NiceButtonBase;
 import com.worldwalkergames.ui.NiceCheckBox;
 
@@ -241,12 +250,18 @@ final class ActorNodes {
                 : Loc.get("ui", "unlabeled", "type", a.getClass().isAnonymousClass()
                         ? a.getClass().getSuperclass().getSimpleName() : a.getClass().getSimpleName());
         List<NodeAnnouncement> parts = new ArrayList<NodeAnnouncement>();
-        parts.add(part(label, AnnouncementKinds.LABEL));
+        final AbilityChoiceButton ability = a instanceof AbilityChoiceButton ? (AbilityChoiceButton) a : null;
+        if (ability != null) {
+            parts.add(part(abilityText(ability, "abilityNameLabel"), AnnouncementKinds.LABEL));
+            parts.add(part(abilityText(ability, "abilityBlurbLabel"), AnnouncementKinds.LABEL).ownLine());
+        } else {
+            parts.add(part(label, AnnouncementKinds.LABEL));
+        }
         vt.controlType = ControlTypes.BUTTON;
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
-                return Actors.tooltip(a);
+                return ability != null ? granted(ability) : Actors.tooltip(a);
             }
         };
         vt.onActivate = new Runnable() {
@@ -297,6 +312,40 @@ final class ActorNodes {
         }, AnnouncementKinds.ENABLED));
         vt.announcements = parts;
         return vt;
+    }
+
+    private static String abilityText(AbilityChoiceButton a, String label) {
+        return Actors.ownText(Game.<Actor>field(a, AbilityChoiceButton.class, label));
+    }
+
+    /**
+     * What an ability on offer lets the hero do, "Loredump: Overload an
+     * enemy's brain with knowledge", which its card only names; and what the
+     * status effects in either mean.
+     */
+    private static List<String> granted(AbilityChoiceButton a) {
+        List<String> out = new ArrayList<String>();
+        List<String> meanings = new ArrayList<String>(Actors.definitions(a));
+        PromotionAbilityChoicePopup popup = Game.field(a, AbilityChoiceButton.class, "this$0");
+        LegacyViewDependencies d = Game.field(popup, PopUp.class, "dependencies");
+        PromotionAbilityChoice choice = Game.field(popup, PromotionAbilityChoicePopup.class, "promotionAbilityChoice");
+        Aspect aspect = d.dataContext.getAspectIndex().aspect(Game.<String>field(a, AbilityChoiceButton.class, "abilityId"));
+        for (Effect effect : aspect == null || aspect.effects == null ? new Effect[0] : aspect.effects) {
+            if (effect == null || effect.type != EffectTrigger.ABILITY) {
+                continue;
+            }
+            RoleMap roles = RoleMap.with(Role.self, choice.hero);
+            String raw = d.gameStrings.processTags(d.gameStrings.abilityBlurb(effect, d.entities, roles), d.entities, roles);
+            String name = Actors.clean(d.gameStrings.abilityName(effect));
+            String does = Actors.clean(raw);
+            if (name == null || does == null || name.startsWith("**") || does.startsWith("**")) {
+                continue; // the game has no words for it: a rule of its own, not something to use
+            }
+            out.add(Loc.get("ui", "comic.says", "who", name, "text", does.replace('\n', ' ')));
+            meanings.addAll(Actors.meanings(raw));
+        }
+        out.addAll(meanings);
+        return out;
     }
 
     /** A tab that turns the page, not a row of a list that fills the panel beside it. */

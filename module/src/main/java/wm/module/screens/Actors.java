@@ -210,6 +210,22 @@ public final class Actors {
         links(a, linked);
         List<String> out = new ArrayList<String>();
         explained(a, a, out);
+        out.addAll(meanings(linked));
+        return out;
+    }
+
+    /** What the status effects linked in a text of the game's mean, "Hobbled: Movement is halved.", a line each. */
+    static List<String> meanings(String raw) {
+        java.util.Set<String> linked = new java.util.LinkedHashSet<String>();
+        java.util.regex.Matcher m = EFFECT.matcher(raw);
+        while (m.find()) {
+            linked.add(m.group(1));
+        }
+        return meanings(linked);
+    }
+
+    private static List<String> meanings(java.util.Set<String> linked) {
+        List<String> out = new ArrayList<String>();
         LegacyViewDependencies d = Game.root();
         for (String effect : linked) {
             String name = d == null ? null : clean(d.gameStrings.dynamicOptional(effect + ".name"));

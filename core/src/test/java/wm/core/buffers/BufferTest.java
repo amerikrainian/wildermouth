@@ -255,4 +255,21 @@ class BufferTest {
         assertEquals(Arrays.asList("Big Hitter^11, tier -1", "[red]All monsters:[cu] Double the pips"),
                 NodeLines.lines(card));
     }
+
+    @Test
+    void aTextOfSeveralLinesIsSteppedThroughByThem() {
+        GraphNode node = new GraphNode();
+        node.vtable = new NodeVtable();
+        node.vtable.announcements = Arrays.asList(
+                NodeAnnouncement.kinded(name("Mythweaver"), AnnouncementKinds.LABEL),
+                NodeAnnouncement.kinded(name("Garb: reflects\n\nBooks: Lore Dump"), AnnouncementKinds.LABEL).ownLine());
+        node.vtable.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return Arrays.asList("Loredump: stuns\nGarb: reflects");
+            }
+        };
+        assertEquals(Arrays.asList("Mythweaver", "Garb: reflects", "Books: Lore Dump", "Loredump: stuns"),
+                NodeLines.lines(node));
+    }
 }

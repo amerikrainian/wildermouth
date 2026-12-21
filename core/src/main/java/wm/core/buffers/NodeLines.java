@@ -70,7 +70,7 @@ public final class NodeLines {
             }
             // And the whole line: a card's title line is its name and tier.
             seen.add(TextFilter.clean(sb.toString()));
-            out.add(sb.toString());
+            split(sb.toString(), out);
         }
 
         if (node.vtable.details != null) {
@@ -86,15 +86,28 @@ public final class NodeLines {
         // A detail repeating a head part, or an earlier detail (the same
         // tooltip reached twice), is folded: the reader steps through new
         // information only.
-        for (String line : details) {
-            if (line == null) {
-                continue;
-            }
+        List<String> single = new ArrayList<String>();
+        for (String detail : details) {
+            split(detail, single);
+        }
+        for (String line : single) {
             String clean = TextFilter.clean(line);
             if (!clean.isEmpty() && seen.add(clean)) {
                 out.add(line);
             }
         }
         return out;
+    }
+
+    // A text the game breaks into lines is stepped through by them.
+    private static void split(String text, List<String> out) {
+        if (text == null) {
+            return;
+        }
+        for (String line : text.split("\n")) {
+            if (!line.trim().isEmpty()) {
+                out.add(line.trim());
+            }
+        }
     }
 }
