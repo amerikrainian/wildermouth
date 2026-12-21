@@ -18,15 +18,20 @@ import com.worldwalkergames.legacy.control.PlayerFacingEventLog;
 import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashDungeonAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashValidationError;
+import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
+import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.effect.Role;
 
 import wm.core.buffers.EventLog;
 import wm.core.loc.Loc;
 import wm.module.Game;
 import wm.module.screens.Actors;
+import wm.module.screens.BattleScreen;
 import wm.module.screens.EventParts;
+import wm.module.screens.OverlandScreen;
 
 /**
  * Speaks the game's own log for the player: hits and misses, damage, foes
@@ -212,6 +217,22 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         }
     }
 
+    // An event added that the game opens at once, not one left on the map to be chosen.
+    private static boolean opensItself(PlayerFacingEventLog.Entry line) {
+        LegacyViewDependencies d = BattleScreen.mission() != null ? BattleScreen.mission() : OverlandScreen.campaign();
+        if (!"eventAdded".equals(line.category) || d == null || d.entities == null || line.parameters == null) {
+            return false;
+        }
+        for (PlayerFacingEventLog.Reference reference : line.parameters) {
+            Event event = reference.role == Role.target && reference.userData instanceof Action.ActionTarget
+                    ? Event.byId(d.entities, ((Action.ActionTarget) reference.userData).entityId) : null;
+            if (event != null) {
+                return event.blocking;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void take(PlayerFacingEventLog.Entry line) {
         // Connections, saves and file changes go by the debug category or below the game's own display level.
@@ -219,7 +240,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             return;
         }
         String text = Actors.clean(line.message);
-        if (text != null) {
+        if (text != null && opensItself(line)) {
+            events.keep(EventParts.COMBAT, text); // its dialog says its title
+        } else if (text != null) {
             String event = EVENTS.get(line.category);
             events.say(event != null ? event : "error".equals(line.category) ? EventParts.NOTICE : EventParts.COMBAT,
                     text, false);

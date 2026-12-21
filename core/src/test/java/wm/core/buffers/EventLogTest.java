@@ -51,6 +51,15 @@ class EventLogTest {
     }
 
     @Test
+    void aLineOnlyKeptIsNotSpoken() {
+        EventLog log = log();
+        log.keep("e", "Event: Flowers");
+        log.keep("e", null);
+        assertEquals(new ArrayList<String>(), spoken);
+        assertEquals(Arrays.asList("Event: Flowers"), log.lines());
+    }
+
+    @Test
     void anEventIsSpokenAsGivenAndKept() {
         EventLog log = log();
         log.say("e", "Your roll", false);

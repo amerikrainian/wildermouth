@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.model.Faction.FactionStatus;
 import com.worldwalkergames.legacy.game.campaign.model.ExperienceCeremony;
@@ -81,7 +82,7 @@ public final class PopupScreen extends AccessScreen {
 
     /**
      * Whether something follows on the game's own account: it is waiting or
-     * has events queued, or the mission on screen is decided and about to be
+     * has an event to open, or the mission on screen is decided and about to be
      * left. otherwise: whose word to take on a screen that keeps no
      * dependencies of its own.
      */
@@ -94,8 +95,13 @@ public final class PopupScreen extends AccessScreen {
             return false;
         }
         UISelectionState s = UISelectionState.any(d.entities);
-        return d.api.isWaiting()
+        return d.api.isWaiting() || s != null && opening(Event.byId(d.entities, s.selectedEntity()))
                 || s != null && s.missionOutcome != null && s.missionOutcome != FactionStatus.ACTIVE;
+    }
+
+    // The game selects an event some frames before it opens its dialog.
+    private static boolean opening(Event event) {
+        return event != null && event.blocking && !event.hasShown;
     }
 
     /** At a list's end an arrow does nothing: the game's own would turn the page (How to Play's next topic). */

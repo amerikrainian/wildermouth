@@ -39,6 +39,14 @@ public final class EventLog {
         if (announcements.announces(event)) {
             speech.speak(text, interrupt);
         }
+        keep(event, text);
+    }
+
+    /** Keep the line without speaking it, as its settings say: something else is about to say the same. */
+    public void keep(String event, String text) {
+        if (text == null) {
+            return;
+        }
         if (!announcements.logs(event) || TextFilter.clean(text).isEmpty()
                 || (!lines.isEmpty() && lines.getLast().equals(text))) {
             return;
