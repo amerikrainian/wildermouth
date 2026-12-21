@@ -56,6 +56,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     private final GraphNavigator nav;
     private final VirtualPad pad;
     private final AbilityNodes abilities;
+    private final Retreat retreat;
     // The tile last given to or taken from the pad: a cursor elsewhere is one the game moved.
     private int x;
     private int y;
@@ -64,6 +65,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         this.nav = nav;
         this.pad = pad;
         this.abilities = new AbilityNodes(nav);
+        this.retreat = new Retreat(nav);
     }
 
     /** The running mission's dependencies, or null outside one. */
@@ -137,6 +139,15 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                     }
                 }, tileId(x, y));
         turn(b, d, hud);
+    }
+
+    /** Every frame the mission is up, whatever has the focus. */
+    public void tick() {
+        retreat.tick(mission(), hud());
+    }
+
+    public void dispose() {
+        retreat.detach();
     }
 
     // ---- the board: the cursor's tile and the four around it, rebuilt as it moves ----

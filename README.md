@@ -35,7 +35,7 @@ Tabs always run left to right, and open as you land on them; Tab goes on to the 
 
 ### Missions
 
-Groups: the board, abilities, and the turn (goals, End Turn, menu). Points of interest are targets (while aiming), enemies, heroes, what a mystic is interfused with, goals, rewards, hazards, doors and scenery; choosing an ability turns to its targets. An interfusion ability says what it strikes from, which is where its range is counted from; with several to choose between, the source is picked first. Each tile says what stands on it, what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter.
+Groups: the board, abilities, and the turn (goals, End Turn, menu). Points of interest are targets (while aiming), enemies, heroes, what a mystic is interfused with, goals, escape zones, rewards, hazards, doors and scenery; choosing an ability turns to its targets. An interfusion ability says what it strikes from, which is where its range is counted from; with several to choose between, the source is picked first. Each tile says what stands on it, what it costs to walk there, and where it is: column from the left, then row from the bottom. Choosing an ability moves you to the board to aim; a target says its chance to hit and its damage before you commit with Enter. Retreat does not end the mission: it opens the escape zone and says which way it lies from the selected hero, and each hero leaves on reaching it.
 
 ### Campaign map
 

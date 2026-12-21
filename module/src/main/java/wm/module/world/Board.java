@@ -17,8 +17,12 @@ import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.MissionMap;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.mission.model.TerrainTile;
+import com.worldwalkergames.legacy.game.model.Controlled;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.GridMapBase;
 import com.worldwalkergames.legacy.game.model.Individual;
+import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
+import com.worldwalkergames.legacy.game.model.Region;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.effect.Role;
 import com.worldwalkergames.legacy.game.model.status.Stats;
@@ -332,7 +336,7 @@ public final class Board {
 
     /** What the map holds worth going to, in the order the keys turn through it. */
     public enum Interest {
-        targets, enemies, heroes, interfused, goals, rewards, hazards, doors, scenery
+        targets, enemies, heroes, interfused, goals, escape, rewards, hazards, doors, scenery
     }
 
     /** Where they are; the units are the caller's, as the portraits show them. */
@@ -355,6 +359,11 @@ public final class Board {
             case goals:
                 for (Mark mark : marks()) {
                     out.add(spot(mark.at));
+                }
+                break;
+            case escape:
+                for (List<Spot> exit : exits()) {
+                    out.add(exit.get(0));
                 }
                 break;
             case rewards:
@@ -403,6 +412,74 @@ public final class Board {
         return new Spot(at.x, at.y);
     }
 
+    private static final String ESCAPE_ZONE = "ESCAPE_ZONE";
+
+    // The game colours these tiles, explored or not.
+    private boolean escape(int x, int y) {
+        GridMapBase.GridEntry entry = map.tiles.get(x, y);
+        if (entry != null) {
+            for (GridMapBase.RegionEntry region : entry.regions) {
+                if (ESCAPE_ZONE.equals(region.feedbackType)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The ways out open to the player's side: each a patch of tiles that touch, the lowest first. */
+    public List<List<Spot>> exits() {
+        LocalPlayer player = LocalPlayer.any(d.entities);
+        List<Spot> left = new ArrayList<Spot>();
+        for (MapLocation at : d.entities.components(MapLocation.class)) {
+            if (player == null || player.participant == null
+                    || !player.participant.factionId.equals(Controlled.getFactionId(at.entity()))) {
+                continue;
+            }
+            for (Region region : at.regions.values()) {
+                for (int i = 0; ESCAPE_ZONE.equals(region.feedbackType) && i < region.elements.size; i++) {
+                    Spot spot = new Spot(at.x + region.elements.get(i).dx, at.y + region.elements.get(i).dy);
+                    if (escape(spot.x, spot.y) && !left.contains(spot)) { // the map leaves out what is no floor
+                        left.add(spot);
+                    }
+                }
+            }
+        }
+        java.util.Collections.sort(left, new java.util.Comparator<Spot>() {
+            @Override
+            public int compare(Spot a, Spot b) {
+                return a.y != b.y ? Integer.compare(a.y, b.y) : Integer.compare(b.x, a.x);
+            }
+        });
+        List<List<Spot>> out = new ArrayList<List<Spot>>();
+        while (!left.isEmpty()) {
+            List<Spot> exit = new ArrayList<Spot>();
+            exit.add(left.remove(0));
+            for (int i = 0; i < exit.size(); i++) {
+                for (Spot spot : new ArrayList<Spot>(left)) {
+                    if (Math.abs(spot.x - exit.get(i).x) <= 1 && Math.abs(spot.y - exit.get(i).y) <= 1) {
+                        left.remove(spot);
+                        exit.add(spot);
+                    }
+                }
+            }
+            out.add(exit);
+        }
+        return out;
+    }
+
+    /** The one of these closest to a tile. */
+    public static Spot nearest(List<Spot> spots, Spot to) {
+        Spot best = null;
+        for (Spot spot : spots) {
+            if (best == null || distance(new int[] {spot.x, spot.y}, to.x, to.y)
+                    < distance(new int[] {best.x, best.y}, to.x, to.y)) {
+                best = spot;
+            }
+        }
+        return best;
+    }
+
     /** What the game marks on the map for one of its goals. */
     private static final class Mark {
         final MapLocation at;
@@ -436,8 +513,11 @@ public final class Board {
         return out;
     }
 
-    // What is at stake on a tile: the goal it serves, and how long a reward there lasts.
+    // What is at stake on a tile: a way out, the goal it serves, and how long a reward there lasts.
     private void stakes(List<String> parts, int x, int y) {
+        if (escape(x, y)) {
+            parts.add(Loc.get("ui", "board.escape"));
+        }
         for (Mark mark : marks()) {
             if (mark.at.has(x, y)) {
                 String name = Units.name(d, mark.at.entity());
@@ -462,8 +542,7 @@ public final class Board {
     public String fromAfar(Spot here, Spot there) {
         List<String> parts = new ArrayList<String>();
         parts.add(contents(there.x, there.y));
-        way(parts, there.x - here.x, "compass.w", "compass.e"); // the map's x runs leftwards
-        way(parts, there.y - here.y, "compass.n", "compass.s");
+        way(parts, here, there);
         if (here.equals(there)) {
             parts.add(Loc.get("ui", "overland.here"));
         }
@@ -471,6 +550,18 @@ public final class Board {
             continue;
         }
         return Actors.join(parts);
+    }
+
+    /** "2 east, 3 north"; empty for the same tile. */
+    public static String way(Spot here, Spot there) {
+        List<String> parts = new ArrayList<String>();
+        way(parts, here, there);
+        return Actors.join(parts);
+    }
+
+    private static void way(List<String> parts, Spot here, Spot there) {
+        way(parts, there.x - here.x, "compass.w", "compass.e"); // the map's x runs leftwards
+        way(parts, there.y - here.y, "compass.n", "compass.s");
     }
 
     private static void way(List<String> parts, int by, String more, String less) {

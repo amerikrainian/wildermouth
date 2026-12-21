@@ -113,6 +113,7 @@ public class WmModule implements ModModule {
         narrator.tick(); // what happened, ahead of the focus it moves
         screens.tick();
         if (battle.isActive()) {
+            battle.tick();
             narrator.moves(BattleScreen.mission(), BattleScreen.shown(BattleScreen.mission(), false));
             narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
         } else if (overland.isActive()) {
@@ -141,6 +142,7 @@ public class WmModule implements ModModule {
     public void dispose() {
         pad.attach(null);
         narrator.detach();
+        battle.dispose();
         // The game's multiplexer must not keep a reference into this module's classloader.
         try {
             InputProcessor proc = Gdx.input.getInputProcessor();
