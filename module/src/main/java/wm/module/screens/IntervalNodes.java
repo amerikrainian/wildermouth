@@ -123,6 +123,12 @@ public final class IntervalNodes extends AccessScreen {
                 && title.contains(rows.get(0).get(0).text)) {
             rows.remove(0);
         }
+        // Next and Menu are drawn in the bar above the page; they read after it.
+        int bar = 0;
+        while (bar < rows.size() && rows.get(bar).get(0).control) {
+            bar++;
+        }
+        java.util.Collections.rotate(rows, -bar);
         for (Actor panel : panels(display)) {
             if (panel instanceof IntervalLaborsPanel) {
                 workshop.emit(b, d, (IntervalLaborsPanel) panel);
