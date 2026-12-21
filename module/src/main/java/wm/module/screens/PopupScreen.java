@@ -26,6 +26,7 @@ import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
 import com.worldwalkergames.legacy.ui.menu.AchievementsDialog;
+import com.worldwalkergames.legacy.ui.menu.PatchNotesDialog;
 import com.worldwalkergames.legacy.ui.menu.SaveLoadDialog;
 import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
@@ -610,6 +611,16 @@ public final class PopupScreen extends AccessScreen {
                 }
                 break;
             }
+        }
+        Actor notes = p instanceof PatchNotesDialog ? PatchNodes.page((PatchNotesDialog) p) : null;
+        if (notes != null) {
+            PatchNodes.emit(b, (PatchNotesDialog) p, notes);
+            for (List<Blocks.Item> row : Blocks.of(p.getDisplay(), java.util.Collections.singletonList(notes))) {
+                if (holdsControl(row)) {
+                    new ActorNodes(b, "patchNotes").emit(java.util.Collections.singletonList(row));
+                }
+            }
+            return;
         }
         if (p instanceof SaveLoadDialog) {
             new SaveNodes(nav).emit(b, (SaveLoadDialog) p, title);
