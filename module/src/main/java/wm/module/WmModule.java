@@ -26,6 +26,7 @@ import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
 import wm.module.screens.StoryScreen;
 import wm.module.settings.ModSettings;
+import wm.module.world.Company;
 import wm.module.world.Narrator;
 import wm.module.world.VirtualPad;
 
@@ -49,6 +50,7 @@ public class WmModule implements ModModule {
     private BattleScreen battle;
     private OverlandScreen overland;
     private Narrator narrator;
+    private Company company;
     private boolean greeted;
 
     @Override
@@ -84,6 +86,7 @@ public class WmModule implements ModModule {
         help = new HelpScreen(h, nav);
         screens.register(help);
         narrator = new Narrator(events);
+        company = new Company(events);
         buffers = new Buffers(nav, events, h.speech());
         InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle, overland);
         help.setKeys(keys);
@@ -111,7 +114,9 @@ public class WmModule implements ModModule {
         reassertInput();
         pad.attach(BattleScreen.mission() != null ? BattleScreen.mission() : OverlandScreen.campaign());
         narrator.tick(); // what happened, ahead of the focus it moves
+        company.tick();
         screens.tick();
+        company.follow(PopupScreen.watched(screens.current()), nav);
         if (battle.isActive()) {
             battle.tick();
             narrator.units(BattleScreen.mission());

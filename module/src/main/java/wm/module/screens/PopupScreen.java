@@ -84,6 +84,13 @@ public final class PopupScreen extends AccessScreen {
         return p instanceof NewGameDialog ? java.util.Arrays.asList(p, NewGameNodes.page((NewGameDialog) p)) : p;
     }
 
+    /** The page of a popup up now that another player fills in and this one only looks at; else null. */
+    public static Object watched(AccessScreen screen) {
+        IPopUp p = screen instanceof PopupScreen ? ((PopupScreen) screen).popup() : null;
+        return p instanceof NewGameDialog && Boolean.TRUE.equals(Game.<Boolean>field(p, NewGameDialog.class, "isRemote"))
+                ? screen.occasion() : null;
+    }
+
     /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */
     @Override
     public boolean moreToCome() {
@@ -158,6 +165,15 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof LaborsScreenPopup) {
             LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
             return Actors.clean(d.gameStrings.ui("intervalLabors.craftButton"));
+        }
+        if (p instanceof NewGameDialog) {
+            // With other players in, the title's row of the party page holds more than the title.
+            LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+            String title = StoryScreen.title(p.getDisplay(),
+                    d.skin.get("dialogTitle", com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle.class));
+            if (title != null) {
+                return title;
+            }
         }
         for (List<Blocks.Item> row : rows(p)) {
             if (!row.get(0).control && row.get(0).text != null) {

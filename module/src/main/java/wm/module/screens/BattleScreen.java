@@ -489,5 +489,11 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                 }
             }
         }
+        Actor console = Game.field(hud, MissionHud.class, "gameConsole");
+        Blocks.Item chat = !d.api.isMultiplayer() || console == null ? null
+                : Blocks.chat((com.worldwalkergames.legacy.ui.console.Console) console);
+        if (chat != null) {
+            new ActorNodes(b, "chat").emit(chat);
+        }
     }
 }

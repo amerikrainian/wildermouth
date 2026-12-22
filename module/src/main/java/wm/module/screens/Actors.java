@@ -87,6 +87,9 @@ public final class Actors {
             raw = ((NiceLabel) a).getText().toString();
         } else if (a instanceof FancyText) {
             raw = ((FancyText) a).getText();
+        } else if (a instanceof com.worldwalkergames.legacy.game.common.RemotePlayerPresence.RemotePlayerCoin) {
+            return wm.module.world.Company.coin(
+                    (com.worldwalkergames.legacy.game.common.RemotePlayerPresence.RemotePlayerCoin) a);
         } else if (arrow(a) != null) {
             return arrow(a);
         }

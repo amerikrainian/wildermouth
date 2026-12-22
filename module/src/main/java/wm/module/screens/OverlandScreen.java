@@ -661,6 +661,12 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         if (bar != null && bar.getParent() != null) {
             new ActorNodes(b, "topbar").emit(bar.getParent());
         }
+        Actor console = Game.field(hud(), CampaignHud.class, "gameConsole");
+        Blocks.Item chat = !d.api.isMultiplayer() || console == null ? null
+                : Blocks.chat((com.worldwalkergames.legacy.ui.console.Console) console);
+        if (chat != null) {
+            new ActorNodes(b, "chat").emit(chat);
+        }
     }
 
     /** A goal: its name, its description to review. */

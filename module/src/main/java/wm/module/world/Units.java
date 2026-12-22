@@ -149,6 +149,10 @@ public final class Units {
             if (mine(d, e)) {
                 parts.add(actions(s));
             }
+            String other = Company.commander(d, e);
+            if (other != null) {
+                parts.add(Loc.get("ui", "unit.player", "who", other));
+            }
         }
         while (parts.remove(null)) {
             continue;

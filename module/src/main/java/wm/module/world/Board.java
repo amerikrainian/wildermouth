@@ -807,9 +807,20 @@ public final class Board {
         return Actors.join(parts);
     }
 
+    /** The same, between two of the map's own tiles. */
+    static String way(int fromX, int fromY, int toX, int toY) {
+        List<String> parts = new ArrayList<String>();
+        way(parts, fromX, fromY, toX, toY);
+        return Actors.join(parts);
+    }
+
     private static void way(List<String> parts, Spot here, Spot there) {
-        way(parts, there.x - here.x, "compass.w", "compass.e"); // the map's x runs leftwards
-        way(parts, there.y - here.y, "compass.n", "compass.s");
+        way(parts, here.x, here.y, there.x, there.y);
+    }
+
+    private static void way(List<String> parts, int fromX, int fromY, int toX, int toY) {
+        way(parts, toX - fromX, "compass.w", "compass.e"); // the map's x runs leftwards
+        way(parts, toY - fromY, "compass.n", "compass.s");
     }
 
     private static void way(List<String> parts, int by, String more, String less) {

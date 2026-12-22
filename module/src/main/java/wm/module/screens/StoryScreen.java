@@ -107,7 +107,7 @@ public final class StoryScreen extends AccessScreen {
         return title(dialog.getDisplay(), d.skin.get("dialogTitle", Label.LabelStyle.class));
     }
 
-    private static String title(Actor a, Label.LabelStyle style) {
+    static String title(Actor a, Label.LabelStyle style) {
         if (a instanceof Label && ((Label) a).getStyle() == style) {
             return Actors.ownText(a);
         }
@@ -166,9 +166,10 @@ public final class StoryScreen extends AccessScreen {
         if (controls != null) {
             b.beginStop("controls");
             ActorNodes nodes = new ActorNodes(b, "controls");
+            String heading = String.valueOf(Actors.clean(d.gameStrings.ui("comics.chooseNextPanel")));
             for (Actor child : controls.getChildren().toArray()) {
-                // "Choose:" heads the options; it is no control.
-                if (!(child instanceof Label) && (choice == null || !choice.isDescendantOf(child))) {
+                // "Choose:" heads the options; the one other label says who is still reading.
+                if ((!(child instanceof Label) || !heading.equals(Actors.ownText(child))) && (choice == null || !choice.isDescendantOf(child))) {
                     nodes.emit(child);
                 }
             }

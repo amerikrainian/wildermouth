@@ -63,6 +63,7 @@ final class UnitWatch {
     private int quiet;
     private static final int SETTLED = 15; // frames: an action's lines come some after what it did
     private EID actor; // whose action is under way, or was last
+    private boolean ours; // this player asked for something since the last look, and not another at the same table
 
     // What the game floats over a unit beside damage no one dealt it: "Poison".
     private final Map<EID, String> causes = new HashMap<EID, String>();
@@ -84,6 +85,7 @@ final class UnitWatch {
     /** Every frame: while an action is under way nothing is compared. */
     List<String> tick(LegacyViewDependencies d) {
         causes(d);
+        ours |= d.api != null && Boolean.TRUE.equals(Game.<Boolean>field(d.api, ClientAPI.class, "isWaiting"));
         StateChangeHandler handler = d.api == null ? null
                 : Game.<StateChangeHandler>field(d.api, ClientAPI.class, "stateChangeHandler");
         ActionOutcomeSummary under = handler == null ? null
@@ -128,6 +130,7 @@ final class UnitWatch {
             units.put(e.id, now(s, at));
         }
         actor = null;
+        ours = false;
         quiet = 0;
         told.clear();
         causes.clear();
@@ -174,11 +177,12 @@ final class UnitWatch {
             out.add(Loc.get("ui", "event.took", "who", who, "what",
                     Loc.get("ui", "event.warding_shred", "n", warding)));
         }
-        // The player's own moves are no news to them; foes' are told as they come to rest.
+        // The player's own moves are no news to them, another player's are; foes' are told as they come to rest.
         boolean moved = was.x != at.x || was.y != at.y;
-        if (moved && board != null && Units.mine(d, e) && (!Units.myTurn(d) || actor != null && !actor.equals(e.id))) {
+        if (moved && board != null && Units.mine(d, e) && (!Units.myTurn(d) || !ours && d.api.isMultiplayer() || actor != null && !actor.equals(e.id))) {
             Board.Spot spot = board.spot(at);
-            out.add(Loc.get("ui", "event.moved", "who", who, "where", board.coords(spot.x, spot.y)));
+            out.add(Loc.get("ui", "event.moved", "who", who, "way", Board.way(was.x, was.y, at.x, at.y), "where",
+                    board.coords(spot.x, spot.y)));
         }
         for (AspectInstance effect : s.aspects.values()) {
             Float before = was.effects.get(effect.aspect.id);

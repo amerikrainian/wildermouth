@@ -9,6 +9,7 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import wm.contracts.WmLog;
+import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.ControlId;
 import wm.core.graph.GraphAnnouncer;
 import wm.core.graph.GraphBuilder;
@@ -964,6 +965,29 @@ public final class GraphNavigator {
         searchNodes.clear();
         searchFocusId = null;
         searchColumn = -1;
+    }
+
+    /**
+     * What each control of the attached screen is and holds now, its label and
+     * its value, in order; empty while there is nothing.
+     */
+    public java.util.Map<ControlId, String> lines() {
+        java.util.Map<ControlId, String> out = new java.util.LinkedHashMap<ControlId, String>();
+        if (graph != null && graph.current() != null) {
+            for (GraphNode n : graph.current().order) {
+                StringBuilder line = new StringBuilder();
+                for (NodeAnnouncement a : GraphAnnouncer.effectiveAnnouncements(n)) {
+                    boolean tells = a != null && a.text != null
+                            && (AnnouncementKinds.LABEL.equals(a.kind) || AnnouncementKinds.VALUE.equals(a.kind));
+                    String text = tells ? a.text.get() : null;
+                    if (text != null && !text.isEmpty()) {
+                        line.append(line.length() == 0 ? "" : ", ").append(text);
+                    }
+                }
+                out.put(n.id, line.toString());
+            }
+        }
+        return out;
     }
 
     // ---- dev inspection (the /gui dump) ----

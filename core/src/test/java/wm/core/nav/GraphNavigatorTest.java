@@ -826,4 +826,43 @@ class GraphNavigatorTest {
         nav.ensureFocus();
         assertEquals(java.util.Collections.<String>emptyList(), cap.lines);
     }
+
+    @Test
+    void linesTellLabelsAndValuesAndNotWhatKindOfControlItIs() {
+        final NodeVtable vt = new NodeVtable();
+        vt.announcements = Arrays.asList(
+                NodeAnnouncement.kinded(text("Difficulty"), AnnouncementKinds.LABEL),
+                NodeAnnouncement.kinded(text("dropdown"), AnnouncementKinds.ROLE),
+                NodeAnnouncement.kinded(text("Hero"), AnnouncementKinds.VALUE),
+                NodeAnnouncement.kinded(text("unavailable"), AnnouncementKinds.ENABLED));
+        GraphNavigator nav = new GraphNavigator(new Capture().pipeline);
+        assertTrue(nav.lines().isEmpty());
+        nav.attach(new AccessScreen() {
+            @Override
+            public String key() {
+                return "page";
+            }
+
+            @Override
+            public boolean isActive() {
+                return true;
+            }
+
+            @Override
+            public void build(GraphBuilder b) {
+                b.addItem(ControlId.structural("difficulty"), vt);
+            }
+        });
+        nav.ensureFocus();
+        assertEquals("[Difficulty, Hero]", nav.lines().values().toString());
+    }
+
+    private static Supplier<String> text(final String text) {
+        return new Supplier<String>() {
+            @Override
+            public String get() {
+                return text;
+            }
+        };
+    }
 }

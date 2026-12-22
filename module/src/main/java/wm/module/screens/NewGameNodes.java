@@ -51,7 +51,9 @@ final class NewGameNodes {
         if (data.getCurrentStep() == NewGameDialogData.Step.scenario) {
             stories(b, dialog, data, d);
         } else if (data.getCurrentStep() == NewGameDialogData.Step.party) {
-            party(b, dialog, d);
+            if (!party(b, dialog, d)) {
+                return true;
+            }
         } else {
             return false;
         }
@@ -111,7 +113,14 @@ final class NewGameNodes {
         }
         // The panel beside the list: the chosen story's blurb.
         final ScenarioInfo chosen = data.getScenarioInfo();
-        final String blurb = chosen == null ? null : Actors.clean(strings.scenarioString(chosen.blurbKey));
+        String about = chosen == null ? null : Actors.clean(strings.scenarioString(chosen.blurbKey));
+        boolean listed = false;
+        for (int i = 0; i < scenarios.size; i++) {
+            listed |= same(scenarios.get(i), chosen);
+        }
+        // A guest has no list, only the story the host is on.
+        final String blurb = about == null || listed ? about
+                : Loc.get("ui", "comic.says", "who", Actors.clean(strings.scenarioString(chosen.nameKey)), "text", about);
         if (blurb != null && !blurb.isEmpty()) {
             b.addLabel(ControlId.structural("story.blurb"), new Supplier<String>() {
                 @Override
@@ -128,12 +137,17 @@ final class NewGameNodes {
                 && Objects.equals(a.sourceMod, b.sourceMod);
     }
 
-    private static void party(GraphBuilder b, NewGameDialog dialog, LegacyViewDependencies d) {
+    private static boolean party(GraphBuilder b, NewGameDialog dialog, LegacyViewDependencies d) {
         Array<RecruitSlot> slots = Game.field(dialog, NewGameDialog.class, "slotWidgets");
         List<RecruitSlot> all = new ArrayList<RecruitSlot>();
         for (int i = 0; i < slots.size; i++) {
             all.add(slots.get(i));
-            slot(b, slots.get(i), i, d);
+        }
+        if (!all.isEmpty() && all.get(0).getChildren().size == 0) {
+            return false; // a guest's page before the host's heroes have come: nothing to land on yet
+        }
+        for (int i = 0; i < all.size(); i++) {
+            slot(b, all.get(i), i, d);
         }
         final Actor calamities = Game.<Actor>field(dialog, NewGameDialog.class, "startingCalamitiesDropdown");
         // The page's other controls: whatever stands outside the slots and the bottom buttons.
@@ -144,7 +158,7 @@ final class NewGameNodes {
             for (Blocks.Item item : row) {
                 boolean inSlot = item.actor instanceof OptionButton;
                 for (RecruitSlot slot : all) {
-                    inSlot |= item.actor.isDescendantOf(slot);
+                    inSlot |= item.actor.isDescendantOf(slot) || item.actor.getParent() == slot.getParent();
                 }
                 // The page's title is the screen's name; the one other text is the dropdown's label.
                 if (!inSlot && item.control) {
@@ -158,6 +172,7 @@ final class NewGameNodes {
                 rest.emit(Arrays.asList(kept));
             }
         }
+        return true;
     }
 
     private static void slot(GraphBuilder b, final RecruitSlot slot, int index, final LegacyViewDependencies d) {
@@ -185,6 +200,14 @@ final class NewGameNodes {
         }
         // Reroll, class, pick from the legacy: the widgets under the portrait.
         ActorNodes nodes = new ActorNodes(b, "recruit" + index);
+        // Who is to play the hero stands over the portrait, unnamed.
+        for (Actor beside : slot.getParent().getChildren().toArray()) {
+            if (beside instanceof com.worldwalkergames.ui.Dropdown) {
+                nodes.emit(new Blocks.Item(beside, true, hero == null ? Loc.get("ui", "newgame.player")
+                        : Loc.get("ui", "newgame.player_for", "who", Actors.clean(d.gameStrings.bestName(
+                                d.entities != null ? d.entities : hero.parentCollection, hero)))));
+            }
+        }
         for (Actor child : slot.getChildren().toArray()) {
             if (child instanceof Table || child instanceof com.worldwalkergames.ui.Dropdown) {
                 for (List<Blocks.Item> row : Blocks.of(child)) {

@@ -30,6 +30,7 @@ import com.worldwalkergames.legacy.game.model.Individual;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.effect.EffectTrigger;
 import com.worldwalkergames.legacy.game.model.effect.Role;
+import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 
 import wm.core.buffers.EventLog;
 import wm.core.loc.Loc;
@@ -179,9 +180,10 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
 
     private void moved(Stand s, Board board) {
         if (s.saidX != s.x || s.saidY != s.y) {
+            String way = Board.way(s.saidX, s.saidY, s.x, s.y);
             s.saidX = s.x;
             s.saidY = s.y;
-            events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", s.name, "where",
+            events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", s.name, "way", way, "where",
                     board.coords(s.shown.x, s.shown.y)), false);
         }
     }
@@ -250,6 +252,12 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             return;
         }
         String text = Actors.clean(line.message);
+        if ("chatMessage".equals(line.category)) {
+            Object from = line.parameters == null || line.parameters.length == 0 ? null : line.parameters[0].userData;
+            events.say(EventParts.NOTICE, from instanceof PlayerModel && text != null
+                    ? Loc.get("ui", "comic.says", "who", ((PlayerModel) from).name, "text", text) : text, false);
+            return;
+        }
         for (int i = 0; line.parameters != null && i < line.parameters.length; i++) {
             if ("damageDealt".equals(line.category)
                     && line.parameters[i].userData instanceof StateChange.StatusChange) {

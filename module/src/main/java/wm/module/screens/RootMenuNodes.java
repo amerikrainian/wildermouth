@@ -46,10 +46,20 @@ public final class RootMenuNodes extends AccessScreen {
         return part(menu(), "currentContent");
     }
 
+    // The host's button beside each player says only what it does.
+    private static void kick(List<Blocks.Item> row) {
+        Blocks.Item last = row.get(row.size() - 1);
+        String kick = Actors.clean(Game.ui("multi.quickKick"));
+        if (row.size() == 2 && !row.get(0).control && last.control && kick != null
+                && kick.equals(Actors.joined(last.actor))) {
+            last.text = kick + " " + row.get(0).text;
+        }
+    }
+
     @Override
     public void build(GraphBuilder b) {
         Object menu = menu();
-        Actor panel = part(menu, "currentContent");
+        Actor panel = menu == null ? null : part(menu, "currentContent");
         if (panel == null) {
             return;
         }
@@ -65,7 +75,11 @@ public final class RootMenuNodes extends AccessScreen {
                 "crossplayBar"}) {
             Actor a = part(menu, name);
             if (a != null && a.getStage() != null) {
-                page.emit(a);
+                List<List<Blocks.Item>> bar = Blocks.of(a);
+                for (List<Blocks.Item> row : bar) {
+                    kick(row);
+                }
+                page.emit(bar);
             }
         }
     }

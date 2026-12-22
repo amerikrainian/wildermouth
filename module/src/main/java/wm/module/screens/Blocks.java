@@ -22,6 +22,7 @@ import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.legacy.ui.menu.AbilitySelectionTable.SlotStack;
+import com.worldwalkergames.legacy.ui.console.Console;
 import com.worldwalkergames.legacy.ui.menu.DungeonResultsDialog;
 import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.NiceButtonBase;
@@ -166,6 +167,15 @@ final class Blocks {
         if (!Actors.shown(a) || leftOut.contains(a)) {
             return;
         }
+        // The game's log is the event buffer; what is left of its console is the chat, and who is in it.
+        if (a instanceof Console) {
+            Item chat = chat((Console) a);
+            if (chat != null) {
+                single(out, chat);
+            }
+            walk(Game.<Actor>field(a, Console.class, "peopleScroll"), out);
+            return;
+        }
         // A hero's card is its picture to click, named; the game's own, if it may be played, beside it.
         if (a instanceof SlotStack && LegacyNodes.face((SlotStack) a) != null) {
             SlotStack card = (SlotStack) a;
@@ -183,6 +193,12 @@ final class Blocks {
             return;
         }
         inside(a, out);
+    }
+
+    /** The line to write to the other players in; null where there are none to write to. */
+    static Item chat(Console console) {
+        Actor field = Game.field(console, Console.class, "textEntry");
+        return field == null || field.getStage() == null ? null : new Item(field, true, Loc.get("ui", "chat.field"));
     }
 
     // Inside the Omenroad's results, whose tables are headed by pictures that only explain themselves.
