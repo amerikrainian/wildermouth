@@ -277,6 +277,42 @@ public final class Board {
     private static final java.util.Set<String> KIND_GROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
             "celestialRegion", "celestialRegionUpgrade", "ecthis_thrixlDamageRegion"));
 
+    // Marked, explored or not, for what will or may come down on whoever stands there.
+    private static final java.util.Set<String> WARNINGS = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "DRAUVEN_FIREBALL_PREPARED", "TRAPPED_TILE_ENEMY", "AMBUSH_TILE_ENEMY", "POISON"));
+
+    // Marks of a kind that touch are one place to go to.
+    private void addWarnings(List<Spot> out) {
+        java.util.Map<String, List<Spot>> marked = new java.util.HashMap<String, List<Spot>>();
+        for (int y = bounds.minY; y <= bounds.maxY; y++) {
+            for (int x = bounds.minX; x <= bounds.maxX; x++) {
+                GridMapBase.GridEntry entry = map.tiles.get(x, y);
+                if (entry == null) {
+                    continue;
+                }
+                for (GridMapBase.RegionEntry region : entry.regions) {
+                    if (region.feedbackType == null || !WARNINGS.contains(region.feedbackType)) {
+                        continue;
+                    }
+                    List<Spot> kind = marked.get(region.feedbackType);
+                    if (kind == null) {
+                        kind = new ArrayList<Spot>();
+                        marked.put(region.feedbackType, kind);
+                    }
+                    Spot spot = new Spot(x, y);
+                    boolean touches = false;
+                    for (Spot other : kind) {
+                        touches |= Math.abs(other.x - x) <= 1 && Math.abs(other.y - y) <= 1;
+                    }
+                    kind.add(spot);
+                    if (!touches && !out.contains(spot)) {
+                        out.add(spot);
+                    }
+                }
+            }
+        }
+    }
+
     private void addHarmfulGround(List<Spot> out) {
         for (int y = bounds.minY; y <= bounds.maxY; y++) {
             for (int x = bounds.minX; x <= bounds.maxX; x++) {
@@ -488,6 +524,7 @@ public final class Board {
             case hazards:
                 add(out, Hazard.class);
                 addHarmfulGround(out);
+                addWarnings(out);
                 break;
             case doors:
                 add(out, Door.class);

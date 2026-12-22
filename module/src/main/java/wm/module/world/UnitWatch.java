@@ -17,6 +17,8 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.StateChangeHandler;
 import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.api.ClientAPI;
+import com.worldwalkergames.legacy.game.mission.data.FigureAnimationState;
+import com.worldwalkergames.legacy.game.mission.data.Script;
 import com.worldwalkergames.legacy.game.mission.event.StateChange;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.model.Individual;
@@ -24,6 +26,7 @@ import com.worldwalkergames.legacy.game.model.effect.Role;
 import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Stats;
 import com.worldwalkergames.legacy.game.model.status.Status;
+import com.worldwalkergames.legacy.mission.FloatingText;
 import com.worldwalkergames.legacy.render.ui.ScalableTextRenderer;
 
 import wm.core.loc.Loc;
@@ -56,19 +59,41 @@ final class UnitWatch {
 
     private EntitiesCollection of;
     private final Map<EID, Was> units = new HashMap<EID, Was>();
+    private final Map<EID, Float> told = new HashMap<EID, Float>(); // damage the log gave since the last look
+    private int quiet;
+    private static final int SETTLED = 15; // frames: an action's lines come some after what it did
     private EID actor; // whose action is under way, or was last
+
+    // What the game floats over a unit beside damage no one dealt it: "Poison".
+    private final Map<EID, String> causes = new HashMap<EID, String>();
+
+    private void causes(LegacyViewDependencies d) {
+        for (FloatingText text : d.entities.components(FloatingText.class)) {
+            FigureAnimationState shown = text.associatedPuppet == null || text.params == null ? null
+                    : FigureAnimationState.any(text.entity());
+            for (Script script : shown == null ? new com.badlogic.gdx.utils.Array<Script>() : shown.getScripts()) {
+                if (CAUSE.equals(script.id)) {
+                    causes.put(text.associatedPuppet, Actors.clean(text.params.text));
+                }
+            }
+        }
+    }
+
+    private static final String CAUSE = "ui.effectNameText";
 
     /** Every frame: while an action is under way nothing is compared. */
     List<String> tick(LegacyViewDependencies d) {
+        causes(d);
         StateChangeHandler handler = d.api == null ? null
                 : Game.<StateChangeHandler>field(d.api, ClientAPI.class, "stateChangeHandler");
         ActionOutcomeSummary under = handler == null ? null
                 : Game.<ActionOutcomeSummary>field(handler, StateChangeHandler.class, "outcomeSummary");
         if (under != null) {
             actor = under.roles == null ? null : under.roles.getFirstEntity(Role.self);
+            quiet = 0;
             return new ArrayList<String>();
         }
-        return compare(d, null);
+        return d.entities == of && ++quiet < SETTLED ? new ArrayList<String>() : compare(d, null);
     }
 
     /** done: the action just over, whose own lines have been said; or null. */
@@ -103,7 +128,18 @@ final class UnitWatch {
             units.put(e.id, now(s, at));
         }
         actor = null;
+        quiet = 0;
+        told.clear();
+        causes.clear();
         return new ArrayList<String>(out);
+    }
+
+    /** The log has told of damage done outside any action. */
+    void told(StateChange.StatusChange change) {
+        if (change.damage != null) {
+            Float before = told.get(change.entityId);
+            told.put(change.entityId, change.damage + (before == null ? 0f : before));
+        }
     }
 
     private void changes(Set<String> out, LegacyViewDependencies d, Board board, Entity e, Status s, MapLocation at,
@@ -118,10 +154,19 @@ final class UnitWatch {
         if (healed > 0) {
             out.add(Loc.get("ui", "event.healed", "who", who, "n", healed));
         }
-        ActionOutcomeSummary.EntityPrediction told = done == null ? null : done.entitySummaries.get(e.id);
-        int shred = Math.round(s.getRawStat(Stats.SHRED) - was.shred - (told == null ? 0 : told.minShred));
+        ActionOutcomeSummary.EntityPrediction by = done == null ? null : done.entitySummaries.get(e.id);
+        Float logged = told.get(e.id);
+        int damage = Math.round(s.getRawStat(Stats.INJURY) - was.injury - (by == null ? 0 : by.minDamage)
+                - (logged == null ? 0 : logged));
+        if (damage > 0) {
+            String amount = Loc.get("ui", "event.damage", "n", damage);
+            String cause = causes.get(e.id);
+            out.add(Loc.get("ui", "event.took", "who", who, "what",
+                    cause == null ? amount : Actors.join(java.util.Arrays.asList(amount, cause))));
+        }
+        int shred = Math.round(s.getRawStat(Stats.SHRED) - was.shred - (by == null ? 0 : by.minShred));
         int warding = Math.round(s.getRawStat(Stats.WARDING_SHRED) - was.wardingShred
-                - (told == null ? 0 : told.minWardingShred));
+                - (by == null ? 0 : by.minWardingShred));
         if (shred > 0) {
             out.add(Loc.get("ui", "event.took", "who", who, "what", Loc.get("ui", "event.shred", "n", shred)));
         }
@@ -146,6 +191,19 @@ final class UnitWatch {
                 effect(out, d, s, who, before.getKey(), before.getValue(), null);
             }
         }
+    }
+
+    /** Whether it says itself what this change was, on a unit it follows: a death, or an effect there is more than one of. */
+    static boolean counts(LegacyViewDependencies d, StateChange.AspectChanged change) {
+        Entity e = change.removed ? null : d.entities.entity(change.entityId);
+        Status s = e == null || !e.contains(Individual.class) || MapLocation.any(e) == null || e.contains(LastKnown.class)
+                ? null : Status.any(e);
+        if (s != null && "dead".equals(change.aspectId)) {
+            return true;
+        }
+        AspectInstance effect = s == null ? null : s.getAspectInstance(change.aspectId);
+        return effect != null && effect.aspect.showValue && effect.value >= 2f
+                && d.gameStrings.shouldShowAspectChange(change, SHOWN, SHOWN_STEP);
     }
 
     // "Koligan Poisoned 2.": how much of it there now is. One that comes or goes whole is mostly in the log.

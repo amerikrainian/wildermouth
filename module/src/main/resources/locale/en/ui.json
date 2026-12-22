@@ -512,7 +512,7 @@
   "board.reach_of": "use {who}",
   "mark.AMBUSH_TILE": "ambush",
   "mark.AMBUSH_TILE_ENEMY": "enemy ambush",
-  "mark.ATTACK_RANGE": "guard",
+  "mark.ATTACK_RANGE": "attack range",
   "mark.THREATEN": "enemy threat",
   "mark.THREATEN_SECONDARY": "enemy threat",
   "mark.FRIENDLY_EFFECT_RANGE": "aura",
@@ -573,5 +573,7 @@
   "trait.top": "To top",
   "trait.up": "Up",
   "trait.down": "Down",
-  "trait.place": "{n} of {of}"
+  "trait.place": "{n} of {of}",
+  "mark.guardRegion": "guard",
+  "event.damage": "{n} damage"
 }

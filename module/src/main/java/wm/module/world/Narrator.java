@@ -22,6 +22,7 @@ import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
+import com.worldwalkergames.legacy.game.mission.event.StateChange;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.model.GameType;
@@ -249,6 +250,15 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             return;
         }
         String text = Actors.clean(line.message);
+        for (int i = 0; line.parameters != null && i < line.parameters.length; i++) {
+            if ("damageDealt".equals(line.category)
+                    && line.parameters[i].userData instanceof StateChange.StatusChange) {
+                watch.told((StateChange.StatusChange) line.parameters[i].userData);
+            }
+        }
+        if (text != null && (text.contains("**") || counted(line))) {
+            text = null; // something the game has no name for; or told with how much of it there is, by the watch
+        }
         if (text != null && opensItself(line)) {
             events.keep(EventParts.COMBAT, text); // its dialog says its title
         } else if (text != null) {
@@ -257,6 +267,17 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                     text, false);
         }
         results(line);
+    }
+
+    // "Koligan gained Poisoned.", where "Koligan Poisoned 3." is said for the same.
+    private static boolean counted(PlayerFacingEventLog.Entry line) {
+        LegacyViewDependencies d = BattleScreen.mission();
+        for (int i = 0; d != null && line.parameters != null && i < line.parameters.length; i++) {
+            if (line.parameters[i].userData instanceof StateChange.AspectChanged) {
+                return UnitWatch.counts(d, (StateChange.AspectChanged) line.parameters[i].userData);
+            }
+        }
+        return false;
     }
 
     // ---- what an ability did that the log leaves out ----
@@ -332,7 +353,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             if (p.minWardingShred > 0) {
                 took.add(Loc.get("ui", "event.warding_shred", "n", Math.round(p.minWardingShred)));
             }
-            if (took.isEmpty() && unhurt) {
+            if (took.isEmpty() && unhurt && !changed(d, p)) {
                 took.add(Loc.get("ui", "event.no_damage")); // else the attack would seem to have done nothing at all
             }
             if (!took.isEmpty()) {
@@ -352,6 +373,18 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         return used.roles != null && !p.entityId.equals(used.roles.getFirstEntity(Role.self))
                 && (p.entityId.equals(used.roles.getFirstEntity(Role.focus))
                         || p.entityId.equals(used.roles.getFirstEntity(Role.target)));
+    }
+
+    // "Helly gained Stormthroat Bird.": it did something, and the log says what.
+    private static boolean changed(LegacyViewDependencies d, ActionOutcomeSummary.EntityPrediction p) {
+        for (Object aspect : p.aspectsAdded.keys().toArray()) {
+            StateChange.AspectChanged change = StateChange.AspectChanged.newAspect(p.entityId, String.valueOf(aspect), 1f);
+            if (d.dataContext.getAspectIndex().hasAspectAllowValue(change.aspectId)
+                    && d.gameStrings.shouldShowAspectChange(change, 1.5f, 2f)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // "Bogmoor blocked." is in the log.
