@@ -31,8 +31,8 @@ import wm.module.Game;
 
 /**
  * The new story dialog. Its story list is one control per story, with why it
- * is locked in place of "unavailable" and its blurb to review; its party page
- * one row per recruit. The options page between them is plain widgets.
+ * is locked in place of "unavailable" and its blurb to review, then the chosen
+ * story's blurb; its party page one row per recruit. The options page between them is plain widgets.
  */
 final class NewGameNodes {
     private NewGameNodes() {
@@ -102,6 +102,17 @@ final class NewGameNodes {
         }
         if (category != null) {
             b.popContext();
+        }
+        // The panel beside the list: the chosen story's blurb.
+        final ScenarioInfo chosen = data.getScenarioInfo();
+        final String blurb = chosen == null ? null : Actors.clean(strings.scenarioString(chosen.blurbKey));
+        if (blurb != null && !blurb.isEmpty()) {
+            b.addLabel(ControlId.structural("story.blurb"), new Supplier<String>() {
+                @Override
+                public String get() {
+                    return blurb;
+                }
+            });
         }
     }
 
