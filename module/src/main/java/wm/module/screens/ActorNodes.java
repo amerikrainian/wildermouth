@@ -29,6 +29,8 @@ import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.effect.EffectTrigger;
 import com.worldwalkergames.legacy.game.model.effect.Role;
 import com.worldwalkergames.legacy.game.model.status.Aspect;
+import com.worldwalkergames.legacy.game.model.status.Status;
+import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
@@ -37,6 +39,7 @@ import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
 import com.worldwalkergames.legacy.ui.detail.DetailsPanel;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup.AbilityChoiceButton;
+import com.worldwalkergames.legacy.ui.menu.AbilitySelectionTable;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.AutoSwapDrawable;
 import com.worldwalkergames.ui.CustomImageButton;
@@ -263,7 +266,9 @@ final class ActorNodes {
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
-                List<String> shown = new ArrayList<String>(ability != null ? granted(ability) : Actors.tooltip(a));
+                List<String> shown = new ArrayList<String>(ability != null ? granted(ability)
+                        : Actors.tooltip(a));
+                shown.addAll(offered(a, shown));
                 shown.addAll(pane(a));
                 return shown;
             }
@@ -356,24 +361,56 @@ final class ActorNodes {
      * status effects in either mean.
      */
     private static List<String> granted(AbilityChoiceButton a) {
-        List<String> out = new ArrayList<String>();
-        List<String> meanings = new ArrayList<String>(Actors.definitions(a));
         PromotionAbilityChoicePopup popup = Game.field(a, AbilityChoiceButton.class, "this$0");
         LegacyViewDependencies d = Game.field(popup, PopUp.class, "dependencies");
         PromotionAbilityChoice choice = Game.field(popup, PromotionAbilityChoicePopup.class, "promotionAbilityChoice");
-        Aspect aspect = d.dataContext.getAspectIndex().aspect(Game.<String>field(a, AbilityChoiceButton.class, "abilityId"));
+        return granted(d, d.entities, choice.hero, Game.<String>field(a, AbilityChoiceButton.class, "abilityId"),
+                Actors.definitions(a), java.util.Collections.<String>emptyList());
+    }
+
+    /**
+     * The same for an ability a legacy hero may come with, a box to check
+     * whose own tooltip, already read, only names what it unlocks and explains
+     * none of its status effects.
+     */
+    private static List<String> offered(Actor a, List<String> read) {
+        Object ability = a instanceof NiceCheckBox ? ((NiceCheckBox<?>) a).getUserData() : null;
+        Actor up = ability instanceof AspectInstance ? a.getParent() : null;
+        while (up != null && !(up instanceof AbilitySelectionTable)) {
+            up = up.getParent();
+        }
+        Entity hero = up == null ? null : Game.<Entity>field(up, AbilitySelectionTable.class, "reboot");
+        if (hero == null) {
+            return new ArrayList<String>();
+        }
+        LegacyViewDependencies d = Game.field(up, AbilitySelectionTable.class, "dependencies");
+        com.worldwalkergames.engine.EntitiesCollection entities = hero.parentCollection != null ? hero.parentCollection
+                : d.entities;
+        String id = ((AspectInstance) ability).aspect.id;
+        return granted(d, entities, hero.id, id,
+                Actors.meanings(d.gameStrings.aspectBlurb(Status.of(hero), id, entities)), read);
+    }
+
+    // meant: what the status effects in the ability's own words mean; read: lines the player has already.
+    private static List<String> granted(LegacyViewDependencies d, com.worldwalkergames.engine.EntitiesCollection entities,
+            com.worldwalkergames.engine.EID hero, String ability, List<String> meant, List<String> read) {
+        List<String> out = new ArrayList<String>();
+        java.util.Set<String> meanings = new java.util.LinkedHashSet<String>(meant);
+        Aspect aspect = d.dataContext.getAspectIndex().aspect(ability);
         for (Effect effect : aspect == null || aspect.effects == null ? new Effect[0] : aspect.effects) {
             if (effect == null || effect.type != EffectTrigger.ABILITY) {
                 continue;
             }
-            RoleMap roles = RoleMap.with(Role.self, choice.hero);
-            String raw = d.gameStrings.processTags(d.gameStrings.abilityBlurb(effect, d.entities, roles), d.entities, roles);
+            RoleMap roles = RoleMap.with(Role.self, hero);
+            String raw = d.gameStrings.processTags(d.gameStrings.abilityBlurb(effect, entities, roles), entities, roles);
             String name = Actors.clean(d.gameStrings.abilityName(effect));
             String does = Actors.clean(raw);
             if (name == null || does == null || name.startsWith("**") || does.startsWith("**")) {
                 continue; // the game has no words for it: a rule of its own, not something to use
             }
-            out.add(Loc.get("ui", "comic.says", "who", name, "text", does.replace('\n', ' ')));
+            if (!read.contains(does.split("\n")[0].trim())) {
+                out.add(Loc.get("ui", "comic.says", "who", name, "text", does.replace('\n', ' ')));
+            }
             meanings.addAll(Actors.meanings(raw));
         }
         out.addAll(meanings);
