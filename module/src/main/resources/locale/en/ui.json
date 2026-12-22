@@ -162,6 +162,8 @@
   "player.left": "{who} has left.",
   "player.all_ready": "Everyone is ready.",
   "player.chosen": "Chosen: {what}",
+  "player.time_starts": "Time passes.",
+  "player.time_stops": "Time stops, {when}",
   "player.done": "{who}, done reading",
   "player.along": "{who}, reading along",
   "unit.player": "played by {who}",

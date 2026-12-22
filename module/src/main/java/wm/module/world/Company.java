@@ -16,6 +16,7 @@ import com.worldwalkergames.legacy.control.AccountClient;
 import com.worldwalkergames.legacy.control.ClientContext;
 import com.worldwalkergames.legacy.control.HostInfo;
 import com.worldwalkergames.legacy.control.IAccountClient;
+import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
 import com.worldwalkergames.legacy.game.common.RemotePlayerPresence;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
 import com.worldwalkergames.legacy.game.mission.model.Participant;
@@ -34,6 +35,7 @@ import wm.module.Game;
 import wm.module.screens.Actors;
 import wm.module.screens.Choices;
 import wm.module.screens.EventParts;
+import wm.module.screens.OverlandScreen;
 
 /**
  * The other players of a shared game: who comes and goes, how the connection
@@ -267,6 +269,35 @@ public final class Company {
         }
         followed = page;
         before = now;
+    }
+
+    // ---- time on the map, which any player may start and stop ----
+
+    private static final int PASSING = 15; // frames: an order carried out at once runs time for fewer
+    private int running;
+    private boolean theirs;
+
+    /** d: the map on screen. */
+    public void time(LegacyViewDependencies d, GraphNavigator nav) {
+        CampaignTime time = !shared() || d == null || d.entities == null ? null : CampaignTime.any(d.entities);
+        if (time == null) {
+            running = 0;
+            theirs = false;
+            return;
+        }
+        if (time.isRunning) {
+            if (running++ == 0) {
+                theirs = nav.sinceActivated() > OWN_NANOS;
+            }
+            if (running == PASSING && theirs) {
+                events.say(EventParts.NOTICE, Loc.get("ui", "player.time_starts"), false);
+            }
+        } else {
+            if (running >= PASSING && theirs) {
+                events.say(EventParts.NOTICE, Loc.get("ui", "player.time_stops", "when", OverlandScreen.date()), false);
+            }
+            running = 0;
+        }
     }
 
     // ---- whose hero it is ----

@@ -123,6 +123,7 @@ public class WmModule implements ModModule {
             narrator.moves(BattleScreen.mission(), BattleScreen.shown(BattleScreen.mission(), false));
             narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
         } else if (overland.isActive()) {
+            company.time(OverlandScreen.campaign(), nav);
             narrator.goals(OverlandScreen.campaign(), com.worldwalkergames.legacy.game.model.GameType.CAMPAIGN);
         }
         help.tick();

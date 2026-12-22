@@ -602,6 +602,11 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
 
     // ---- the calendar: time, countdowns, goals, stores, the top bar ----
 
+    /** "Year 1, Winter, Day 13". */
+    public static String date() {
+        return Actors.ownText(OverlandScreen.<Actor>part("currentTimeLabel"));
+    }
+
     private void calendar(GraphBuilder b, final LegacyViewDependencies d) {
         b.beginStop("calendar");
         final CampaignTime time = CampaignTime.in(d.entities);
@@ -613,7 +618,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
-                        return Actors.ownText(OverlandScreen.<Actor>part("currentTimeLabel"));
+                        return date();
                     }
                 }, AnnouncementKinds.VALUE));
         clock.onActivate = new Runnable() {
