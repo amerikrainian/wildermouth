@@ -8,7 +8,8 @@ import wm.core.loc.Loc;
  * paste, a Backspace), bare. A caret move reads the character it lands on,
  * or the word after a word jump. A caret key that moved nothing (Left at the
  * start) re-reads where the caret stands. A selection that grows or shrinks
- * reads the span that changed, as selected or unselected. The first look at
+ * reads the span that changed, as selected or unselected; one made at a
+ * stroke (Select All) is read whole. The first look at
  * a field only takes its state in: the field's own announcement says what it
  * holds. A line key reads the whole text.
  */
@@ -45,6 +46,10 @@ public final class TextEcho {
         }
         if (!oldText.equals(newText)) {
             return edit(oldText, newText);
+        }
+        if (newAnchor >= 0 && newAnchor != newCaret && newAnchor != oldAnchor && newAnchor != oldCaret) {
+            // Made whole, not grown from the caret (Select All, wherever the caret was).
+            return Loc.get("ui", "text.selected", "text", echo(span(newText, newAnchor, newCaret)));
         }
         if (newCaret != oldCaret) {
             // Extending: the anchor stood still, or was just dropped where
@@ -112,6 +117,23 @@ public final class TextEcho {
             end++;
         }
         return text.substring(caret, end);
+    }
+
+    /**
+     * Where the word after the caret starts, or the end of the text: where
+     * Ctrl+Right goes in any field a screen reader's user knows. The game's
+     * own stops at the end of the word it leaves. A word is what the game's
+     * Ctrl+Left takes for one, so the two land on the same letters.
+     */
+    public static int nextWord(String text, int caret) {
+        int at = caret;
+        while (at < text.length() && Character.isLetterOrDigit(text.charAt(at))) {
+            at++;
+        }
+        while (at < text.length() && !Character.isLetterOrDigit(text.charAt(at))) {
+            at++;
+        }
+        return at;
     }
 
     /** Text as heard: whitespace says "space", a lone capital says so. */

@@ -92,6 +92,17 @@ class TextEchoTest {
     }
 
     @Test
+    void theNextWordIsAtItsFirstLetter() {
+        String name = "Pinebow of  Mould's End";
+        assertEquals(8, TextEcho.nextWord(name, 0));
+        assertEquals(8, TextEcho.nextWord(name, 7)); // from the space between
+        assertEquals(12, TextEcho.nextWord(name, 8));
+        assertEquals(18, TextEcho.nextWord(name, 12)); // where Ctrl+Left stops too
+        assertEquals(name.length(), TextEcho.nextWord(name, 20));
+        assertEquals(name.length(), TextEcho.nextWord(name, name.length()));
+    }
+
+    @Test
     void wordJumpsReadTheWordLandedOn() {
         TextEcho echo = seated("big hammer", 0);
         assertEquals("space", echo.observe("big hammer", 3, -1, CaretMove.WORD));
@@ -106,6 +117,17 @@ class TextEchoTest {
         assertEquals("l selected", echo.observe("hello", 3, 5, CaretMove.CHAR));
         assertEquals("l unselected", echo.observe("hello", 4, 5, CaretMove.CHAR));
         assertEquals("hell selected", echo.observe("hello", 0, 5, CaretMove.CHAR)); // Shift+Home
+    }
+
+    @Test
+    void selectAllReadsTheWholeTextWhereverTheCaretWas() {
+        for (int caret = 0; caret <= 5; caret++) {
+            assertEquals("hello selected", seated("hello", caret).observe("hello", 5, 0, CaretMove.NONE));
+        }
+        TextEcho echo = seated("hello", 5);
+        echo.observe("hello", 3, 5, CaretMove.CHAR);
+        assertEquals("hello selected", echo.observe("hello", 5, 0, CaretMove.NONE));
+        assertNull(echo.observe("hello", 5, 0, CaretMove.NONE)); // again: nothing changed
     }
 
     @Test

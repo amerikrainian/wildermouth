@@ -2,11 +2,13 @@ package wm.module;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.ScreenManager;
+import wm.core.text.TextEcho;
 import wm.core.text.CaretMove;
 import wm.module.screens.HelpScreen;
 
@@ -76,6 +78,10 @@ final class WmInput implements InputProcessor {
             }
             if (!leaves) {
                 nav.caretKey(caretMove(keycode, ctrl));
+                if (keycode == 22 && ctrl && !alt && focusedField() instanceof TextField) {
+                    toNextWord((TextField) focusedField(), shift);
+                    return true;
+                }
                 return false;
             }
         }
@@ -87,6 +93,26 @@ final class WmInput implements InputProcessor {
         }
         int digit = digitOf(keycode);
         return run(keys.match(keycode, digit, shift, ctrl, alt), digit);
+    }
+
+    // The caret on to the next word's first letter, and the selection with it. The fields are set as the game's own
+    // keys set them: its setSelection would turn a selection made leftwards about.
+    private static void toNextWord(TextField field, boolean select) {
+        int from = field.getCursorPosition();
+        // Where a hidden password has its breaks is not to be heard.
+        int to = field.isPasswordMode() ? field.getText().length() : TextEcho.nextWord(field.getText(), from);
+        if (select) {
+            if (!Boolean.TRUE.equals(Game.<Boolean>field(field, TextField.class, "hasSelection"))) {
+                Game.set(field, TextField.class, "selectionStart", from);
+                Game.set(field, TextField.class, "hasSelection", true);
+            }
+            Game.set(field, TextField.class, "cursor", to);
+            if (field.getSelectionStart() == to) {
+                field.clearSelection();
+            }
+        } else {
+            field.setCursorPosition(to); // which drops the selection
+        }
     }
 
     private static CaretMove caretMove(int keycode, boolean ctrl) {
