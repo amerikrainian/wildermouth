@@ -25,8 +25,10 @@ public final class Units {
     private Units() {
     }
 
+    /** Null for what has no name, such as the bare marker of an escape zone: the game gives the start of its id. */
     public static String name(LegacyViewDependencies d, Entity e) {
-        return e == null ? null : Actors.clean(d.gameStrings.bestName(d.entities, e));
+        String name = e == null ? null : d.gameStrings.bestName(d.entities, e);
+        return name == null || name.equals(e.id.toString().substring(0, 8)) ? null : Actors.clean(name);
     }
 
     /** Whether the player commands it (shared control counts). */
