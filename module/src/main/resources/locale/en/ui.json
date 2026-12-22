@@ -160,6 +160,7 @@
   "overland.advance": "Let time pass",
   "overland.stop": "Stop time",
   "board.out_of_sight": "out of sight",
+  "lobby.unnamed": "Unnamed game",
   "lobby.one": "1 game",
   "lobby.many": "{n} games",
   "player.joined": "{who} has joined.",

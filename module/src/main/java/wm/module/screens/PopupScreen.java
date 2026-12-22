@@ -110,6 +110,10 @@ public final class PopupScreen extends AccessScreen {
         Object lock = Game.field(p, NewHostDialog.class, "lockDrawable");
         for (List<Blocks.Item> row : rows) {
             for (Blocks.Item item : row) {
+                if (item.control && item.text == null && item.actor instanceof OptionButton
+                        && Actors.joined(item.actor) == null) {
+                    item.text = Loc.get("ui", "lobby.unnamed"); // Steam lists some that never got a name: a bare button
+                }
                 if (item.control && item.text == null && draws(item.actor, lock)) {
                     item.text = Actors.join(java.util.Arrays.asList(Actors.joined(item.actor),
                             Actors.clean(Game.ui("newHost.lobbyRequiresPassword"))));
