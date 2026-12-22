@@ -24,6 +24,7 @@ import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.action.RoleMap;
 import com.worldwalkergames.legacy.game.campaign.model.PromotionAbilityChoice;
 import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
+import com.worldwalkergames.legacy.game.generation.HumanSkin;
 import com.worldwalkergames.legacy.game.model.effect.Effect;
 import com.worldwalkergames.legacy.game.model.effect.EffectTrigger;
 import com.worldwalkergames.legacy.game.model.effect.Role;
@@ -493,7 +494,17 @@ final class ActorNodes {
         return value;
     }
 
-    // A grid of pictures: they have no names, so a number in the grid's own order.
+    // The game names no head, face or hair: they are described from its pictures. One it did not ship is a number.
+    private static String look(Object item, int at) {
+        String id = item instanceof HumanSkin.Part ? ((HumanSkin.Part) item).id : null;
+        String said = id == null ? null : Loc.getOrDefault("ui", "part." + id, null);
+        if (said == null && UNNAMED.add("part." + id)) {
+            WmLog.info("appearance without a description: " + id);
+        }
+        return said != null ? said : String.valueOf(at + 1);
+    }
+
+    // A grid of pictures, in the grid's own order.
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Supplier<String> swatches(NodeVtable vt, final SwatchGridDropdown a, final String name) {
         final Array items = Game.field(a, SwatchGridDropdown.class, "items");
@@ -501,12 +512,12 @@ final class ActorNodes {
             @Override
             public String get() {
                 int at = items.indexOf(a.getSelectedItem(), true);
-                return at < 0 ? null : String.valueOf(at + 1);
+                return at < 0 ? null : look(items.get(at), at);
             }
         };
         List<String> labels = new ArrayList<String>();
         for (int i = 0; i < items.size; i++) {
-            labels.add(String.valueOf(i + 1));
+            labels.add(look(items.get(i), i));
         }
         return pick(vt, a, name, labels, value, new IntConsumer() {
             @Override
@@ -528,14 +539,30 @@ final class ActorNodes {
             }
         };
         List<String> labels = new ArrayList<String>();
+        final List<com.worldwalkergames.render.FColor> offered = new ArrayList<com.worldwalkergames.render.FColor>();
         for (int i = 0; i < swatches.size; i++) {
-            labels.add(Colours.name(swatches.get(i)));
+            offered.add(swatches.get(i));
+        }
+        if (swatches.size < 2) {
+            // Any colour can be pointed at in the game's picker: here, those of a palette, the one it has first.
+            com.worldwalkergames.render.FColor now = a.getSelectedColor();
+            offered.addAll(Colours.palette(now.a));
+            boolean listed = false;
+            for (com.worldwalkergames.render.FColor c : offered) {
+                listed |= Colours.same(c, now);
+            }
+            if (!listed) {
+                offered.add(0, new com.worldwalkergames.render.FColor(now));
+            }
+        }
+        for (com.worldwalkergames.render.FColor c : offered) {
+            labels.add(Colours.name(c));
         }
         return pick(vt, a, name, labels, value, new IntConsumer() {
             @Override
             public void accept(int index) {
-                a.setSelectedColor(swatches.get(index));
-                a.userSelectionChanged.dispatch(swatches.get(index));
+                a.setSelectedColor(offered.get(index));
+                a.userSelectionChanged.dispatch(offered.get(index));
             }
         });
     }
