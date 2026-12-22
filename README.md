@@ -56,7 +56,9 @@ The workshop, also a town's Craft Item on the map, is a grid, a hero a row and a
 
 ### The Omenroad
 
-Right goes on along the road, Left goes back, Up and Down step between forks. Enter travels to a stop that is open.
+Up and Down go between the stops open from here, and Enter travels to one. Left goes to the stop the party is on, Right on again. A second cursor looks over the whole road and moves nobody, with the review keys while focus is on a stop: Ctrl+Right goes on, Ctrl+Left back, and Ctrl+Up and Ctrl+Down between the branches of a fork, which is said to be a choice. The mod menu can have it follow the road by itself to the next choice. Backspace reads the details of the stop it is on.
+
+Ctrl+Space sums up the ways on from there: the fewest and the most of each kind of stop one way can hold, "Fight 3 to 4, Chest 0 to 2". Points of interest are the stops still in reach, by kind. Slash marks a stop; the stops before it then say which marks lie on the way and which a branch gives up. Ctrl+Shift+Slash clears the marks.
 
 ## Settings
 

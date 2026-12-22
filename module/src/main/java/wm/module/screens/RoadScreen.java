@@ -2,8 +2,13 @@ package wm.module.screens;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -16,7 +21,9 @@ import com.worldwalkergames.legacy.game.campaign.model.Company;
 import com.worldwalkergames.legacy.game.campaign.model.GameSettings;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Threat;
+import com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
+import com.worldwalkergames.legacy.game.common.ui.OptionButton;
 import com.worldwalkergames.legacy.game.common.ui.UnitPortraits;
 import com.worldwalkergames.legacy.game.dungeon.Dungeon;
 import com.worldwalkergames.legacy.game.dungeon.DungeonDisplay;
@@ -28,6 +35,7 @@ import com.worldwalkergames.legacy.game.action.RoleMap;
 import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.ui.Screen;
 import com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup;
+import com.worldwalkergames.ui.popup.IPopUp;
 
 import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
@@ -38,15 +46,20 @@ import wm.core.graph.GraphDir;
 import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
+import wm.core.nav.GraphNavigator;
+import wm.core.nav.RoadCursor;
 import wm.module.Game;
+import wm.module.settings.ModSettings;
+import wm.module.settings.RoadSettings;
 import wm.module.world.Units;
 
 /**
- * The Omenroad: the road ahead as the game branches it. Right goes on to what
- * a stop leads to, Left back to what leads there, Up and Down between stops
- * the same way along; Enter on one open from here travels to it.
+ * The Omenroad. The arrows go between the stops open from here, and Enter
+ * travels to one. The review keys look over the whole road with a cursor of
+ * their own, moving nobody: on, back, and between the branches of a fork,
+ * which is said to be a choice.
  */
-public final class RoadScreen extends AccessScreen {
+public final class RoadScreen extends AccessScreen implements PointsScreen {
     private static final Object ROAD = "road";
 
     private static Object screen() {
@@ -88,9 +101,29 @@ public final class RoadScreen extends AccessScreen {
         return true;
     }
 
+    /** Over the calamities while they are slid out of the way to show the road. */
     @Override
     public int layer() {
-        return 1;
+        return aside() == null ? 1 : 10 + PopupScreen.LEVELS;
+    }
+
+    // The calamities' View Map: their list slides down and the road is seen over it, to look at and not to travel.
+    private static CalamitiesPopup aside() {
+        List<IPopUp> all = Game.popups();
+        IPopUp top = all.isEmpty() ? null : all.get(all.size() - 1);
+        Float slid = !(top instanceof CalamitiesPopup) ? null
+                : Game.<Float>field(top, CalamitiesPopup.class, "hidingTarget");
+        return slid == null || slid == 0f ? null : (CalamitiesPopup) top;
+    }
+
+    @Override
+    public boolean onCancel() {
+        CalamitiesPopup aside = aside();
+        if (aside == null) {
+            return false;
+        }
+        Game.set(aside, CalamitiesPopup.class, "hidingTarget", 0f); // what the button does the second time
+        return true;
     }
 
     /** The page's own title. */
@@ -114,6 +147,20 @@ public final class RoadScreen extends AccessScreen {
     public void build(GraphBuilder b) {
         final LegacyViewDependencies d = deps();
         road(b, d, page());
+        if (aside() != null) {
+            NodeVtable back = new NodeVtable();
+            back.controlType = ControlTypes.BUTTON;
+            back.announcements = Arrays.asList(ActorNodes.part(Loc.get("ui", "road.back"), AnnouncementKinds.LABEL));
+            back.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    onCancel();
+                }
+            };
+            b.beginStop("back");
+            b.addItem(ControlId.structural("back"), back);
+            return;
+        }
         heroes(b, d);
         b.beginStop("page");
         List<Actor> without = new ArrayList<Actor>();
@@ -131,152 +178,523 @@ public final class RoadScreen extends AccessScreen {
                 without.add((Actor) found);
             }
         }
-        new ActorNodes(b, "page").emit(Blocks.of(Game.<Actor>field(screen(), DungeonScreen.class, "canvas"),
-                without));
+        new ActorNodes(b, "page").emit(page(d, without));
     }
 
-    // ---- the road ----
+    // Resources and battle modifiers stand under buttons that fold them away, to clear the view of the road: here
+    // each is a heading, with what is under it always read.
+    private static List<List<Blocks.Item>> page(LegacyViewDependencies d, List<Actor> without) {
+        Actor canvas = Game.field(screen(), DungeonScreen.class, "canvas");
+        List<String> headings = Arrays.asList(Actors.clean(d.gameStrings.ui("intervalArchive.resourceGainTitle")),
+                Actors.clean(d.gameStrings.ui("CombatModifierCardDrawDialog.title")));
+        List<Actor> folded = new ArrayList<Actor>();
+        for (List<Blocks.Item> row : Blocks.of(canvas, without)) {
+            for (Blocks.Item item : row) {
+                if (heads(item, headings)) {
+                    for (Actor beside : item.actor.getParent().getChildren().toArray()) {
+                        if (!beside.isVisible()) {
+                            folded.add(beside);
+                        }
+                    }
+                }
+            }
+        }
+        List<List<Blocks.Item>> rows = new ArrayList<List<Blocks.Item>>();
+        try {
+            for (Actor list : folded) {
+                list.setVisible(true);
+            }
+            for (List<Blocks.Item> row : Blocks.of(canvas, without)) {
+                List<Blocks.Item> out = new ArrayList<Blocks.Item>();
+                for (Blocks.Item item : row) {
+                    out.add(heads(item, headings) ? new Blocks.Item(item.actor, false, Actors.joined(item.actor)) : item);
+                }
+                rows.add(out);
+            }
+        } finally {
+            for (Actor list : folded) {
+                list.setVisible(false);
+            }
+        }
+        return rows;
+    }
+
+    private static boolean heads(Blocks.Item item, List<String> headings) {
+        return item.control && item.actor instanceof OptionButton && headings.contains(Actors.joined(item.actor));
+    }
+
+    // ---- the road: the stops open from here, and a cursor that looks over all of it ----
 
     private static ControlId id(Dungeon.Page page, Dungeon.Node node) {
         return ControlId.structural(CompositeKey.of("stop", page.pageIndex, node.nodeId));
     }
 
-    private void road(GraphBuilder b, LegacyViewDependencies d, Dungeon.Page page) {
-        Dungeon.Node here = null;
+    private final GraphNavigator nav;
+    private boolean onRoad; // focus is on a stop: the review keys look over the road
+    private int cursorPage = -1;
+    private Integer cursorHere;
+    private Object ledFrom; // the stop the open ones were last led to from
+    private final Set<Integer> marked = new LinkedHashSet<Integer>();
+
+    private final RoadCursor.Road<Integer> way = new RoadCursor.Road<Integer>() {
+        @Override
+        public List<Integer> ahead(Integer stop) {
+            List<Integer> out = new ArrayList<Integer>();
+            Dungeon.Page page = page();
+            Dungeon.Node node = page.getNodeById(stop);
+            for (int i = 0; node != null && i < node.nextNodes.size; i++) {
+                Dungeon.Node next = page.getNodeById(node.nextNodes.get(i).targetElementId);
+                if (next != null) {
+                    out.add(next.nodeId);
+                }
+            }
+            return drawn(page, out);
+        }
+
+        @Override
+        public List<Integer> behind(Integer stop) {
+            List<Integer> out = new ArrayList<Integer>();
+            Dungeon.Page page = page();
+            for (int i = 0; i < page.nodes.size; i++) {
+                if (ahead(page.nodes.get(i).nodeId).contains(stop)) {
+                    out.add(page.nodes.get(i).nodeId);
+                }
+            }
+            return drawn(page, out);
+        }
+
+        @Override
+        public boolean visited(Integer stop) {
+            return page().getNodeById(stop).status != Dungeon.NodeStatus.unvisited;
+        }
+    };
+    private final RoadCursor<Integer> cursor = new RoadCursor<Integer>(way);
+
+    public RoadScreen(GraphNavigator nav) {
+        this.nav = nav;
+    }
+
+    // From the top of the page down; the game counts y downwards.
+    private static List<Integer> drawn(final Dungeon.Page page, List<Integer> stops) {
+        Collections.sort(stops, new Comparator<Integer>() {
+            @Override
+            public int compare(Integer a, Integer b) {
+                return Float.compare(page.getNodeById(a).position.y, page.getNodeById(b).position.y);
+            }
+        });
+        return stops;
+    }
+
+    private static Dungeon.Node here(Dungeon.Page page) {
         for (int i = 0; i < page.nodes.size; i++) {
             if (isHere(page.nodes.get(i))) {
-                here = page.nodes.get(i);
+                return page.nodes.get(i);
             }
         }
-        b.beginStop(ROAD);
-        List<Dungeon.Node> order = new ArrayList<Dungeon.Node>();
-        for (int i = 0; i < page.nodes.size; i++) {
-            order.add(page.nodes.get(i));
-        }
-        if (here != null && order.remove(here)) {
-            order.add(0, here); // where focus lands
-        }
-        for (Dungeon.Node node : order) {
-            b.addNode(id(page, node), stop(d, page, here, node));
-        }
-        for (Dungeon.Node node : order) {
-            link(b, page, node, GraphDir.RIGHT, nearest(node, ahead(page, node)));
-            link(b, page, node, GraphDir.LEFT, nearest(node, behind(page, node)));
-            link(b, page, node, GraphDir.UP, beside(page, node, -1));
-            link(b, page, node, GraphDir.DOWN, beside(page, node, 1));
-        }
-    }
-
-    private static void link(GraphBuilder b, Dungeon.Page page, Dungeon.Node from, GraphDir way, Dungeon.Node to) {
-        if (to != null) {
-            b.connect(id(page, from), way, id(page, to));
-        }
-    }
-
-    private static List<Dungeon.Node> ahead(Dungeon.Page page, Dungeon.Node node) {
-        List<Dungeon.Node> out = new ArrayList<Dungeon.Node>();
-        for (int i = 0; i < node.nextNodes.size; i++) {
-            Dungeon.Node next = page.getNodeById(node.nextNodes.get(i).targetElementId);
-            if (next != null) {
-                out.add(next);
-            }
-        }
-        return out;
-    }
-
-    private static List<Dungeon.Node> behind(Dungeon.Page page, Dungeon.Node node) {
-        List<Dungeon.Node> out = new ArrayList<Dungeon.Node>();
-        for (int i = 0; i < page.nodes.size; i++) {
-            if (ahead(page, page.nodes.get(i)).contains(node)) {
-                out.add(page.nodes.get(i));
-            }
-        }
-        return out;
-    }
-
-    private static Dungeon.Node nearest(Dungeon.Node to, List<Dungeon.Node> among) {
-        Dungeon.Node best = null;
-        for (Dungeon.Node n : among) {
-            if (best == null || Math.abs(n.position.y - to.position.y) < Math.abs(best.position.y - to.position.y)) {
-                best = n;
-            }
-        }
-        return best;
-    }
-
-    // The next stop drawn above or below in the same column; the game counts y downwards.
-    private static Dungeon.Node beside(Dungeon.Page page, Dungeon.Node node, int way) {
-        Dungeon.Node best = null;
-        for (int i = 0; i < page.nodes.size; i++) {
-            Dungeon.Node n = page.nodes.get(i);
-            float off = (n.position.y - node.position.y) * way;
-            if (n != node && Math.abs(n.position.x - node.position.x) < 0.5f && off > 0
-                    && (best == null || off < (best.position.y - node.position.y) * way)) {
-                best = n;
-            }
-        }
-        return best;
+        return null;
     }
 
     private static boolean isHere(Dungeon.Node node) {
         return node.status == Dungeon.NodeStatus.active || node.status == Dungeon.NodeStatus.activeCompleted;
     }
 
-    // Where a click travels: on from a stop that is done, or the stop itself where it can be done again.
-    private static boolean open(Dungeon.Page page, Dungeon.Node here, Dungeon.Node node) {
-        if (here == null || here.status != Dungeon.NodeStatus.activeCompleted) {
-            return false;
+    // What a click travels to, on from a stop that is done.
+    private List<Dungeon.Node> open(Dungeon.Page page, Dungeon.Node here) {
+        List<Dungeon.Node> out = new ArrayList<Dungeon.Node>();
+        if (here != null && here.status == Dungeon.NodeStatus.activeCompleted) {
+            for (Integer next : way.ahead(here.nodeId)) {
+                out.add(page.getNodeById(next));
+            }
         }
-        return node == here ? here.source.repeatableOutcomes != null && here.canExecuteRepeatableOutcome
-                : ahead(page, here).contains(node);
+        return out;
+    }
+
+    private void road(GraphBuilder b, LegacyViewDependencies d, Dungeon.Page page) {
+        Dungeon.Node here = here(page);
+        if (cursorPage != page.pageIndex || !Objects.equals(cursorHere, here == null ? null : here.nodeId)) {
+            if (cursorPage != page.pageIndex) {
+                marked.clear();
+            }
+            cursorPage = page.pageIndex;
+            cursorHere = here == null ? null : here.nodeId;
+            cursor.put(cursorHere != null ? cursorHere : page.nodes.first().nodeId, null);
+        }
+        List<Dungeon.Node> open = open(page, here);
+        // Having come to a stop and done with it, the player is put before the ones it leads to.
+        Object now = open.isEmpty() ? null : id(page, here);
+        if (now != null && !now.equals(ledFrom)) {
+            if (ledFrom != null) {
+                nav.focusNode(id(page, open.get(0)), true);
+            }
+            ledFrom = now;
+        }
+        b.beginStop(ROAD);
+        if (open.isEmpty()) {
+            Dungeon.Node only = here != null ? here : page.nodes.first();
+            b.addItem(id(page, only), stop(d, page, here, only, false));
+            return;
+        }
+        boolean at = named(d, here);
+        if (at) {
+            b.pushContext(Loc.get("ui", "road.at", "stop", Actors.join(name(d, here))));
+        }
+        // The choice is a group of its own, said again on coming back to it from the stop the player is on.
+        if (open.size() > 1) {
+            b.pushContext(Loc.get("ui", "road.choice"));
+        }
+        for (Dungeon.Node node : open) {
+            b.addNode(id(page, node), stop(d, page, here, node, true));
+        }
+        if (open.size() > 1) {
+            b.popContext();
+        }
+        // Left of them, as it is drawn, the stop the player is on; it may be there to be done again.
+        NodeVtable where = stop(d, page, here, here,
+                here.source.repeatableOutcomes != null && here.canExecuteRepeatableOutcome);
+        if (where.onActivate != null) {
+            where.controlType = ControlTypes.BUTTON;
+        }
+        b.addNode(id(page, here), where);
+        for (int i = 0; i < open.size(); i++) {
+            b.connect(id(page, open.get(i)), GraphDir.LEFT, id(page, here));
+            if (i > 0) {
+                b.connect(id(page, open.get(i)), GraphDir.UP, id(page, open.get(i - 1)));
+                b.connect(id(page, open.get(i - 1)), GraphDir.DOWN, id(page, open.get(i)));
+            }
+        }
+        b.connect(id(page, here), GraphDir.RIGHT, id(page, open.get(0)));
+        if (at) {
+            b.popContext();
+        }
     }
 
     private NodeVtable stop(final LegacyViewDependencies d, final Dungeon.Page page, final Dungeon.Node here,
-            final Dungeon.Node node) {
-        final boolean open = open(page, here, node);
-        final DungeonNodeGraphDisplay graph = display().nodeGraph;
-        List<String> said = name(d, node);
-        if (isHere(node)) {
-            said.add(Loc.get("ui", "road.here"));
-        } else if (node.status != Dungeon.NodeStatus.unvisited) {
-            said.add(Loc.get("ui", "road.visited"));
-        } else if (!open && here != null && !graph.canPathToTargetNodeFromNode(here, node)) {
-            said.add(Loc.get("ui", "road.passed"));
-        }
+            final Dungeon.Node node, boolean open) {
         NodeVtable vt = new NodeVtable();
-        vt.controlType = open ? ControlTypes.BUTTON : ControlTypes.TEXT;
-        vt.speaksOwnPosition = true;
-        vt.announcements = Arrays.asList(ActorNodes.part(Actors.join(said), AnnouncementKinds.LABEL));
-        vt.selected = new BooleanSupplier() {
+        vt.controlType = ControlTypes.TEXT;
+        vt.announcements = Arrays.asList(ActorNodes.part(describe(d, page, node.nodeId,
+                here == null ? Collections.<Integer>emptyList() : way.ahead(here.nodeId)), AnnouncementKinds.LABEL));
+        vt.onFocus = new Runnable() {
             @Override
-            public boolean getAsBoolean() {
-                return isHere(node);
+            public void run() {
+                onRoad = true;
+                cursor.put(node.nodeId, here == null ? null : here.nodeId);
             }
         };
-        final Actor drawn = Game.<IntMap<Actor>>field(graph, DungeonNodeGraphDisplay.class, "nodeDisplayLookup")
-                .get(node.nodeId);
+        vt.onBlur = new Runnable() {
+            @Override
+            public void run() {
+                onRoad = false;
+            }
+        };
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
-                Actor tip = drawn == null ? null : Game.<Actor>field(drawn, drawn.getClass(), "nodeTooltip");
-                List<String> out = tip == null ? new ArrayList<String>() : Actors.lines(tip);
-                List<String> on = new ArrayList<String>();
-                for (Dungeon.Node next : ahead(page, node)) {
-                    on.add(Actors.join(name(d, next)));
-                }
-                if (!on.isEmpty()) {
-                    out.add(Loc.get("ui", "road.leads", "to", String.join("; ", on)));
-                }
-                return out;
+                return details(node);
             }
         };
-        vt.onActivate = !open || drawn == null ? null : new Runnable() {
+        final Actor drawn = drawn(node);
+        vt.onActivate = !open || drawn == null || aside() != null ? null : new Runnable() {
             @Override
             public void run() {
                 Actors.click(drawn);
             }
         };
+        // The review keys are the road's here, so what a stop's tooltip says is read by the details key.
+        vt.onSecondary = new Runnable() {
+            @Override
+            public void run() {
+                Dungeon.Node seen = page.getNodeById(cursor.at());
+                List<String> lines = details(seen);
+                String name = Actors.join(name(d, seen));
+                if (lines.isEmpty() || !lines.get(0).equals(name)) {
+                    lines.add(0, name); // the tooltip is not always headed by it
+                }
+                nav.say(String.join("\n", lines));
+            }
+        };
         return vt;
+    }
+
+    private static Actor drawn(Dungeon.Node node) {
+        return Game.<IntMap<Actor>>field(display().nodeGraph, DungeonNodeGraphDisplay.class, "nodeDisplayLookup")
+                .get(node.nodeId);
+    }
+
+    private static List<String> details(Dungeon.Node node) {
+        Actor drawn = drawn(node);
+        Actor tip = drawn == null ? null : Game.<Actor>field(drawn, drawn.getClass(), "nodeTooltip");
+        return tip == null ? new ArrayList<String>() : Actors.lines(tip);
+    }
+
+    /** A stop in a line: its mark, what is there, whether it was passed, and which marks this branch keeps or gives up. */
+    private String describe(LegacyViewDependencies d, Dungeon.Page page, Integer stop, List<Integer> branches) {
+        Dungeon.Node node = page.getNodeById(stop);
+        Dungeon.Node here = here(page);
+        List<String> said = new ArrayList<String>();
+        if (marked.contains(stop)) {
+            said.add(Loc.get("ui", "road.marked"));
+        }
+        said.addAll(name(d, node));
+        if (isHere(node)) {
+            said.add(Loc.get("ui", "road.here"));
+        } else if (node.status != Dungeon.NodeStatus.unvisited) {
+            said.add(Loc.get("ui", "road.visited"));
+        } else if (here != null && !RoadCursor.reach(way, here.nodeId).containsKey(stop)) {
+            said.add(Loc.get("ui", "road.passed"));
+        }
+        if (!marked.isEmpty()) {
+            Set<Integer> kept = new LinkedHashSet<Integer>(RoadCursor.reach(way, stop).keySet());
+            kept.retainAll(marked);
+            Set<Integer> lost = new LinkedHashSet<Integer>();
+            for (Integer other : branches) {
+                if (!other.equals(stop)) {
+                    lost.addAll(RoadCursor.reach(way, other).keySet());
+                    lost.add(other);
+                }
+            }
+            lost.retainAll(marked);
+            lost.removeAll(kept);
+            lost.remove(stop);
+            marks(said, "road.to", d, page, stop, kept);
+            marks(said, "road.from", d, page, stop, lost);
+        }
+        return Actors.join(said);
+    }
+
+    private void marks(List<String> said, String key, LegacyViewDependencies d, Dungeon.Page page, Integer from,
+            Set<Integer> stops) {
+        List<String> names = new ArrayList<String>();
+        for (Integer stop : stops) {
+            names.add(Actors.join(name(d, page.getNodeById(stop))));
+        }
+        if (!names.isEmpty()) {
+            said.add(Loc.get("ui", key, "stops", String.join("; ", names)));
+        }
+    }
+
+    // ---- the cursor's keys ----
+
+    /** Whether the review keys look over the road now, focus being on it. */
+    public boolean viewing() {
+        return onRoad && nav.screen() == this;
+    }
+
+    /** Right goes on along the road, Left back; Up and Down go between the branches of a fork. */
+    public void look(GraphDir dir) {
+        RoadSettings how = ModSettings.get().road;
+        if (dir == GraphDir.UP || dir == GraphDir.DOWN) {
+            if (cursor.branch(dir == GraphDir.UP ? -1 : 1)) {
+                sayCursor(Collections.<Integer>emptyList(), false, null);
+            }
+            return;
+        }
+        RoadCursor.Walk<Integer> walk = dir == GraphDir.RIGHT ? cursor.on(how.follow.get())
+                : cursor.back(how.followBack.get());
+        if (walk != null) {
+            sayCursor(dir == GraphDir.RIGHT || how.tellBack.get() ? walk.passed : Collections.<Integer>emptyList(),
+                    walk.choice, null);
+        }
+    }
+
+    private void sayCursor(List<Integer> passed, boolean choice, String last) {
+        LegacyViewDependencies d = deps();
+        Dungeon.Page page = page();
+        List<String> stops = new ArrayList<String>(); // each is several words with commas of their own
+        for (Integer stop : passed) {
+            stops.add(Actors.join(name(d, page.getNodeById(stop))));
+        }
+        List<String> said = new ArrayList<String>();
+        if (choice) {
+            said.add(Loc.get("ui", "road.choice"));
+        }
+        said.add(describe(d, page, cursor.at(), cursor.branches()));
+        if (last != null) {
+            said.add(last);
+        }
+        stops.add(Actors.join(said));
+        nav.say(String.join("; ", stops));
+    }
+
+    /** The fewest and the most of each kind of stop any one way on from the cursor holds. */
+    public void summary() {
+        final LegacyViewDependencies d = deps();
+        final Dungeon.Page page = page();
+        List<String> said = new ArrayList<String>();
+        for (Map.Entry<String, int[]> kind : RoadCursor.tally(way, new RoadCursor.Kinds<Integer>() {
+            @Override
+            public Set<String> of(Integer stop) {
+                return kinds(d, page.getNodeById(stop));
+            }
+        }, cursor.at()).entrySet()) {
+            int least = kind.getValue()[0];
+            int most = kind.getValue()[1];
+            said.add(least == most ? Loc.get("ui", "road.exact", "kind", kind.getKey(), "n", least)
+                    : Loc.get("ui", "road.range", "kind", kind.getKey(), "min", least, "max", most));
+        }
+        if (!said.isEmpty()) {
+            nav.say(Actors.join(said));
+        }
+    }
+
+    /** Mark the stop the cursor is on, or take its mark off. */
+    public void mark() {
+        Integer stop = cursor.at();
+        if (marked.remove(stop)) {
+            nav.say(Actors.join(Arrays.asList(Loc.get("ui", "road.unmarked"),
+                    describe(deps(), page(), stop, cursor.branches()))));
+        } else {
+            marked.add(stop);
+            sayCursor(Collections.<Integer>emptyList(), false, null);
+        }
+    }
+
+    public void clearMarks() {
+        if (!marked.isEmpty()) {
+            marked.clear();
+            nav.say(Loc.get("ui", "road.marks_cleared"));
+        }
+    }
+
+    // ---- points of interest: what can still be come to, by what it is ----
+
+    private String kind; // null: every stop
+
+    private List<Integer> points(String of) {
+        LegacyViewDependencies d = deps();
+        final Dungeon.Page page = page();
+        Dungeon.Node here = here(page);
+        List<Integer> out = new ArrayList<Integer>();
+        for (Integer stop : here == null ? Collections.<Integer>emptySet() : RoadCursor.reach(way, here.nodeId).keySet()) {
+            Set<String> kinds = kinds(d, page.getNodeById(stop));
+            if (of == null ? named(d, page.getNodeById(stop)) : kinds.contains(of)) {
+                out.add(stop);
+            }
+        }
+        Collections.sort(out, new Comparator<Integer>() {
+            @Override
+            public int compare(Integer a, Integer b) {
+                return order(page, a, b);
+            }
+        });
+        return out;
+    }
+
+    private static int order(Dungeon.Page page, Integer a, Integer b) {
+        Dungeon.Node one = page.getNodeById(a);
+        Dungeon.Node two = page.getNodeById(b);
+        // Stops as far along are drawn a little askew of one another.
+        int along = Math.round(one.position.x / COLUMN) - Math.round(two.position.x / COLUMN);
+        return along != 0 ? along : Float.compare(one.position.y, two.position.y);
+    }
+
+    private static final float COLUMN = 1.9f; // how far apart the game lays the stops of a page
+
+    @Override
+    public void category(int step) {
+        LegacyViewDependencies d = deps();
+        Dungeon.Page page = page();
+        List<String> all = new ArrayList<String>();
+        all.add(null);
+        for (Integer stop : points(null)) {
+            for (String of : kinds(d, page.getNodeById(stop))) {
+                if (!all.contains(of)) {
+                    all.add(of);
+                }
+            }
+        }
+        kind = all.get(Math.floorMod(Math.max(0, all.indexOf(kind)) + step, all.size()));
+        nav.say(Loc.get("ui", "points.category", "name", kind == null ? Loc.get("ui", "road.all") : kind, "n",
+                points(kind).size()));
+    }
+
+    @Override
+    public void point(int step) {
+        Dungeon.Page page = page();
+        List<Integer> all = points(kind);
+        if (all.isEmpty() && kind != null) {
+            kind = null; // the last of its kind is behind
+            all = points(null);
+        }
+        if (all.isEmpty()) {
+            return;
+        }
+        int to = all.indexOf(cursor.at());
+        if (to >= 0) {
+            to = Math.floorMod(to + step, all.size());
+        } else {
+            // From a stop that is none of them: the next along the road, or the one before.
+            int past = 0;
+            while (past < all.size() && order(page, all.get(past), cursor.at()) < 0) {
+                past++;
+            }
+            to = Math.floorMod(step > 0 ? past : past - 1, all.size());
+        }
+        cursor.put(all.get(to), null);
+        int far = RoadCursor.reach(way, here(page).nodeId).get(cursor.at());
+        sayCursor(Collections.<Integer>emptyList(), cursor.choice(),
+                far == 1 ? Loc.get("ui", "road.next") : Loc.get("ui", "road.on", "n", far));
+    }
+
+    /** The key for it marks a stop here. */
+    @Override
+    public void goToSeen() {
+        mark();
+    }
+
+    // ---- what a stop is ----
+
+    private static boolean named(LegacyViewDependencies d, Dungeon.Node node) {
+        List<String> name = name(d, node);
+        return !(name.size() == 1 && name.get(0).equals(Loc.get("ui", "road.unnamed")));
+    }
+
+    /** What a stop counts as: a fight or a hard one or the boss, and what it gives. */
+    private static Set<String> kinds(LegacyViewDependencies d, Dungeon.Node node) {
+        Set<String> out = new LinkedHashSet<String>();
+        DungeonTemplate.DungeonNode source = node.source;
+        DungeonTemplate.SpecifyNodeVisuals looks = source == null ? null : source.specifyNodeVisuals;
+        if (!named(d, node)) {
+            // Where the player has been needs no count, and the start of a page is no stop of its own.
+            if (node.status == Dungeon.NodeStatus.unvisited) {
+                out.add(Loc.get("ui", "road.unnamed"));
+            }
+            return out;
+        }
+        boolean fight = fights(d, node);
+        if (looks != null && looks.isBossFight) {
+            out.add(Loc.get("ui", "road.boss"));
+        } else if (fight && looks != null && looks.isHardFight) {
+            out.add(Actors.clean(d.gameStrings.ui("dungeonMode.hardFight")));
+        } else if (fight) {
+            out.add(Loc.get("ui", "road.fight"));
+        }
+        out.add(gives(d, node));
+        out.remove(null);
+        return out;
+    }
+
+    private static boolean fights(LegacyViewDependencies d, Dungeon.Node node) {
+        Threat foes = node.source == null || node.source.fight == null || node.foes == null ? null
+                : Threat.byId(d.entities, node.foes);
+        return foes != null && foes.flavor != null;
+    }
+
+    // The title of the stop's tooltip: "Campfire", "Chest".
+    private static String gives(LegacyViewDependencies d, Dungeon.Node node) {
+        GameStrings strings = d.gameStrings;
+        DungeonTemplate.DungeonNode source = node.source;
+        DungeonTemplate.SpecifyNodeVisuals looks = source == null ? null : source.specifyNodeVisuals;
+        if (source == null || source.icon == null || looks != null && looks.noTooltip) {
+            return null;
+        }
+        String title = GameSettings.getScenarioInfo(d.entities) != null && looks != null
+                && looks.tooltipTextOverrideKey != null
+                ? strings.scenarioString(GameSettings.getScenarioInfo(d.entities).id + ".dungeonMode.nodeTooltip."
+                        + looks.tooltipTextOverrideKey + ".name")
+                : strings.dynamicOptional("dungeonMode.node." + source.icon + ".name");
+        return title == null ? null : Actors.clean(strings.processTags(title, d.entities,
+                d.entities.hasAny(Company.class) ? RoleMap.with(Role.company, Company.only(d.entities)) : new RoleMap()));
     }
 
     // The foes to fight there, then what it gives: the lines the stop's tooltip is titled with.
@@ -295,17 +713,7 @@ public final class RoadScreen extends AccessScreen {
         } else if (foes != null && looks != null && looks.isHardFight) {
             out.add(Actors.clean(strings.ui("dungeonMode.hardFight")));
         }
-        if (source != null && source.icon != null && (looks == null || !looks.noTooltip)) {
-            String title = GameSettings.getScenarioInfo(d.entities) != null && looks != null
-                    && looks.tooltipTextOverrideKey != null
-                    ? strings.scenarioString(GameSettings.getScenarioInfo(d.entities).id + ".dungeonMode.nodeTooltip."
-                            + looks.tooltipTextOverrideKey + ".name")
-                    : strings.dynamicOptional("dungeonMode.node." + source.icon + ".name");
-            if (title != null) {
-                out.add(Actors.clean(strings.processTags(title, d.entities, d.entities.hasAny(Company.class)
-                        ? RoleMap.with(Role.company, Company.only(d.entities)) : new RoleMap())));
-            }
-        }
+        out.add(gives(d, node));
         for (int i = 0; node.extraRewards != null && i < node.extraRewards.size; i++) {
             com.worldwalkergames.legacy.server.context.SceneryIndex.SceneryInfo thing = d.dataContext.sceneryIndex.queryById(
                     node.extraRewards.get(i).sceneryId);

@@ -93,6 +93,6 @@ public final class KeyHelp {
     }
 
     private static Entry entry(InputAction action, Runnable run) {
-        return new Entry(action.id, Loc.get("ui", action.labelKey), action.keysDisplay(), run);
+        return new Entry(action.id, Loc.get("ui", action.label()), action.keysDisplay(), run);
     }
 }

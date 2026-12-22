@@ -74,7 +74,8 @@ public class WmModule implements ModModule {
         overland = new OverlandScreen(nav, pad);
         screens.register(overland);
         screens.register(new IntervalNodes(nav, events));
-        screens.register(new RoadScreen());
+        RoadScreen road = new RoadScreen(nav);
+        screens.register(road);
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
             screens.register(new PopupScreen(level, nav));
         }
@@ -88,7 +89,7 @@ public class WmModule implements ModModule {
         narrator = new Narrator(events);
         company = new Company(events);
         buffers = new Buffers(nav, events, h.speech());
-        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle, overland);
+        InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle, overland, road);
         help.setKeys(keys);
         input = new WmInput(screens, nav, help, keys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());

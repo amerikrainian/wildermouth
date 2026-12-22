@@ -34,6 +34,7 @@ public final class ModSettings {
     public final Announcements announcements;
     public final BoolSetting checkUpdates;
     public final BoolSetting snapToPoints;
+    public final RoadSettings road;
 
     private ModSettings() {
         CategorySetting root = new CategorySetting("settings", Setting.loc("menu.settings"));
@@ -41,6 +42,7 @@ public final class ModSettings {
         general.sortPriority = -1;
         checkUpdates = general.add(new BoolSetting("check_updates", Setting.loc("settings.check_updates"), true));
         snapToPoints = general.add(new BoolSetting("snap_to_points", Setting.loc("settings.snap_to_points"), true));
+        road = new RoadSettings(root);
         announcements = new Announcements(root);
         Readouts.declare(announcements);
         settings = new Settings(root);

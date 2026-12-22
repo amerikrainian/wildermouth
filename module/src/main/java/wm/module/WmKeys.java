@@ -18,6 +18,7 @@ import wm.module.screens.HelpScreen;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PointsScreen;
+import wm.module.screens.RoadScreen;
 import wm.module.settings.ModSettings;
 
 /**
@@ -37,7 +38,14 @@ final class WmKeys {
     }
 
     static InputRegistry build(final HelpScreen help, final ModMenuScreen menu, final GraphNavigator nav,
-            final Buffers buffers, final BattleScreen battle, final OverlandScreen overland) {
+            final Buffers buffers, final BattleScreen battle, final OverlandScreen overland,
+            final RoadScreen road) {
+        final java.util.function.BooleanSupplier looking = new java.util.function.BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return road.viewing();
+            }
+        };
         InputRegistry keys = new InputRegistry();
 
         keys.register(InputAction.of("menu", "help.menu")
@@ -87,39 +95,59 @@ final class WmKeys {
         // buffer, away from the line review lands on, Ctrl+Down back to it.
         // They only read, so they answer over the help overlay too.
         keys.register(InputAction.of("buffer.next", "help.buffer.next")
+                .labelWhere(looking, "help.road.on")
                 .bind(KeyChord.of(22, "key.right").ctrl())
                 .overOverlay()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        buffers.controls.nextBuffer();
+                        if (road.viewing()) {
+                            road.look(GraphDir.RIGHT);
+                        } else {
+                            buffers.controls.nextBuffer();
+                        }
                     }
                 }));
         keys.register(InputAction.of("buffer.prev", "help.buffer.prev")
+                .labelWhere(looking, "help.road.back")
                 .bind(KeyChord.of(21, "key.left").ctrl())
                 .overOverlay()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        buffers.controls.previousBuffer();
+                        if (road.viewing()) {
+                            road.look(GraphDir.LEFT);
+                        } else {
+                            buffers.controls.previousBuffer();
+                        }
                     }
                 }));
         keys.register(InputAction.of("buffer.line.next", "help.buffer.line.next")
+                .labelWhere(looking, "help.road.branch.prev")
                 .bind(KeyChord.of(19, "key.up").ctrl())
                 .overOverlay()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        buffers.controls.nextLine();
+                        if (road.viewing()) {
+                            road.look(GraphDir.UP);
+                        } else {
+                            buffers.controls.nextLine();
+                        }
                     }
                 }));
         keys.register(InputAction.of("buffer.line.prev", "help.buffer.line.prev")
+                .labelWhere(looking, "help.road.branch.next")
                 .bind(KeyChord.of(20, "key.down").ctrl())
                 .overOverlay()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        buffers.controls.previousLine();
+                        if (road.viewing()) {
+                            road.look(GraphDir.DOWN);
+                        } else {
+                            buffers.controls.previousLine();
+                        }
                     }
                 }));
 
@@ -154,7 +182,7 @@ final class WmKeys {
                 .when(new java.util.function.BooleanSupplier() {
                     @Override
                     public boolean getAsBoolean() {
-                        return nav.screen() instanceof PointsScreen;
+                        return nav.screen() instanceof PointsScreen && nav.screen() != road;
                     }
                 }).yieldsToGame()
                 .handle(new IntConsumer() {
@@ -167,6 +195,7 @@ final class WmKeys {
                 }));
         // The game's character sheets have this key too; Shift+/ stays theirs.
         keys.register(InputAction.of("points.go", "help.points.go").bind(KeyChord.of(76, "key.slash"))
+                .labelWhere(on(nav, road), "help.road.mark")
                 .when(new java.util.function.BooleanSupplier() {
                     @Override
                     public boolean getAsBoolean() {
@@ -177,6 +206,23 @@ final class WmKeys {
                     @Override
                     public void accept(int digit) {
                         ((PointsScreen) nav.screen()).goToSeen();
+                    }
+                }));
+
+        keys.register(InputAction.of("road.marks.clear", "help.road.marks_clear")
+                .bind(KeyChord.of(76, "key.slash").ctrl().shift()).when(on(nav, road)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        road.clearMarks();
+                    }
+                }));
+        keys.register(InputAction.of("road.summary", "help.road.summary")
+                .bind(KeyChord.of(62, "key.space").ctrl()).when(on(nav, road)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        road.summary();
                     }
                 }));
 

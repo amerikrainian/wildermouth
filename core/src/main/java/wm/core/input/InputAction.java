@@ -35,6 +35,8 @@ public final class InputAction {
     private boolean unlisted;
     private boolean yieldsToGame;
     private NavAction elsewhere;
+    private BooleanSupplier otherwise;
+    private String otherLabelKey;
 
     private InputAction(String id, String labelKey, NavAction nav) {
         this.id = id;
@@ -59,6 +61,18 @@ public final class InputAction {
     public InputAction alias(KeyChord chord) {
         aliases.add(chord);
         return this;
+    }
+
+    /** What the key help calls it where it does something else: the review keys look over a map there. */
+    public InputAction labelWhere(BooleanSupplier where, String key) {
+        otherwise = where;
+        otherLabelKey = key;
+        return this;
+    }
+
+    /** The key of its label in the "ui" table, as things stand. */
+    public String label() {
+        return otherwise != null && otherwise.getAsBoolean() ? otherLabelKey : labelKey;
     }
 
     /** The handler; its argument is the digit's index for a digits chord, else -1. */
