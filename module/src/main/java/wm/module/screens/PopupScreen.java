@@ -668,6 +668,9 @@ public final class PopupScreen extends AccessScreen {
             }
             b.beginStop("page");
         }
+        if (p instanceof com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup) {
+            SheetNodes.emit(b, (com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup) p, rows);
+        }
         // A list whose choice fills a page beside it (How to Play's topics): a stop of its own, Enter on to the page.
         List<List<Blocks.Item>> list = new ArrayList<List<Blocks.Item>>();
         for (List<Blocks.Item> row : rows) {

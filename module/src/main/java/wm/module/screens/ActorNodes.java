@@ -34,6 +34,7 @@ import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
+import com.worldwalkergames.legacy.ui.detail.DetailsPanel;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup.AbilityChoiceButton;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
 import com.worldwalkergames.ui.AutoSwapDrawable;
@@ -261,7 +262,9 @@ final class ActorNodes {
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
-                return ability != null ? granted(ability) : Actors.tooltip(a);
+                List<String> shown = new ArrayList<String>(ability != null ? granted(ability) : Actors.tooltip(a));
+                shown.addAll(pane(a));
+                return shown;
             }
         };
         vt.onActivate = new Runnable() {
@@ -360,6 +363,39 @@ final class ActorNodes {
             }
         }
         return true;
+    }
+
+    /**
+     * What the hero's sheet shows beside its list for the row chosen there, an
+     * item's numbers or an ability's effects, a line each, then what its words
+     * mean. Empty for any other control, and for a row not the one shown.
+     */
+    private static List<String> pane(Actor a) {
+        List<String> out = new ArrayList<String>();
+        if (!isTab(a) || isPageTab(a) || !((NiceButtonBase) a).isChecked()) {
+            return out;
+        }
+        Actor up = a.getParent();
+        while (up != null && !(up instanceof DetailsPanel)) {
+            up = up.getParent();
+        }
+        Actor right = up == null ? null : Game.<Actor>field(up, DetailsPanel.class, "right");
+        if (right == null || a.isDescendantOf(right)) {
+            return out;
+        }
+        for (List<Blocks.Item> row : Blocks.of(right)) {
+            List<String> parts = new ArrayList<String>();
+            for (Blocks.Item item : row) {
+                if (!item.control && item.text != null) { // a button is no use here: it is on the page
+                    parts.add(item.text);
+                }
+            }
+            if (!parts.isEmpty()) {
+                out.add(Actors.join(parts));
+            }
+        }
+        out.addAll(Actors.definitions(right));
+        return out;
     }
 
     static boolean isTab(Actor a) {
