@@ -15,6 +15,8 @@ import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.game.mission.ui.MissionScreen;
 import com.worldwalkergames.legacy.ui.CampaignScreen;
+import com.worldwalkergames.legacy.ui.credits.GameResultsDisplay;
+import com.worldwalkergames.legacy.ui.credits.GameResultsScreen;
 import com.worldwalkergames.legacy.ui.menu.DungeonResultsDialog;
 
 import wm.core.graph.ControlId;
@@ -29,6 +31,16 @@ public final class StageScreen extends AccessScreen {
         return "stage";
     }
 
+    /** Which part of a story's ending is up, its summary, the credits, the heroes to keep: each is read from its top. */
+    @Override
+    public Object occasion() {
+        Object content = Game.content();
+        Object display = !(content instanceof GameResultsScreen) ? null
+                : Game.field(content, GameResultsScreen.class, "creditsDisplay");
+        return display == null ? content
+                : java.util.Arrays.asList(content, Game.field(display, GameResultsDisplay.class, "displayState"));
+    }
+
     @Override
     public boolean isActive() {
         // The map and a mission have screens of their own, which wait for them to be set up.
@@ -37,11 +49,6 @@ public final class StageScreen extends AccessScreen {
                 && !(content instanceof com.worldwalkergames.legacy.game.dungeon.DungeonScreen)
                 && !(content instanceof com.worldwalkergames.legacy.ui.interval.IntervalScreen)
                 && !Game.stages().isEmpty();
-    }
-
-    @Override
-    public Object occasion() {
-        return Game.content();
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.worldwalkergames.engine.EID;
+import com.worldwalkergames.engine.EntitiesCollection;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.control.AccountClient;
@@ -26,6 +27,8 @@ import com.worldwalkergames.legacy.game.model.Attachments;
 import com.worldwalkergames.legacy.game.model.Controlled;
 import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 import com.worldwalkergames.legacy.server.ServerContext.PublicServerParticipant;
+import com.worldwalkergames.legacy.ui.credits.GameResultsDisplay;
+import com.worldwalkergames.legacy.ui.credits.GameResultsScreen;
 import com.worldwalkergames.legacy.ui.menu.RootMenuScreen;
 import com.worldwalkergames.legacy.ui.component.FancyLabel;
 import com.worldwalkergames.ui.NiceLabel;
@@ -194,14 +197,33 @@ public final class Company {
             }
             after |= beside == line;
         }
+        if (Game.content() instanceof GameResultsScreen) {
+            parts = unfinished(); // no coins are drawn at a story's end, and the line itself takes the focus
+        }
         String now = Actors.join(parts);
         looks = now.equals(seen) ? looks + 1 : 0;
         seen = now;
         if (looks >= LASTING && !now.equals(waiting)) {
             waiting = now;
             reading = stories;
-            events.say(EventParts.NOTICE, now, false);
+            events.say(EventParts.NOTICE, now.isEmpty() ? null : now, false);
         }
+    }
+
+    private static List<String> unfinished() {
+        List<String> out = new ArrayList<String>();
+        Object display = Game.field(Game.content(), GameResultsScreen.class, "creditsDisplay");
+        EntitiesCollection entities = display == null ? null
+                : Game.<EntitiesCollection>field(display, GameResultsDisplay.class, "entities");
+        if (entities != null) {
+            for (RemotePlayerPresence other : entities.components(RemotePlayerPresence.class)) {
+                Participant p = Participant.byId(entities, other.playerId);
+                if (!other.isDonePromoting && p != null && p.isActive && p.playerModel != null) {
+                    out.add(p.playerModel.name);
+                }
+            }
+        }
+        return out;
     }
 
     // The battle's wait fades in, so that a passing one is never seen: half way there it is a wait.
