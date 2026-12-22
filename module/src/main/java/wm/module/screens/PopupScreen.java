@@ -15,12 +15,14 @@ import com.worldwalkergames.legacy.game.campaign.model.RewardCeremony;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.campaign.ui.ExperienceCeremonyPopup;
 import com.worldwalkergames.legacy.game.campaign.ui.LaborsScreenPopup;
+import com.worldwalkergames.legacy.game.campaign.ui.RecruitChoicePopup;
 import com.worldwalkergames.legacy.game.campaign.ui.RewardCeremonyPopup;
 import com.worldwalkergames.legacy.game.campaign.ui.SlotsDialog;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.common.ui.OptionButton;
 import com.worldwalkergames.legacy.game.model.Faction.FactionStatus;
 import com.worldwalkergames.legacy.game.model.item.Item;
+import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.ui.MessageBoxDialog;
 import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
@@ -39,6 +41,7 @@ import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.module.Game;
+import wm.module.world.Units;
 
 /**
  * One level of the game's popup stack. Each level is a screen of its own, so
@@ -90,7 +93,7 @@ public final class PopupScreen extends AccessScreen {
         boolean shared = p instanceof NewGameDialog
                 ? Boolean.TRUE.equals(Game.<Boolean>field(p, NewGameDialog.class, "isRemote"))
                 : p instanceof SlotsDialog || p instanceof com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup
-                        || p instanceof com.worldwalkergames.legacy.game.campaign.ui.RecruitChoicePopup;
+                        || p instanceof RecruitChoicePopup;
         return shared ? screen.occasion() : null;
     }
 
@@ -183,6 +186,9 @@ public final class PopupScreen extends AccessScreen {
                 return row.get(0).text;
             }
         }
+        if (p instanceof PopUpAllowMenuInteractions) {
+            return null; // nothing but its bar and log yet: it is named once it is filled in
+        }
         List<String> texts = Actors.texts(p.getDisplay());
         return texts.isEmpty() ? null : texts.get(0);
     }
@@ -223,7 +229,31 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof SlotsDialog) {
             without.addAll(PartyNodes.pieces((SlotsDialog) p));
         }
-        return Blocks.of(p.getDisplay(), without);
+        List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay(), without);
+        return p instanceof RecruitChoicePopup ? recruit((RecruitChoicePopup) p, rows) : rows;
+    }
+
+    // The question stands beside the list of who is to play the recruit, there with other players only; the
+    // recruit is a picture with nothing said in it.
+    private static List<List<Blocks.Item>> recruit(RecruitChoicePopup p, List<List<Blocks.Item>> rows) {
+        LegacyViewDependencies d = Game.field(p, RecruitChoicePopup.class, "childDependencies");
+        Entity who = Game.field(p, RecruitChoicePopup.class, "recruit");
+        List<List<Blocks.Item>> out = new ArrayList<List<Blocks.Item>>();
+        for (List<Blocks.Item> row : rows) {
+            Blocks.Item first = row.get(0);
+            if (first.actor instanceof com.worldwalkergames.ui.Dropdown && first.text != null) {
+                out.add(new ArrayList<Blocks.Item>(java.util.Collections.singletonList(
+                        new Blocks.Item(first.actor.getParent(), false, first.text))));
+                first.text = Loc.get("ui", "newgame.player");
+            } else if (first.control && who != null
+                    && first.actor instanceof com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl) {
+                Status status = Status.any(who);
+                first.text = Actors.join(java.util.Arrays.asList(Units.name(d, who),
+                        Actors.clean(d.gameStrings.occupation(status, false, 0))));
+            }
+            out.add(row);
+        }
+        return out;
     }
 
     // Drawn as portraits and filling bars: who gained what, and who it carries to a new level.
