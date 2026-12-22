@@ -303,6 +303,52 @@ public final class PopupScreen extends AccessScreen {
         b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("gear", name)), vt);
     }
 
+    // "Armor: 7.8 to 8.3", in the player's own way of writing numbers.
+    private static java.util.regex.Pattern change() {
+        return java.util.regex.Pattern.compile(".+: (-?[0-9.,]+) "
+                + java.util.regex.Pattern.quote(Loc.get("ui", "label.becomes")) + " (-?[0-9.,]+)");
+    }
+
+    // What each slot's tooltip compares: the game builds a table for it anew each time it is asked.
+    private static final java.util.Map<Actor, String> CHANGES = new java.util.WeakHashMap<Actor, String>();
+
+    /**
+     * Each slot the gear could go in says what would change with it: the
+     * numbers that differ, then abilities gained and lost. What stays the same
+     * is left for review, with the rest of the comparison.
+     */
+    private static void changes(List<List<Blocks.Item>> rows) {
+        for (List<Blocks.Item> row : rows) {
+            for (Blocks.Item item : row) {
+                if (!item.control || !(item.actor instanceof com.worldwalkergames.ui.FancyButton)) {
+                    continue;
+                }
+                String said = CHANGES.get(item.actor);
+                if (said == null) {
+                    List<String> tip = Actors.tooltip(item.actor);
+                    String name = ActorNodes.name(item);
+                    if (tip.isEmpty() || name == null) {
+                        continue;
+                    }
+                    List<String> parts = new ArrayList<String>();
+                    parts.add(name);
+                    java.util.regex.Pattern change = change();
+                    for (String line : tip) {
+                        java.util.regex.Matcher m = change.matcher(line);
+                        boolean differs = m.matches() ? !m.group(1).equals(m.group(2))
+                                : line.startsWith("+ ") || line.startsWith("- ");
+                        if (differs && !name.contains(line)) { // an empty slot may have its one change drawn on it
+                            parts.add(line);
+                        }
+                    }
+                    said = Actors.join(parts);
+                    CHANGES.put(item.actor, said);
+                }
+                item.text = said;
+            }
+        }
+    }
+
     /** The foe cards drawn: each kind of foe once, how many where more than one, then its card; side by side. */
     private static void foes(GraphBuilder b, IPopUp p, List<List<Blocks.Item>> rows) {
         // Read from the cards themselves: laid out side by side, their words come joined into one line.
@@ -635,6 +681,7 @@ public final class PopupScreen extends AccessScreen {
         }
         if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.GearChoicePopup) {
             gear(b, p, rows);
+            changes(rows);
         }
         if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.ReplaceItemPopup) {
             claim(b, p, rows);

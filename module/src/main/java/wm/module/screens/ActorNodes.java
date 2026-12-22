@@ -165,7 +165,7 @@ final class ActorNodes {
         return vt;
     }
 
-    private static String name(Blocks.Item item) {
+    static String name(Blocks.Item item) {
         if (item.text != null) {
             return item.text;
         }
