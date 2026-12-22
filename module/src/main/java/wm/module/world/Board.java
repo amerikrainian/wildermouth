@@ -453,8 +453,19 @@ public final class Board {
                 }
                 break;
             case goals:
+                List<Mark> floor = new ArrayList<Mark>();
                 for (Mark mark : marks()) {
-                    out.add(spot(mark.at));
+                    boolean said = false; // tiles that touch are one place to go to
+                    for (Mark other : floor) {
+                        said |= mark.at == null && mark.goal.equals(other.goal)
+                                && Math.abs(mark.tile.x - other.tile.x) <= 1 && Math.abs(mark.tile.y - other.tile.y) <= 1;
+                    }
+                    if (mark.at == null) {
+                        floor.add(mark);
+                    }
+                    if (!said) {
+                        out.add(mark.at == null ? mark.tile : spot(mark.at));
+                    }
                 }
                 break;
             case escape:
@@ -663,11 +674,13 @@ public final class Board {
 
     /** What the game marks on the map for one of its goals. */
     private static final class Mark {
-        final MapLocation at;
+        final MapLocation at; // null where it marks bare floor
+        final Spot tile;
         final String goal;
 
-        Mark(MapLocation at, String goal) {
+        Mark(MapLocation at, Spot tile, String goal) {
             this.at = at;
+            this.tile = tile;
             this.goal = goal;
         }
     }
@@ -682,11 +695,20 @@ public final class Board {
                 Objective.Feedback mark = goal.feedback.get(i);
                 Array<Action.ActionTarget> targets = mark.mission == null ? null : goal.targets.getAll(mark.role);
                 for (int t = 0; targets != null && t < targets.size; t++) {
-                    MapLocation at = MapLocation.byId(d.entities, targets.get(t).entityId);
+                    Action.ActionTarget target = targets.get(t);
+                    if (target.entityId == null) {
+                        if (map.getTile(target.tileX, target.tileY) != null
+                                && (!mark.onlyShowIfVisibleTerrain || known(target.tileX, target.tileY))) {
+                            out.add(new Mark(null, new Spot(target.tileX, target.tileY),
+                                    Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                        }
+                        continue;
+                    }
+                    MapLocation at = MapLocation.byId(d.entities, target.entityId);
                     Status status = at == null ? null : Status.any(at);
                     boolean gone = status != null && at.hasSibling(Individual.class) && !status.isAlive();
                     if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))) {
-                        out.add(new Mark(at, Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                        out.add(new Mark(at, null, Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
                     }
                 }
             }
@@ -701,8 +723,8 @@ public final class Board {
         }
         zones(parts, x, y);
         for (Mark mark : marks()) {
-            if (mark.at.has(x, y)) {
-                String name = Units.name(d, mark.at.entity());
+            if (mark.at == null ? mark.tile.x == x && mark.tile.y == y : mark.at.has(x, y)) {
+                String name = mark.at == null ? null : Units.name(d, mark.at.entity());
                 if (!known(x, y) && name != null && !parts.contains(name)) {
                     parts.add(0, name);
                 }
