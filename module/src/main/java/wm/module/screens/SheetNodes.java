@@ -3,6 +3,7 @@ package wm.module.screens;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -13,7 +14,13 @@ import com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup;
 import com.worldwalkergames.legacy.ui.detail.DetailsPanel;
 import com.worldwalkergames.ui.NiceButtonBase;
 
+import wm.core.graph.AnnouncementKinds;
+import wm.core.graph.CompositeKey;
+import wm.core.graph.ControlId;
 import wm.core.graph.GraphBuilder;
+import wm.core.graph.NodeAnnouncement;
+import wm.core.graph.NodeVtable;
+import wm.core.loc.Loc;
 import wm.module.Game;
 
 /**
@@ -92,7 +99,23 @@ final class SheetNodes {
     private static void list(GraphBuilder b, List<List<Blocks.Item>> rows, Group left) {
         ActorNodes nodes = new ActorNodes(b, "list");
         boolean under = false;
+        java.util.Set<Actor> traits = new java.util.LinkedHashSet<Actor>();
         for (List<Blocks.Item> row : rows) {
+            for (Blocks.Item item : row) {
+                if (trait(item.actor, left) != null) {
+                    traits.add(trait(item.actor, left));
+                }
+            }
+        }
+        java.util.Set<Actor> told = new java.util.HashSet<Actor>();
+        for (List<Blocks.Item> row : rows) {
+            Actor trait = trait(row.get(0).actor, left);
+            if (trait != null) {
+                if (told.add(trait)) {
+                    trait(b, (Group) trait, told.size(), traits.size());
+                }
+                continue;
+            }
             List<Blocks.Item> rest = new ArrayList<Blocks.Item>(row);
             Blocks.Item first = row.get(0);
             if (!first.control && heading(first.actor, left)) {
@@ -109,6 +132,66 @@ final class SheetNodes {
         }
         if (under) {
             b.popContext();
+        }
+    }
+
+    // A row with buttons of its own in it: a trait of character, which can be moved up and down among them.
+    private static Actor trait(Actor a, Group left) {
+        for (Actor up = a.getParent(); up != null && up != left; up = up.getParent()) {
+            if (up instanceof NiceButtonBase) {
+                return up;
+            }
+        }
+        return null;
+    }
+
+    private static final String[] MOVES = {"trait.top", "trait.up", "trait.down"};
+
+    /** "Hothead, 99", and to its right what moves it; moved, where it is now. */
+    private static void trait(GraphBuilder b, final Group row, final int at, final int of) {
+        List<Actor> moves = new ArrayList<Actor>();
+        List<String> words = new ArrayList<String>();
+        parts(row, words, moves);
+        String name = words.isEmpty() ? null : words.get(0);
+        b.startRow("traits");
+        NodeVtable whole = ActorNodes.control(row, words.isEmpty() ? null : Actors.join(words));
+        whole.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return ActorNodes.pane(row); // the tips in it are its buttons'
+            }
+        };
+        b.addItem(ControlId.structural(CompositeKey.of("trait", name)), whole);
+        for (int i = 0; i < moves.size(); i++) {
+            String tip = null;
+            for (String line : Actors.tooltip(moves.get(i))) {
+                tip = tip == null ? line : tip;
+            }
+            NodeVtable vt = ActorNodes.control(moves.get(i), moves.size() == MOVES.length ? Loc.get("ui", MOVES[i]) : tip);
+            // Live: the game puts them in their new order some frames after the press.
+            List<NodeAnnouncement> said = new ArrayList<NodeAnnouncement>(vt.announcements);
+            said.add(new NodeAnnouncement(new Supplier<String>() {
+                @Override
+                public String get() {
+                    return Loc.get("ui", "trait.place", "n", at, "of", of);
+                }
+            }, true, AnnouncementKinds.VALUE));
+            vt.announcements = said;
+            b.addItem(ControlId.structural(CompositeKey.of("trait", name, i)), vt);
+        }
+        b.endRow();
+    }
+
+    private static void parts(Group in, List<String> words, List<Actor> buttons) {
+        for (Actor child : in.getChildren().toArray()) {
+            String text = Actors.shown(child) ? Actors.ownText(child) : null;
+            if (child instanceof NiceButtonBase) {
+                buttons.add(child);
+            } else if (text != null) {
+                words.add(text);
+            } else if (child instanceof Group) {
+                parts((Group) child, words, buttons);
+            }
         }
     }
 

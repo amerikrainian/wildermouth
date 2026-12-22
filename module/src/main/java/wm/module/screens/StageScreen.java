@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.worldwalkergames.legacy.browse.LegacyBrowserScreen;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.model.Company;
 import com.worldwalkergames.legacy.game.model.status.AspectInstance;
@@ -41,6 +42,14 @@ public final class StageScreen extends AccessScreen {
     @Override
     public Object occasion() {
         return Game.content();
+    }
+
+    @Override
+    public String screenName() {
+        Object content = Game.content();
+        return !(content instanceof LegacyBrowserScreen) ? super.screenName() : LegacyNodes.title(
+                Game.<LegacyViewDependencies>field(content, com.worldwalkergames.legacy.ui.Screen.class,
+                        "dependencies"));
     }
 
     private static DungeonResultsDialog find(Actor in) {
@@ -84,6 +93,10 @@ public final class StageScreen extends AccessScreen {
     @Override
     public void build(GraphBuilder b) {
         List<Stage> stages = Game.stages();
+        if (Game.content() instanceof LegacyBrowserScreen) {
+            LegacyNodes.browser(b, (LegacyBrowserScreen) Game.content(), stages.get(0).getRoot());
+            return;
+        }
         for (int i = 0; i < stages.size(); i++) {
             b.beginStop("stage" + i);
             Actor root = stages.get(i).getRoot();

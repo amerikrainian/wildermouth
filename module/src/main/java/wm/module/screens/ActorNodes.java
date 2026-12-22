@@ -380,7 +380,7 @@ final class ActorNodes {
      * item's numbers or an ability's effects, a line each, then what its words
      * mean. Empty for any other control, and for a row not the one shown.
      */
-    private static List<String> pane(Actor a) {
+    static List<String> pane(Actor a) {
         List<String> out = new ArrayList<String>();
         if (!isTab(a) || isPageTab(a) || !((NiceButtonBase) a).isChecked()) {
             return out;

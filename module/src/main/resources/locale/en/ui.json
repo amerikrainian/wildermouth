@@ -567,5 +567,11 @@
   "event.gained": "{who} gained {what}.",
   "event.lost_effect": "{who} lost {what}.",
   "legacy.before": "Character sheet without promoting",
-  "legacy.promote": "{promote} {who}"
+  "legacy.promote": "{promote} {who}",
+  "legacy.recruit": "Character sheet as a recruit",
+  "legacy.none": "No heroes match",
+  "trait.top": "To top",
+  "trait.up": "Up",
+  "trait.down": "Down",
+  "trait.place": "{n} of {of}"
 }

@@ -10,15 +10,22 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Array;
 import com.worldwalkergames.engine.Entity;
+import com.worldwalkergames.legacy.browse.LegacyBrowserScreen;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.action.RoleMap;
+import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
+import com.worldwalkergames.legacy.game.common.UISelectionState;
 import com.worldwalkergames.legacy.game.model.effect.Role;
+import com.worldwalkergames.legacy.server.context.LegacyEntity.Usage;
 import com.worldwalkergames.legacy.game.model.status.Status;
 import com.worldwalkergames.legacy.ui.detail.CharacterSheetPopup;
 import com.worldwalkergames.legacy.ui.menu.AbilitySelectionTable.SlotStack;
 import com.worldwalkergames.legacy.ui.menu.LegacyPromoteDialog;
+import com.worldwalkergames.legacy.ui.menu.LegacyViewDialog;
+import com.worldwalkergames.legacy.ui.PopUp;
 
 import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
@@ -204,6 +211,209 @@ final class LegacyNodes {
             }
         };
         b.addItem(ControlId.structural(CompositeKey.of("hero", hero.id.toString())), vt);
+    }
+
+    // ---- the legacy itself: its heroes standing about, and the list of them ----
+
+    static String title(LegacyViewDependencies d) {
+        return Actors.clean(d.gameStrings.ui("legacySelect.title.legacyBrowser"));
+    }
+
+    /** "Renroth Gond, bronzehorn hunter, Local Legend", and whether new games leave them out. */
+    private static String standing(LegacyViewDependencies d, Entity hero) {
+        List<String> parts = new ArrayList<String>();
+        parts.add(name(hero));
+        parts.add(tier(d, hero, tier(hero)));
+        if (d.dataContext.getPlayerLegacy(d.context.account.player()).getEntityUsage(hero.id) == Usage.background) {
+            parts.add(Actors.clean(d.gameStrings.ui("legacyBrowser.playability.nonplayable")));
+        }
+        while (parts.remove(null)) {
+            continue;
+        }
+        return Actors.join(parts);
+    }
+
+    private static void sort(List<Entity> heroes) {
+        java.util.Collections.sort(heroes, new java.util.Comparator<Entity>() {
+            @Override
+            public int compare(Entity a, Entity b) {
+                return tier(a) != tier(b) ? tier(b) - tier(a)
+                        : String.valueOf(Status.of(a).name).compareTo(String.valueOf(Status.of(b).name));
+            }
+        });
+    }
+
+    /**
+     * The game shows a glade with the heroes in it, those the filters let
+     * through; a click on one opens its sheet. Here they are a list.
+     */
+    static void browser(GraphBuilder b, final LegacyBrowserScreen screen, Actor root) {
+        final LegacyViewDependencies d = Game.field(screen, com.worldwalkergames.legacy.ui.Screen.class,
+                "dependencies");
+        Array<Entity> there = Game.field(screen, LegacyBrowserScreen.class, "individuals");
+        List<Entity> heroes = new ArrayList<Entity>();
+        for (int i = 0; there != null && i < there.size; i++) {
+            if (Status.any(there.get(i)) != null) {
+                heroes.add(there.get(i));
+            }
+        }
+        sort(heroes);
+        b.beginStop("heroes");
+        for (final Entity hero : heroes) {
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.BUTTON;
+            vt.announcements = Arrays.asList(ActorNodes.part(standing(d, hero), AnnouncementKinds.LABEL));
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    UISelectionState.in(d.entities).selectEntity(hero.id); // as a click on them does
+                }
+            };
+            vt.onSecondary = vt.onActivate;
+            b.addItem(ControlId.structural(CompositeKey.of("hero", hero.id.toString())), vt);
+        }
+        if (heroes.isEmpty()) {
+            b.addLabel(ControlId.structural("none"), new Supplier<String>() {
+                @Override
+                public String get() {
+                    return Loc.get("ui", "legacy.none");
+                }
+            });
+        }
+        b.beginStop("page");
+        List<List<Blocks.Item>> rows = Blocks.of(root);
+        if (!rows.isEmpty()) {
+            rows.add(rows.remove(0)); // Back, drawn in the far corner
+        }
+        new ActorNodes(b, "page").emit(rows);
+    }
+
+    /**
+     * The search and the heroes, landing on one shows it, whether new games may
+     * have it beside it. Then what it was at the end of each campaign, with
+     * whom, and as it would be recruited.
+     */
+    static boolean emit(GraphBuilder b, final LegacyViewDialog p) {
+        final LegacyViewDependencies d = Game.field(p, LegacyViewDialog.class, "parentDependencies");
+        final LegacyViewDependencies own = Game.field(p, PopUp.class, "dependencies");
+        Array<Object> list = Game.field(p, LegacyViewDialog.class, "list");
+        Array<SlotStack> cards = Game.field(p, LegacyViewDialog.class, "heroList");
+        Group panel = Game.field(p, LegacyViewDialog.class, "selectedPanel");
+        if (d == null || own == null || list == null || cards == null || panel == null || cards.size < list.size) {
+            return false;
+        }
+        b.beginStop("heroes");
+        TextField search = IntervalNodes.find(p.getDisplay(), TextField.class);
+        if (search != null) {
+            b.addItem(ControlId.structural("search"),
+                    ActorNodes.control(search, Actors.clean(search.getMessageText())));
+        }
+        for (int i = cards.size - list.size; i < cards.size; i++) {
+            final SlotStack card = cards.get(i);
+            if (!card.isVisible() || card.entity == null) {
+                continue; // the search leaves it out
+            }
+            NodeVtable vt = new NodeVtable();
+            vt.controlType = ControlTypes.CHOICE;
+            vt.announcements = Arrays.asList(ActorNodes.part(standing(d, card.entity), AnnouncementKinds.LABEL));
+            vt.selected = new BooleanSupplier() {
+                @Override
+                public boolean getAsBoolean() {
+                    return card.isSelected;
+                }
+            };
+            final Runnable sheet = new Runnable() {
+                @Override
+                public void run() {
+                    own.popUpManager.pushFront(new CharacterSheetPopup(d, card.entity, null,
+                            CharacterSheetPopup.Mode.legacy, true), true);
+                }
+            };
+            vt.onActivate = new Runnable() {
+                @Override
+                public void run() {
+                    Actor face = face(card);
+                    if (card.isSelected) {
+                        sheet.run();
+                    } else if (face != null) {
+                        Actors.click(face);
+                    }
+                }
+            };
+            vt.onSecondary = sheet;
+            b.startRow();
+            b.addItem(ControlId.structural(CompositeKey.of("hero", card.entity.id.toString())), vt);
+            if (card.playableCheckBox != null) {
+                b.addItem(ControlId.structural(CompositeKey.of("playable", card.entity.id.toString())),
+                        ActorNodes.control(card.playableCheckBox, Actors.joined(card.playableCheckBox)));
+            }
+            b.endRow();
+        }
+        b.beginStop("page");
+        ActorNodes nodes = new ActorNodes(b, "page");
+        List<SlotStack> shown = new ArrayList<SlotStack>();
+        cards(panel, shown);
+        b.pushContext(Actors.clean(d.gameStrings.ui("legacyBrowser.history")));
+        for (int i = 0; i < shown.size() - 1; i++) {
+            campaign(b, shown.get(i), i, nodes);
+        }
+        b.popContext();
+        Actor recruit = shown.isEmpty() ? null : face(shown.get(shown.size() - 1));
+        if (recruit != null) {
+            b.addItem(ControlId.structural("recruit"), sheet(recruit, Loc.get("ui", "legacy.recruit"),
+                    Actors.clean(d.gameStrings.ui("legacyBrowser.recruit.tooltip"))));
+        }
+        Actor done = Game.field(p, LegacyViewDialog.class, "confirmButton");
+        if (done != null) {
+            nodes.emit(done);
+        }
+        return true;
+    }
+
+    // The company, the campaign and the day, opening the hero as they were; then the others of it, to the right.
+    private static void campaign(GraphBuilder b, SlotStack card, int n, ActorNodes nodes) {
+        List<String> what = new ArrayList<String>();
+        List<Actor> others = new ArrayList<Actor>();
+        for (Actor beside : card.getParent().getChildren().toArray()) {
+            for (Actor part : beside instanceof Group && beside != card ? ((Group) beside).getChildren().toArray()
+                    : new Actor[0]) {
+                String text = Actors.ownText(part);
+                if (text != null) {
+                    what.add(text);
+                } else if (part instanceof Group) {
+                    for (Actor coin : ((Group) part).getChildren().toArray()) {
+                        if (coin instanceof EntityCoin) {
+                            others.add(coin);
+                        }
+                    }
+                }
+            }
+        }
+        Actor face = face(card);
+        if (face == null) {
+            return;
+        }
+        b.startRow();
+        b.addItem(ControlId.structural(CompositeKey.of("campaign", n)),
+                sheet(face, what.isEmpty() ? name(card.entity) : Actors.join(what), null));
+        for (int i = 0; i < others.size(); i++) {
+            b.addItem(ControlId.structural(CompositeKey.of("other", n, i)), ActorNodes.control(others.get(i),
+                    ActorNodes.portrait((EntityCoin) others.get(i))));
+        }
+        b.endRow();
+    }
+
+    // The game's tip on a card says what version of the hero it is, where it says anything of use.
+    private static NodeVtable sheet(final Actor face, String label, final String tip) {
+        NodeVtable vt = ActorNodes.control(face, label);
+        vt.selected = null;
+        vt.details = new Supplier<List<String>>() {
+            @Override
+            public List<String> get() {
+                return tip != null ? Arrays.asList(tip) : Actors.tooltip(face.getParent().getParent());
+            }
+        };
+        return vt;
     }
 
     private static void cards(Group in, List<SlotStack> out) {
