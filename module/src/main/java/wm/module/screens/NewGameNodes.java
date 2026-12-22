@@ -3,6 +3,7 @@ package wm.module.screens;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
@@ -77,7 +78,7 @@ final class NewGameNodes {
             vt.selected = new BooleanSupplier() {
                 @Override
                 public boolean getAsBoolean() {
-                    return data.getScenarioInfo() == story;
+                    return same(data.getScenarioInfo(), story);
                 }
             };
             vt.announcements = Arrays.asList(
@@ -97,7 +98,7 @@ final class NewGameNodes {
                 vt.onActivate = new Runnable() {
                     @Override
                     public void run() {
-                        if (data.getScenarioInfo() != story) {
+                        if (!same(data.getScenarioInfo(), story)) {
                             dialog.setScenarioInfo(story, true, false); // what its tab's click does
                         }
                     }
@@ -119,6 +120,12 @@ final class NewGameNodes {
                 }
             });
         }
+    }
+
+    // The party page reads the chosen story from its file again: a new object, told by its id as the game does.
+    private static boolean same(ScenarioInfo a, ScenarioInfo b) {
+        return a == b || a != null && b != null && Objects.equals(a.id, b.id)
+                && Objects.equals(a.sourceMod, b.sourceMod);
     }
 
     private static void party(GraphBuilder b, NewGameDialog dialog, LegacyViewDependencies d) {
