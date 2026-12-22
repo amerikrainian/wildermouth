@@ -116,6 +116,7 @@ public class WmModule implements ModModule {
         narrator.tick(); // what happened, ahead of the focus it moves
         company.tick();
         screens.tick();
+        company.crafts(IntervalNodes.workshop(), nav);
         company.follow(Company.shared() ? PopupScreen.watched(screens.current()) : null, nav);
         if (battle.isActive()) {
             battle.tick();

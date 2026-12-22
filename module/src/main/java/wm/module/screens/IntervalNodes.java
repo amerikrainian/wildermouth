@@ -44,6 +44,19 @@ public final class IntervalNodes extends AccessScreen {
         return "interval";
     }
 
+    /** The dependencies of the workshop up now, at a chapter's end or over the map; or null. */
+    public static LegacyViewDependencies workshop() {
+        if (Game.content() instanceof IntervalScreen) {
+            return Game.field(Game.content(), Screen.class, "dependencies");
+        }
+        for (com.worldwalkergames.ui.popup.IPopUp p : Game.popups()) {
+            if (p instanceof com.worldwalkergames.legacy.game.campaign.ui.LaborsScreenPopup) {
+                return Game.field(p, com.worldwalkergames.legacy.ui.PopUp.class, "dependencies");
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean isActive() {
         return display() != null;

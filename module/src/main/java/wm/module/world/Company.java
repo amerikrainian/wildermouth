@@ -17,10 +17,12 @@ import com.worldwalkergames.legacy.control.ClientContext;
 import com.worldwalkergames.legacy.control.HostInfo;
 import com.worldwalkergames.legacy.control.IAccountClient;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
+import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup;
 import com.worldwalkergames.legacy.game.common.RemotePlayerPresence;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
 import com.worldwalkergames.legacy.game.mission.model.Participant;
+import com.worldwalkergames.legacy.game.model.Attachments;
 import com.worldwalkergames.legacy.game.model.Controlled;
 import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 import com.worldwalkergames.legacy.server.ServerContext.PublicServerParticipant;
@@ -285,6 +287,34 @@ public final class Company {
         }
         followed = page;
         before = now;
+    }
+
+    // ---- what another player makes at the workshop, from stores all share ----
+
+    private Object craftingFor;
+    private final java.util.Set<EID> worn = new java.util.HashSet<EID>();
+
+    /** d: the workshop on screen, or null. */
+    public void crafts(LegacyViewDependencies d, GraphNavigator nav) {
+        if (!shared() || d == null || d.entities == null) {
+            craftingFor = null;
+            return;
+        }
+        boolean first = craftingFor != d.entities;
+        if (first) {
+            worn.clear();
+            craftingFor = d.entities;
+        }
+        for (Hero hero : d.entities.components(Hero.class)) {
+            Attachments gear = Attachments.any(hero.getParentEntity());
+            for (int i = 0; gear != null && i < gear.equipped.size; i++) {
+                Entity item = d.entities.entity(gear.equipped.get(i));
+                if (item != null && worn.add(item.id) && !first && nav.sinceActivated() > OWN_NANOS) {
+                    events.say(EventParts.NOTICE, Loc.get("ui", "event.gained", "who",
+                            Units.name(d, hero.getParentEntity()), "what", Units.name(d, item)), false);
+                }
+            }
+        }
     }
 
     // ---- time on the map, which any player may start and stop ----
