@@ -138,10 +138,10 @@ public final class Company {
         if (now.isEmpty()) {
             return; // not told yet
         }
-        if (here != null) {
+        // Within a story the game's own log tells of players joining it and dropping out.
+        if (here != null && Game.content() instanceof RootMenuScreen) {
             for (Map.Entry<EID, String> one : now.entrySet()) {
-                // Within a story the game's own log tells of a player joining it.
-                if (!here.containsKey(one.getKey()) && Game.content() instanceof RootMenuScreen) {
+                if (!here.containsKey(one.getKey())) {
                     events.say(EventParts.NOTICE, Loc.get("ui", "player.joined", "who", one.getValue()), false);
                 }
             }
