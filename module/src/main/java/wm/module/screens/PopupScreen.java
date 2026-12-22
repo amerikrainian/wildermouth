@@ -676,6 +676,10 @@ public final class PopupScreen extends AccessScreen {
         if (p instanceof NewGameDialog && NewGameNodes.emit(b, (NewGameDialog) p)) {
             return;
         }
+        if (p instanceof com.worldwalkergames.legacy.ui.menu.DungeonAchievementsDialog) {
+            FameNodes.emit(b, (com.worldwalkergames.legacy.ui.menu.DungeonAchievementsDialog) p);
+            return;
+        }
         if (p instanceof ExperienceCeremonyPopup) {
             final String said = experience((ExperienceCeremonyPopup) p);
             b.addLabel(wm.core.graph.ControlId.structural("experience"), new Supplier<String>() {
