@@ -77,9 +77,11 @@ public final class PopupScreen extends AccessScreen {
         return p != null && p.getDisplay() != null && !p.getClass().getSimpleName().equals("InputBlockPopup");
     }
 
+    /** The popup, and its page where it turns pages: a new page is read from its top. */
     @Override
     public Object occasion() {
-        return popup();
+        IPopUp p = popup();
+        return p instanceof NewGameDialog ? java.util.Arrays.asList(p, NewGameNodes.page((NewGameDialog) p)) : p;
     }
 
     /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */
@@ -121,7 +123,7 @@ public final class PopupScreen extends AccessScreen {
     /** The game slips some popups in beneath the open one, which is then a place further up. */
     @Override
     public boolean takesOver(AccessScreen from, Object occasion) {
-        return from instanceof PopupScreen && occasion != null && occasion == popup();
+        return from instanceof PopupScreen && occasion != null && occasion.equals(occasion());
     }
 
     @Override

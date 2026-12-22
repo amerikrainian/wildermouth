@@ -38,6 +38,11 @@ final class NewGameNodes {
     private NewGameNodes() {
     }
 
+    /** Which of its pages the dialog is on: the stories, the options or the party. */
+    static Object page(NewGameDialog dialog) {
+        return Game.<NewGameDialogData>field(dialog, NewGameDialog.class, "data").getCurrentStep();
+    }
+
     /** False for a page the generic reader reads. */
     static boolean emit(GraphBuilder b, NewGameDialog dialog) {
         NewGameDialogData data = Game.field(dialog, NewGameDialog.class, "data");
