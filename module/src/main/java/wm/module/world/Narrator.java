@@ -19,10 +19,15 @@ import com.worldwalkergames.legacy.editor.FlashAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashDungeonAchievementUnlocked;
 import com.worldwalkergames.legacy.editor.FlashValidationError;
 import com.worldwalkergames.legacy.game.action.Action;
+import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
+import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.Individual;
+import com.worldwalkergames.legacy.game.model.effect.Effect;
+import com.worldwalkergames.legacy.game.model.effect.EffectTrigger;
 import com.worldwalkergames.legacy.game.model.effect.Role;
 
 import wm.core.buffers.EventLog;
@@ -166,7 +171,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             if (d.entities.entity(e.getKey()) == null) {
                 lost(e.getValue(), board); // forgotten before it had come to rest
             } else {
-                e.getValue().lost = true; // it fell where it stands, which the game's log says
+                e.getValue().lost = true; // it fell where it stands, and its death is said
             }
         }
     }
@@ -251,5 +256,114 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             events.say(event != null ? event : "error".equals(line.category) ? EventParts.NOTICE : EventParts.COMBAT,
                     text, false);
         }
+        results(line);
+    }
+
+    // ---- what an ability did that the log leaves out ----
+
+    private final UnitWatch watch = new UnitWatch();
+
+    /** d: the mission on screen. */
+    public void units(LegacyViewDependencies d) {
+        if (d != null && d.entities != null) {
+            say(watch.tick(d));
+        }
+    }
+
+    private void say(List<String> lines) {
+        for (String line : lines) {
+            events.say(EventParts.COMBAT, line, false);
+        }
+    }
+
+    private ActionOutcomeSummary used; // its lines are coming in, the last marked as such
+
+    private void results(PlayerFacingEventLog.Entry line) {
+        if (!"abilityUse".equals(line.category)) {
+            used = null;
+            return;
+        }
+        for (int i = 0; line.parameters != null && i < line.parameters.length; i++) {
+            if (line.parameters[i].userData instanceof ActionOutcomeSummary) {
+                used = (ActionOutcomeSummary) line.parameters[i].userData;
+            }
+        }
+        LegacyViewDependencies d = BattleScreen.mission();
+        if (used == null || !line.endLine || d == null) {
+            return;
+        }
+        for (String result : results(d, used)) {
+            events.say(EventParts.COMBAT, result, false);
+        }
+        say(watch.compare(d, used));
+        used = null;
+    }
+
+    /**
+     * The game logs damage done, dodges and blocks. An attack that armor
+     * stopped, that cover took, or that wore armor down it only floats over
+     * the one attacked: "Koligan took 1 shred."
+     */
+    static List<String> results(LegacyViewDependencies d, ActionOutcomeSummary used) {
+        List<String> out = new ArrayList<String>();
+        Effect effect = d.dataContext.getAspectIndex().effect(used.effectId);
+        boolean attack = effect != null && effect.verb == Effect.Verb.ATTACK;
+        boolean coverHit = false;
+        for (ActionOutcomeSummary.EntityPrediction p : used.entitySummaries.values()) {
+            Entity e = d.entities.entity(p.entityId);
+            coverHit |= e != null && e.contains(StaticScenery.class) && (p.minDamage > 0 || p.minShred > 0);
+        }
+        for (ActionOutcomeSummary.EntityPrediction p : used.entitySummaries.values()) {
+            Entity e = d.entities.entity(p.entityId);
+            String who = e == null ? null : Actors.clean(d.gameStrings.shortName(d.entities, e));
+            if (who == null) {
+                continue;
+            }
+            List<String> took = new ArrayList<String>();
+            boolean unhurt = attack && p.minDamage <= 0 && e.contains(Individual.class) && attacked(used, p)
+                    && !defended(d, p);
+            if (unhurt && p.minShred <= 0 && p.minWardingShred <= 0 && coverHit) {
+                out.add(Loc.get("ui", "event.cover", "who", who));
+                continue;
+            }
+            if (p.minShred > 0) {
+                took.add(Loc.get("ui", "event.shred", "n", Math.round(p.minShred)));
+            }
+            if (p.minWardingShred > 0) {
+                took.add(Loc.get("ui", "event.warding_shred", "n", Math.round(p.minWardingShred)));
+            }
+            if (took.isEmpty() && unhurt) {
+                took.add(Loc.get("ui", "event.no_damage")); // else the attack would seem to have done nothing at all
+            }
+            if (!took.isEmpty()) {
+                out.add(Loc.get("ui", "event.took", "who", who, "what", Actors.join(took)));
+            }
+        }
+        return out;
+    }
+
+    // The mark of the side it came from is new only once a turn; the one aimed at is in the roles.
+    private static boolean attacked(ActionOutcomeSummary used, ActionOutcomeSummary.EntityPrediction p) {
+        for (Object aspect : p.aspectsAdded.keys().toArray()) {
+            if (String.valueOf(aspect).startsWith("flanking_attackedThisTurn")) {
+                return true;
+            }
+        }
+        return used.roles != null && !p.entityId.equals(used.roles.getFirstEntity(Role.self))
+                && (p.entityId.equals(used.roles.getFirstEntity(Role.focus))
+                        || p.entityId.equals(used.roles.getFirstEntity(Role.target)));
+    }
+
+    // "Bogmoor blocked." is in the log.
+    private static boolean defended(LegacyViewDependencies d, ActionOutcomeSummary.EntityPrediction p) {
+        for (int i = 0; i < p.breakdowns.size; i++) {
+            ActionOutcomeSummary.Breakdowns b = p.breakdowns.get(i);
+            Effect how = b.type != ActionOutcomeSummary.BreakdownType.ability || b.successfulRuns <= 0 ? null
+                    : d.dataContext.getAspectIndex().effect(b.abilityId);
+            if (how != null && how.type == EffectTrigger.DEFENSE) {
+                return true;
+            }
+        }
+        return false;
     }
 }

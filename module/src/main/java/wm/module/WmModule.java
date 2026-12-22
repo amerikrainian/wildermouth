@@ -114,6 +114,7 @@ public class WmModule implements ModModule {
         screens.tick();
         if (battle.isActive()) {
             battle.tick();
+            narrator.units(BattleScreen.mission());
             narrator.moves(BattleScreen.mission(), BattleScreen.shown(BattleScreen.mission(), false));
             narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
         } else if (overland.isActive()) {

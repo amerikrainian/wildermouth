@@ -38,6 +38,14 @@ public final class Units {
         return c != null && me != null && me.player != null && c.isControlledByPlayer(me.player.id, false);
     }
 
+    /** Whether it is the player's side to act. */
+    static boolean myTurn(LegacyViewDependencies d) {
+        LocalPlayer me = LocalPlayer.any(d.entities);
+        com.worldwalkergames.legacy.game.mission.model.Turns turns = d.entities.only(com.worldwalkergames.legacy.game.mission.model.Turns.class);
+        return me != null && me.participant != null && turns != null
+                && me.participant.factionId.equals(turns.currentFactionId());
+    }
+
     public static boolean present(Entity e) {
         Status s = Status.any(e);
         Controlled c = Controlled.any(e);

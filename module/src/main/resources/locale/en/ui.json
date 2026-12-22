@@ -555,5 +555,15 @@
   "mark_by.guardRegionMonster": "guard",
   "mark_by.sentinelRegionMonster": "sentinel",
   "mark_by.indignanceRegion_copy": "indignance",
-  "mark_by.morthagiIndignanceRegion": "indignance"
+  "mark_by.morthagiIndignanceRegion": "indignance",
+  "event.took": "{who} took {what}.",
+  "event.no_damage": "no damage",
+  "event.shred": "{n} shred",
+  "event.warding_shred": "{n} warding shred",
+  "event.cover": "{who} took cover.",
+  "event.died": "{who} died.",
+  "event.healed": "{who} healed {n}.",
+  "event.effect": "{who} {what} {n}.",
+  "event.gained": "{who} gained {what}.",
+  "event.lost_effect": "{who} lost {what}."
 }
