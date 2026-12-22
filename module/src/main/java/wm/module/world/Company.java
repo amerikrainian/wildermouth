@@ -157,6 +157,9 @@ public final class Company {
 
     // ---- who is waited for: a line the game draws over the players' coins ----
 
+    private static final int LASTING = 5; // looks: a page that is still being laid out draws it for a moment
+    private String seen;
+    private int looks;
     private String waiting;
     private boolean reading;
 
@@ -175,11 +178,12 @@ public final class Company {
                 events.say(EventParts.NOTICE, Loc.get("ui", "player.all_ready"), false);
             }
             waiting = null;
+            seen = null;
             return;
         }
         List<String> parts = new ArrayList<String>();
         parts.add(Actors.ownText(line));
-        reading = parts.get(0).equals(stillReading);
+        boolean stories = parts.get(0).equals(stillReading);
         Group around = line.getParent();
         boolean after = false;
         for (Actor beside : around.getChildren().toArray()) {
@@ -189,8 +193,11 @@ public final class Company {
             after |= beside == line;
         }
         String now = Actors.join(parts);
-        if (!now.equals(waiting)) {
+        looks = now.equals(seen) ? looks + 1 : 0;
+        seen = now;
+        if (looks >= LASTING && !now.equals(waiting)) {
             waiting = now;
+            reading = stories;
             events.say(EventParts.NOTICE, now, false);
         }
     }
