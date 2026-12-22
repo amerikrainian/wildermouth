@@ -839,6 +839,13 @@ public final class GraphNavigator {
         }
     }
 
+    private long activatedAt = Long.MIN_VALUE / 2;
+
+    /** Nanoseconds since the player last activated a control. */
+    public long sinceActivated() {
+        return System.nanoTime() - activatedAt;
+    }
+
     // Run the focused node's activation; speak its stateText as immediate
     // feedback when it declares one, and rebaseline the live watch so the
     // same change isn't spoken twice.
@@ -847,6 +854,7 @@ public final class GraphNavigator {
         if (node == null || node.vtable.onActivate == null) {
             return;
         }
+        activatedAt = System.nanoTime();
         graph.activate();
         node = graph.currentNode();
         Supplier<String> st = node != null ? node.vtable.stateText : null;

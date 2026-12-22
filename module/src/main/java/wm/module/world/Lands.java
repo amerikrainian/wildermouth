@@ -550,6 +550,10 @@ public final class Lands {
         if (at != null) {
             parts.add(Units.name(d, at.entity()));
         }
+        String other = Company.commander(d, hero);
+        if (other != null) {
+            parts.add(Loc.get("ui", "unit.player", "who", other));
+        }
         while (parts.remove(null)) {
             continue;
         }

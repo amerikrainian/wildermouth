@@ -84,11 +84,14 @@ public final class PopupScreen extends AccessScreen {
         return p instanceof NewGameDialog ? java.util.Arrays.asList(p, NewGameNodes.page((NewGameDialog) p)) : p;
     }
 
-    /** The page of a popup up now that another player fills in and this one only looks at; else null. */
+    /** The page of the popup up now, where another player may fill it in as this one looks on; else null. */
     public static Object watched(AccessScreen screen) {
         IPopUp p = screen instanceof PopupScreen ? ((PopupScreen) screen).popup() : null;
-        return p instanceof NewGameDialog && Boolean.TRUE.equals(Game.<Boolean>field(p, NewGameDialog.class, "isRemote"))
-                ? screen.occasion() : null;
+        boolean shared = p instanceof NewGameDialog
+                ? Boolean.TRUE.equals(Game.<Boolean>field(p, NewGameDialog.class, "isRemote"))
+                : p instanceof SlotsDialog || p instanceof com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup
+                        || p instanceof com.worldwalkergames.legacy.game.campaign.ui.RecruitChoicePopup;
+        return shared ? screen.occasion() : null;
     }
 
     /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */

@@ -50,6 +50,12 @@ public final class Company {
         this.events = events;
     }
 
+    /** Whether others are, or may be, at the table. */
+    public static boolean shared() {
+        LegacyViewDependencies d = Game.root();
+        return d != null && d.context != null && d.context.isPotentiallyMultiplayer();
+    }
+
     public void tick() {
         LegacyViewDependencies d = Game.root();
         ClientContext context = d == null ? null : d.context;
@@ -232,12 +238,14 @@ public final class Company {
         }
     }
 
-    // ---- what the host sets up, on the pages a guest only looks at ----
+    // ---- what another player changes on a page both have open ----
+
+    private static final long OWN_NANOS = 1500000000L; // so long after a key of this player's, a change is theirs
 
     private Object followed;
     private Map<ControlId, String> before;
 
-    /** page: what the guest looks on at, its lines compared from one frame to the next; null for nothing. */
+    /** page: what the players share, its lines compared from one frame to the next; null for nothing. */
     public void follow(Object page, GraphNavigator nav) {
         if (page == null) {
             followed = null;
@@ -248,7 +256,7 @@ public final class Company {
         if (now.isEmpty()) {
             return; // between two builds
         }
-        if (page.equals(followed) && before != null) {
+        if (page.equals(followed) && before != null && nav.sinceActivated() > OWN_NANOS) {
             for (Map.Entry<ControlId, String> line : now.entrySet()) {
                 String was = before.get(line.getKey());
                 boolean landed = was == null && line.getKey().equals(nav.focusedId()); // its landing says it
