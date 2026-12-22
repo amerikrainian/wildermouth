@@ -455,6 +455,9 @@ public final class Board {
             case goals:
                 List<Mark> floor = new ArrayList<Mark>();
                 for (Mark mark : marks()) {
+                    if (mark.spawn) {
+                        continue;
+                    }
                     boolean said = false; // tiles that touch are one place to go to
                     for (Mark other : floor) {
                         said |= mark.at == null && mark.goal.equals(other.goal)
@@ -677,8 +680,10 @@ public final class Board {
         final MapLocation at; // null where it marks bare floor
         final Spot tile;
         final String goal;
+        final boolean spawn; // a warning, not a place to go: foes come in here
 
-        Mark(MapLocation at, Spot tile, String goal) {
+        Mark(MapLocation at, Spot tile, String goal, String type) {
+            this.spawn = "ENEMY_SPAWN".equals(type);
             this.at = at;
             this.tile = tile;
             this.goal = goal;
@@ -700,7 +705,7 @@ public final class Board {
                         if (map.getTile(target.tileX, target.tileY) != null
                                 && (!mark.onlyShowIfVisibleTerrain || known(target.tileX, target.tileY))) {
                             out.add(new Mark(null, new Spot(target.tileX, target.tileY),
-                                    Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                                    Actors.clean(d.gameStrings.objectiveName(d.entities, goal)), mark.mission));
                         }
                         continue;
                     }
@@ -708,7 +713,8 @@ public final class Board {
                     Status status = at == null ? null : Status.any(at);
                     boolean gone = status != null && at.hasSibling(Individual.class) && !status.isAlive();
                     if (at != null && !gone && (!mark.onlyShowIfVisibleTerrain || known(at.x, at.y))) {
-                        out.add(new Mark(at, null, Actors.clean(d.gameStrings.objectiveName(d.entities, goal))));
+                        out.add(new Mark(at, null, Actors.clean(d.gameStrings.objectiveName(d.entities, goal)),
+                                mark.mission));
                     }
                 }
             }
@@ -728,7 +734,8 @@ public final class Board {
                 if (!known(x, y) && name != null && !parts.contains(name)) {
                     parts.add(0, name);
                 }
-                String goal = Loc.get("ui", "event.goal", "goal", mark.goal);
+                String goal = mark.spawn ? Loc.get("ui", "mark.ENEMY_SPAWN")
+                        : Loc.get("ui", "event.goal", "goal", mark.goal);
                 if (!parts.contains(goal)) {
                     parts.add(goal);
                 }
