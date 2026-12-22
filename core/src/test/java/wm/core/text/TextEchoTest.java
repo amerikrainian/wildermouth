@@ -19,6 +19,8 @@ class TextEchoTest {
         Map<String, String> ui = new HashMap<String, String>();
         ui.put("text.blank", "blank");
         ui.put("text.space", "space");
+        ui.put("text.star", "star");
+        ui.put("text.stars", "{n} stars");
         ui.put("text.capital", "cap {letter}");
         ui.put("text.selected", "{text} selected");
         ui.put("text.unselected", "{text} unselected");
@@ -39,6 +41,14 @@ class TextEchoTest {
         TextEcho echo = new TextEcho();
         assertNull(echo.observe("Bob", 3, -1, CaretMove.NONE));
         assertNull(echo.observe("Bob", 3, -1, CaretMove.NONE));
+    }
+
+    @Test
+    void aHiddenPasswordIsHeardAsStars() {
+        TextEcho echo = seated("", 0);
+        assertEquals("star", echo.observe("*", 1, -1, CaretMove.NONE));
+        assertEquals("star", echo.observe("**", 2, -1, CaretMove.NONE));
+        assertEquals("3 stars", echo.observe("*****", 5, -1, CaretMove.NONE)); // a paste
     }
 
     @Test

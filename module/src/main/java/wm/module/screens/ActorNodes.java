@@ -624,12 +624,17 @@ final class ActorNodes {
 
     // ---- text fields ----
 
+    // A hidden password is as hidden from the ear: as many stars as the field draws.
+    private static String drawn(TextField f) {
+        return f.isPasswordMode() ? f.getText().replaceAll("(?s).", "*") : f.getText();
+    }
+
     private static Supplier<String> field(NodeVtable vt, final TextField f) {
         vt.controlType = ControlTypes.TEXT_FIELD;
         vt.textField = new wm.core.text.TextField() {
             @Override
             public String text() {
-                return f.getText();
+                return drawn(f);
             }
 
             @Override
@@ -665,8 +670,9 @@ final class ActorNodes {
         return new Supplier<String>() {
             @Override
             public String get() {
-                String text = f.getText();
-                return text.isEmpty() ? Loc.get("ui", "text.blank") : text;
+                String text = drawn(f);
+                return text.isEmpty() ? Loc.get("ui", "text.blank")
+                        : f.isPasswordMode() ? wm.core.text.TextEcho.echo(text) : text;
             }
         };
     }

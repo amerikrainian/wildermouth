@@ -30,6 +30,7 @@ import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
 import com.worldwalkergames.legacy.ui.menu.AchievementsDialog;
 import com.worldwalkergames.legacy.ui.menu.PatchNotesDialog;
 import com.worldwalkergames.legacy.ui.menu.SaveLoadDialog;
+import com.worldwalkergames.legacy.ui.titlescreen.NewHostDialog;
 import com.worldwalkergames.legacy.ui.menu.DungeonModeProgressionPopup;
 import com.worldwalkergames.legacy.ui.menu.NewGameDialog;
 import com.worldwalkergames.legacy.ui.menu.PromotionAbilityChoicePopup;
@@ -95,6 +96,40 @@ public final class PopupScreen extends AccessScreen {
                 : p instanceof SlotsDialog || p instanceof com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup
                         || p instanceof RecruitChoicePopup;
         return shared ? screen.occasion() : null;
+    }
+
+    /** The dialog to join a game in, while it is the popup up and lists the games there are; or null. */
+    public static NewHostDialog lobbies(AccessScreen screen) {
+        IPopUp p = screen instanceof PopupScreen ? ((PopupScreen) screen).popup() : null;
+        return p instanceof NewHostDialog && Game.field(p, NewHostDialog.class, "gameList") != null
+                && !Boolean.TRUE.equals(Game.<Boolean>field(p, NewHostDialog.class, "useJoinByIP")) ? (NewHostDialog) p : null;
+    }
+
+    // A padlock drawn on a game's button: it asks for a password.
+    private static void locks(NewHostDialog p, List<List<Blocks.Item>> rows) {
+        Object lock = Game.field(p, NewHostDialog.class, "lockDrawable");
+        for (List<Blocks.Item> row : rows) {
+            for (Blocks.Item item : row) {
+                if (item.control && item.text == null && draws(item.actor, lock)) {
+                    item.text = Actors.join(java.util.Arrays.asList(Actors.joined(item.actor),
+                            Actors.clean(Game.ui("newHost.lobbyRequiresPassword"))));
+                }
+            }
+        }
+    }
+
+    private static boolean draws(Actor a, Object drawable) {
+        if (a instanceof com.badlogic.gdx.scenes.scene2d.ui.Image) {
+            return ((com.badlogic.gdx.scenes.scene2d.ui.Image) a).getDrawable() == drawable;
+        }
+        if (a instanceof com.badlogic.gdx.scenes.scene2d.Group) {
+            for (Actor child : ((com.badlogic.gdx.scenes.scene2d.Group) a).getChildren().toArray()) {
+                if (draws(child, drawable)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Victory, then a new ability, then what was found: each opens once the game has worked through the last. */
@@ -217,7 +252,11 @@ public final class PopupScreen extends AccessScreen {
             return rows;
         }
         if (!(p instanceof PopUpAllowMenuInteractions)) {
-            return Blocks.of(p.getDisplay());
+            List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay());
+            if (p instanceof NewHostDialog) {
+                locks((NewHostDialog) p, rows);
+            }
+            return rows;
         }
         List<Actor> without = new ArrayList<Actor>();
         for (String field : new String[] {"menuButtons", "gameConsoleTable"}) {

@@ -119,6 +119,9 @@ public final class TextEcho {
         if (s.trim().isEmpty()) {
             return Loc.get("ui", "text.space");
         }
+        if (s.matches("\\*+")) {
+            return s.length() == 1 ? Loc.get("ui", "text.star") : Loc.get("ui", "text.stars", "n", s.length());
+        }
         if (s.length() == 1 && Character.isUpperCase(s.charAt(0))) {
             return Loc.get("ui", "text.capital", "letter", s);
         }

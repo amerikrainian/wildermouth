@@ -29,6 +29,8 @@ import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 import com.worldwalkergames.legacy.server.ServerContext.PublicServerParticipant;
 import com.worldwalkergames.legacy.ui.credits.GameResultsDisplay;
 import com.worldwalkergames.legacy.ui.credits.GameResultsScreen;
+import com.worldwalkergames.legacy.ui.titlescreen.NewHostDialog;
+import com.worldwalkergames.legacy.server.IConnectionToServer.ConnectionStatus;
 import com.worldwalkergames.legacy.ui.menu.RootMenuScreen;
 import com.worldwalkergames.legacy.ui.component.FancyLabel;
 import com.worldwalkergames.ui.NiceLabel;
@@ -87,7 +89,14 @@ public final class Company {
 
     private void connection(ClientContext context) {
         HostInfo host = context.getSelectedHost();
-        if (host == null || host.local) {
+        if (host == null) {
+            return;
+        }
+        if (host.local) {
+            // Setting up, then hosting: a lobby takes its time, and may not come to be.
+            told(host, context.getConnectionStatus() == ConnectionStatus.FAILED ? "mainMenu.connectionFailed"
+                    : context.account.getLoginState() == IAccountClient.LoginState.LOGGED_IN ? "mainMenu.hostingLabel"
+                            : "mainMenu.hostingSetup");
             return;
         }
         boolean in = context.account.getLoginState() == IAccountClient.LoginState.LOGGED_IN;
@@ -107,6 +116,10 @@ public final class Company {
             default:
                 key = "mainMenu.noConnection";
         }
+        told(host, key);
+    }
+
+    private void told(HostInfo host, String key) {
         if (!key.equals(status)) {
             status = key;
             events.say(EventParts.NOTICE, Actors.join(java.util.Arrays.asList(host.name, Actors.clean(Game.ui(key)))),
@@ -124,6 +137,34 @@ public final class Company {
             events.say(EventParts.NOTICE, Loc.get("ui", "player.chosen", "what", Choices.made(now)), false);
         }
         decided = now;
+    }
+
+    // ---- the games there are to join, which come in some time after they are asked for ----
+
+    private static final int COMPLETE = 60; // frames without another
+    private Object looking;
+    private int games;
+    private int still;
+
+    /** dialog: the one to join a game in, up now with its list; or null. */
+    public void lobbies(NewHostDialog dialog) {
+        if (dialog == null) {
+            looking = null;
+            return;
+        }
+        Object list = Game.field(dialog, NewHostDialog.class, "gameList");
+        com.badlogic.gdx.utils.Array<?> friends = Game.field(dialog, NewHostDialog.class, "friendLobbies");
+        com.badlogic.gdx.utils.Array<?> others = Game.field(dialog, NewHostDialog.class, "publicLobbies");
+        int now = friends.size + others.size;
+        // Asking again keeps the list and what was in it is taken out; looking is the list as it stood.
+        if (looking != list || now != games) {
+            looking = list;
+            games = now;
+            still = 0;
+        } else if (++still == COMPLETE) {
+            events.say(EventParts.NOTICE, now == 0 ? Actors.clean(Game.ui("newHost.noLobbiesFound"))
+                    : now == 1 ? Loc.get("ui", "lobby.one") : Loc.get("ui", "lobby.many", "n", now), false);
+        }
     }
 
     // ---- who is here ----
