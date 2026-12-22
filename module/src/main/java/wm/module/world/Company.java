@@ -32,6 +32,7 @@ import wm.core.loc.Loc;
 import wm.core.nav.GraphNavigator;
 import wm.module.Game;
 import wm.module.screens.Actors;
+import wm.module.screens.Choices;
 import wm.module.screens.EventParts;
 
 /**
@@ -60,6 +61,7 @@ public final class Company {
         }
         connection(context);
         roster(context);
+        choices();
         if (++frames % LOOK_EVERY == 0) {
             waits(d);
         }
@@ -96,6 +98,18 @@ public final class Company {
             events.say(EventParts.NOTICE, Actors.join(java.util.Arrays.asList(host.name, Actors.clean(Game.ui(key)))),
                     false);
         }
+    }
+
+    // ---- a choice another player made for all ----
+
+    private Object decided;
+
+    private void choices() {
+        Object now = Choices.decided();
+        if (now != null && now != decided) {
+            events.say(EventParts.NOTICE, Loc.get("ui", "player.chosen", "what", Choices.made(now)), false);
+        }
+        decided = now;
     }
 
     // ---- who is here ----
@@ -250,7 +264,7 @@ public final class Company {
     // ---- whose hero it is ----
 
     /** The other player who alone commands it, or null. */
-    static String commander(LegacyViewDependencies d, Entity e) {
+    public static String commander(LegacyViewDependencies d, Entity e) {
         Controlled c = Controlled.any(e);
         LocalPlayer me = LocalPlayer.any(d.entities);
         if (c == null || c.exclusiveControlPlayer == null || me == null || me.player == null

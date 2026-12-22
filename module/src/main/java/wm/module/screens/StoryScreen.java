@@ -195,6 +195,7 @@ public final class StoryScreen extends AccessScreen {
         vt.onActivate = new Runnable() {
             @Override
             public void run() {
+                Choices.answer();
                 Actors.click(panel.display);
             }
         };

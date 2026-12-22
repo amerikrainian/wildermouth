@@ -271,6 +271,9 @@ final class ActorNodes {
         vt.onActivate = new Runnable() {
             @Override
             public void run() {
+                if (ability != null) {
+                    Choices.answer();
+                }
                 Actors.click(a);
             }
         };
@@ -323,11 +326,24 @@ final class ActorNodes {
                 return Actors.isDisabled(a) ? Loc.get("ui", "state.unavailable") : null;
             }
         }, AnnouncementKinds.ENABLED));
+        String theirs = ability == null || ability.isControlling() ? null : commander(ability);
+        if (theirs != null) {
+            parts.add(part(Loc.get("ui", "unit.player", "who", theirs), AnnouncementKinds.ENABLED));
+        }
         vt.announcements = parts;
-        if (Actors.isDisabled(a)) {
+        if (Actors.isDisabled(a) || theirs != null) {
             vt.onActivate = null; // the game ignores the click: nothing to do, so nothing said
         }
         return vt;
+    }
+
+    // The other player whose choice it is, where the hero is theirs alone.
+    private static String commander(AbilityChoiceButton a) {
+        PromotionAbilityChoicePopup popup = Game.field(a, AbilityChoiceButton.class, "this$0");
+        LegacyViewDependencies d = Game.field(popup, PopUp.class, "dependencies");
+        PromotionAbilityChoice choice = Game.field(popup, PromotionAbilityChoicePopup.class, "promotionAbilityChoice");
+        Entity hero = d.entities.entity(choice.hero);
+        return hero == null ? null : wm.module.world.Company.commander(d, hero);
     }
 
     private static String abilityText(AbilityChoiceButton a, String label) {
