@@ -543,6 +543,71 @@ public final class Board {
         return false;
     }
 
+    // Said elsewhere: the way out, a door, and what a mystic is interfused with.
+    private static final java.util.Set<String> SAID = new java.util.HashSet<String>(java.util.Arrays.asList(
+            ESCAPE_ZONE, "INTERFUSED_ENTITY"));
+    // Laid by someone, all around them.
+    private static final java.util.Set<String> AROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "AMBUSH_TILE", "AMBUSH_TILE_ENEMY", "ATTACK_RANGE", "THREATEN", "THREATEN_SECONDARY",
+            "FRIENDLY_EFFECT_RANGE", "INSPIRATION", "SPIRITBLADE"));
+    // Where a hero can stand to use something: a catapult, a switch, a healing stone.
+    private static final java.util.Set<String> REACH = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "FRIENDLY_EFFECT_SUGGESTION", "FRIENDLY_EFFECT_SUGGESTION_SHINE"));
+    private static final java.util.Set<String> UNKNOWN = new java.util.HashSet<String>();
+
+    /**
+     * What else the game draws on a tile, explored or not: ambushes, guarded
+     * ground, traps, attacks about to land, auras. It gives these no words.
+     */
+    private void zones(List<String> parts, int x, int y) {
+        GridMapBase.GridEntry entry = map.tiles.get(x, y);
+        if (entry == null) {
+            return;
+        }
+        for (GridMapBase.RegionEntry region : entry.regions) {
+            String type = region.feedbackType;
+            if (type == null || SAID.contains(type) || "doorRegion".equals(region.region.id)) {
+                continue;
+            }
+            String said = groundName(region.region); // on explored ground this is said already
+            said = said != null ? said : zone(region, type, x, y);
+            if (said != null && !parts.contains(said)) {
+                parts.add(said);
+            }
+        }
+    }
+
+    private String zone(GridMapBase.RegionEntry region, String type, int x, int y) {
+        String id = region.region.id;
+        String what = Loc.getOrDefault("ui", "mark." + id, null);
+        boolean named = what != null;
+        what = named ? what : Loc.getOrDefault("ui", "mark." + type, null);
+        boolean reach = !named && REACH.contains(type);
+        if (what == null && !reach) {
+            if (UNKNOWN.add(type + " " + id)) {
+                wm.contracts.WmLog.info("tile marked by the game, no words for it: " + type + ", region " + id);
+            }
+            return null;
+        }
+        if (!reach && !AROUND.contains(type) && !"dismalAuraFeedbackRegion".equals(id)) {
+            return what;
+        }
+        MapLocation from = region.mapLocation;
+        if (from.has(x, y)) {
+            return null; // on the one it is around, whose own line and tooltip tell of it
+        }
+        Entity by = from.entity();
+        Spot at = spot(from);
+        String who = !seen(at.x, at.y) ? null : by.contains(Individual.class)
+                ? Actors.clean(d.gameStrings.shortName(d.entities, by)) : Units.name(d, by);
+        if (reach) {
+            return who == null ? Loc.get("ui", "board.reach") : Loc.get("ui", "board.reach_of", "who", who);
+        }
+        // With the foe named, "enemy" need not be said.
+        return who == null ? what : Loc.get("ui", "board.mark_from", "who", who, "what",
+                Loc.getOrDefault("ui", "mark_by." + (named ? id : type), what));
+    }
+
     /** The ways out open to the player's side: each a patch of tiles that touch, the lowest first. */
     public List<List<Spot>> exits() {
         LocalPlayer player = LocalPlayer.any(d.entities);
@@ -634,6 +699,7 @@ public final class Board {
         if (escape(x, y)) {
             parts.add(Loc.get("ui", "board.escape"));
         }
+        zones(parts, x, y);
         for (Mark mark : marks()) {
             if (mark.at.has(x, y)) {
                 String name = Units.name(d, mark.at.entity());
