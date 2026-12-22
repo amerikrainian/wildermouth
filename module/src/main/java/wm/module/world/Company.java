@@ -17,6 +17,7 @@ import com.worldwalkergames.legacy.control.ClientContext;
 import com.worldwalkergames.legacy.control.HostInfo;
 import com.worldwalkergames.legacy.control.IAccountClient;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
+import com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup;
 import com.worldwalkergames.legacy.game.common.RemotePlayerPresence;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
 import com.worldwalkergames.legacy.game.mission.model.Participant;
@@ -244,6 +245,8 @@ public final class Company {
 
     private static final long OWN_NANOS = 1500000000L; // so long after a key of this player's, a change is theirs
 
+    private static final int SETTLED = 30; // frames in which a page just opened still fills in
+    private int settled;
     private Object followed;
     private Map<ControlId, String> before;
 
@@ -258,13 +261,19 @@ public final class Company {
         if (now.isEmpty()) {
             return; // between two builds
         }
-        if (page.equals(followed) && before != null && nav.sinceActivated() > OWN_NANOS) {
+        settled = page.equals(followed) ? settled + 1 : 0;
+        if (settled > SETTLED && nav.sinceActivated() > OWN_NANOS) {
+            String over = null;
             for (Map.Entry<ControlId, String> line : now.entrySet()) {
                 String was = before.get(line.getKey());
                 boolean landed = was == null && line.getKey().equals(nav.focusedId()); // its landing says it
                 if (!line.getValue().isEmpty() && !line.getValue().equals(was) && !landed) {
-                    events.say(EventParts.NOTICE, line.getValue(), false);
+                    // A calamity stands over the box that cancels it.
+                    boolean box = page instanceof CalamitiesPopup && was != null && over != null;
+                    events.say(EventParts.NOTICE, box ? Actors.join(java.util.Arrays.asList(over, line.getValue()))
+                            : line.getValue(), false);
                 }
+                over = line.getValue();
             }
         }
         followed = page;
