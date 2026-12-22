@@ -324,6 +324,9 @@ final class ActorNodes {
             }
         }, AnnouncementKinds.ENABLED));
         vt.announcements = parts;
+        if (Actors.isDisabled(a)) {
+            vt.onActivate = null; // the game ignores the click: nothing to do, so nothing said
+        }
         return vt;
     }
 
