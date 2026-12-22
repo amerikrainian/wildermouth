@@ -22,6 +22,7 @@ class ScreenManagerTest {
     private final List<String> spoken = new ArrayList<String>();
     private long millis;
     private ScreenManager screens;
+    private GraphNavigator nav;
     private final Page map = new Page("Map", 1);
     private final Page story = new Page("Story", 9);
     private final Page popup = new Page("Popup", 10);
@@ -34,6 +35,7 @@ class ScreenManagerTest {
         final int layer;
         boolean active;
         boolean more;
+        boolean second;
         Object occasion = "first";
 
         Page(String name, int layer) {
@@ -93,6 +95,11 @@ class ScreenManagerTest {
             NodeVtable vt = new NodeVtable();
             vt.announcements = Arrays.asList(NodeAnnouncement.of(text + " line " + occasion));
             b.addItem(ControlId.structural(text), vt);
+            if (second) {
+                NodeVtable next = new NodeVtable();
+                next.announcements = Arrays.asList(NodeAnnouncement.of(text + " second line"));
+                b.addItem(ControlId.structural("second"), next);
+            }
         }
     }
 
@@ -105,7 +112,8 @@ class ScreenManagerTest {
                 spoken.add(cleanText);
             }
         });
-        screens = new ScreenManager(new GraphNavigator(pipeline), pipeline);
+        nav = new GraphNavigator(pipeline);
+        screens = new ScreenManager(nav, pipeline);
         screens.setClock(new LongSupplier() {
             @Override
             public long getAsLong() {
@@ -181,6 +189,37 @@ class ScreenManagerTest {
         above.active = false;
         screens.tick();
         assertEquals(Arrays.asList("Cards", "Cards line cards"), spoken);
+    }
+
+    // Popup, two lines, the second in focus, with another opened over it.
+    private Page coveredOnItsSecondLine() {
+        Page above = new Page("Confirm", 11);
+        screens.register(above);
+        popup.second = true;
+        popup.active = true;
+        screens.tick();
+        nav.onAction(wm.core.nav.NavAction.DOWN);
+        above.active = true;
+        screens.tick();
+        spoken.clear();
+        return above;
+    }
+
+    @Test
+    void aPopupReplacedWhileCoveredOpensAtItsTop() {
+        Page above = coveredOnItsSecondLine();
+        popup.occasion = "next"; // the gear found is dealt with, and the next find takes its place
+        above.active = false;
+        screens.tick();
+        assertEquals(Arrays.asList("Popup", "Popup line next"), spoken);
+    }
+
+    @Test
+    void aPopupOnlyCoveredKeepsItsPlace() {
+        Page above = coveredOnItsSecondLine();
+        above.active = false;
+        screens.tick();
+        assertEquals(Arrays.asList("Popup", "Popup second line"), spoken);
     }
 
     @Test

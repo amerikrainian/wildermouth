@@ -1,8 +1,10 @@
 package wm.core.nav;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.LongSupplier;
 
@@ -14,7 +16,8 @@ import wm.contracts.speech.SpeechPipeline;
  * are active against live game state, attach the navigator to the top one
  * (highest layer; later registration breaks ties), and let it ensure focus. A
  * screen that leaves the active set entirely drops its cursor state; a
- * covered-but-active screen keeps it and restores in place.
+ * covered-but-active screen keeps it and restores in place, unless what it
+ * reads was replaced meanwhile.
  */
 public final class ScreenManager {
     private final GraphNavigator nav;
@@ -23,6 +26,8 @@ public final class ScreenManager {
     private final Set<AccessScreen> previouslyActive = new HashSet<AccessScreen>();
     private AccessScreen current;
     private Object currentOccasion;
+    // What each active screen read when it was last the current one.
+    private final Map<AccessScreen, Object> read = new HashMap<AccessScreen, Object>();
     private boolean nameDue; // it had no name yet when it opened
 
     // The current screen has gone and has more to come: nothing is attached, and keys wait.
@@ -95,6 +100,7 @@ public final class ScreenManager {
         for (AccessScreen s : previouslyActive) {
             if (!active.contains(s)) {
                 nav.screenClosed(s);
+                read.remove(s);
             }
         }
         previouslyActive.clear();
@@ -112,7 +118,7 @@ public final class ScreenManager {
 
         Object occasion = top != null ? safeOccasion(top) : null;
         if (top != null && top == current
-                && (held || !(occasion == null ? currentOccasion == null : occasion.equals(currentOccasion)))) {
+                && (held || !same(occasion, currentOccasion))) {
             // The same screen now reads something else: closed and opened again.
             currentOccasion = occasion;
             nav.reopen(top);
@@ -123,6 +129,9 @@ public final class ScreenManager {
             currentOccasion = occasion;
             nav.handOver(top);
         } else if (top != current) {
+            if (read.containsKey(top) && !same(occasion, read.get(top))) {
+                nav.screenClosed(top); // what it read was replaced while covered: no place in it to go back to
+            }
             current = top;
             currentOccasion = occasion;
             nav.attach(top);
@@ -138,7 +147,14 @@ public final class ScreenManager {
                 announce(top);
             }
         }
+        if (current != null) {
+            read.put(current, currentOccasion);
+        }
         nav.ensureFocus();
+    }
+
+    private static boolean same(Object a, Object b) {
+        return a == null ? b == null : a.equals(b);
     }
 
     // A new screen supersedes what is being said. A quiet landing covers the returning screen's name too.
