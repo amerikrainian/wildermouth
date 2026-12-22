@@ -117,7 +117,13 @@ public final class IntervalNodes extends AccessScreen {
     public void build(GraphBuilder b) {
         Actor display = display();
         LegacyViewDependencies d = Game.field(Game.content(), Screen.class, "dependencies");
-        List<List<Blocks.Item>> rows = rest(display);
+        // The bar is drawn as one row, title and buttons; here a line each.
+        List<List<Blocks.Item>> rows = new ArrayList<List<Blocks.Item>>();
+        for (List<Blocks.Item> row : rest(display)) {
+            for (Blocks.Item item : row) {
+                rows.add(new ArrayList<Blocks.Item>(java.util.Collections.singletonList(item)));
+            }
+        }
         String title = screenName();
         while (rows.size() > 1 && !rows.get(0).get(0).control && title != null
                 && title.contains(rows.get(0).get(0).text)) {
