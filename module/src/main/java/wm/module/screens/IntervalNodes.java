@@ -68,6 +68,13 @@ public final class IntervalNodes extends AccessScreen {
         return screenName();
     }
 
+    /** On a page that tells a story the game's own keys work, as in any story: F skips, Z goes back. */
+    @Override
+    public boolean allowsTypeahead() {
+        Actor display = display();
+        return display == null || find(display, IntervalTidingsPanel.class) == null;
+    }
+
     @Override
     public boolean waitsBeneath() {
         return true;
