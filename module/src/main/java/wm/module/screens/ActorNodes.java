@@ -274,6 +274,15 @@ final class ActorNodes {
                 Actors.click(a);
             }
         };
+        final com.worldwalkergames.legacy.ui.menu.AbilitySelectionTable.SlotStack card = LegacyNodes.card(a);
+        if (card != null) {
+            vt.selected = new BooleanSupplier() {
+                @Override
+                public boolean getAsBoolean() {
+                    return card.isSelected;
+                }
+            };
+        }
         Supplier<String> value = null;
         if (a instanceof TextField) {
             value = field(vt, (TextField) a);

@@ -21,6 +21,7 @@ import com.worldwalkergames.legacy.ui.component.ColorPickerDropdown;
 import com.worldwalkergames.legacy.ui.component.ExactSlider;
 import com.worldwalkergames.legacy.ui.component.FilteredDropdown;
 import com.worldwalkergames.legacy.ui.component.SwatchGridDropdown;
+import com.worldwalkergames.legacy.ui.menu.AbilitySelectionTable.SlotStack;
 import com.worldwalkergames.legacy.ui.menu.DungeonResultsDialog;
 import com.worldwalkergames.ui.Dropdown;
 import com.worldwalkergames.ui.NiceButtonBase;
@@ -163,6 +164,17 @@ final class Blocks {
 
     private static void walk(Actor a, List<List<Item>> out) {
         if (!Actors.shown(a) || leftOut.contains(a)) {
+            return;
+        }
+        // A hero's card is its picture to click, named; the game's own, if it may be played, beside it.
+        if (a instanceof SlotStack && LegacyNodes.face((SlotStack) a) != null) {
+            SlotStack card = (SlotStack) a;
+            List<Item> row = new ArrayList<Item>();
+            row.add(new Item(LegacyNodes.face(card), true, LegacyNodes.name(card.entity)));
+            if (card.playableCheckBox != null) {
+                row.add(new Item(card.playableCheckBox, true, null));
+            }
+            out.add(row);
             return;
         }
         // A clickable panel with controls inside is a panel.

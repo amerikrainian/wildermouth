@@ -147,6 +147,9 @@ public final class PopupScreen extends AccessScreen {
             Actor tab = Game.field(p, AchievementsDialog.class, "achievementsBtn");
             return tab == null ? null : Actors.joined(tab);
         }
+        if (p instanceof com.worldwalkergames.legacy.ui.menu.LegacyPromoteDialog) {
+            return LegacyNodes.header((com.worldwalkergames.legacy.ui.menu.LegacyPromoteDialog) p, 0);
+        }
         if (p instanceof LaborsScreenPopup) {
             LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
             return Actors.clean(d.gameStrings.ui("intervalLabors.craftButton"));
@@ -612,6 +615,10 @@ public final class PopupScreen extends AccessScreen {
         }
         if (SEEN.add(p.getClass().getSimpleName())) {
             WmLog.info("popup read from its layout: " + p.getClass().getSimpleName());
+        }
+        if (p instanceof com.worldwalkergames.legacy.ui.menu.LegacyPromoteDialog
+                && LegacyNodes.emit(b, (com.worldwalkergames.legacy.ui.menu.LegacyPromoteDialog) p, nav)) {
+            return;
         }
         List<List<Blocks.Item>> rows = rows(p);
         if (p instanceof MessageBoxDialog) {

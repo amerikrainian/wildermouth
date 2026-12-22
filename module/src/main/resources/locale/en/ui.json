@@ -565,5 +565,7 @@
   "event.healed": "{who} healed {n}.",
   "event.effect": "{who} {what} {n}.",
   "event.gained": "{who} gained {what}.",
-  "event.lost_effect": "{who} lost {what}."
+  "event.lost_effect": "{who} lost {what}.",
+  "legacy.before": "Character sheet without promoting",
+  "legacy.promote": "{promote} {who}"
 }
