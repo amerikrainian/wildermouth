@@ -258,8 +258,8 @@ public final class GameKeys {
         return out;
     }
 
-    /** Its keys that get past the mod now; empty for none. */
-    public static String reaching(Keymap.Actions its) {
+    // Its keys that get past the mod now; empty for none.
+    private static String reaching(Keymap.Actions its) {
         StringBuilder out = new StringBuilder();
         for (KeyChord chord : chords(keymap().actionToShortcuts.get(its))) {
             if (input.keeps(chord) == null) {

@@ -36,7 +36,6 @@ import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 
 import wm.core.buffers.EventLog;
 import wm.core.loc.Loc;
-import wm.module.GameKeys;
 import wm.module.Game;
 import wm.module.screens.Actors;
 import wm.module.screens.BattleScreen;
@@ -227,14 +226,13 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         }
     }
 
-    // What a tip on the map can be answered with, "Investigate: Ctrl+Enter": its button is out of the cursor's reach.
+    // What a tip on the map can be answered with, "Investigate": its button is out of the cursor's reach.
     private static void offer(Actor in, List<String> lines) {
         if (in instanceof OptionButton && Game.field(in, OptionButton.class, "action")
                 == Keymap.Actions.campaign_notificationAction) {
-            String keys = GameKeys.reaching(Keymap.Actions.campaign_notificationAction);
             String label = Actors.joined(in);
-            if (label != null && !label.isEmpty() && !keys.isEmpty()) {
-                lines.add(Loc.get("ui", "help.row", "label", label, "keys", keys));
+            if (label != null && !label.isEmpty()) {
+                lines.add(label);
             }
         } else if (in instanceof com.badlogic.gdx.scenes.scene2d.Group) {
             for (Actor child : ((com.badlogic.gdx.scenes.scene2d.Group) in).getChildren().toArray()) {
