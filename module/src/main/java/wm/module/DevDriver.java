@@ -47,6 +47,7 @@ final class DevDriver {
         VERBS.put("0", 7);
         VERBS.put("pageup", 92);
         VERBS.put("pagedown", 93);
+        VERBS.put("semicolon", 74);
         VERBS.put("comma", 55);
         VERBS.put("period", 56);
         VERBS.put("leftbracket", 71);

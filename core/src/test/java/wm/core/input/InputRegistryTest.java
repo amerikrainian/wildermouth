@@ -46,13 +46,13 @@ class InputRegistryTest {
         Loc.install(Loc.FALLBACK_LANGUAGE, Collections.<String, Map<String, String>>emptyMap());
     }
 
-    private final InputAction up = InputAction.nav(NavAction.UP, "l").bind(KeyChord.of(UP, "key.up"));
-    private final InputAction regionPrev = InputAction.nav(NavAction.REGION_PREV, "l").bind(KeyChord.of(UP, "key.up").ctrl());
-    private final InputAction altUp = InputAction.of("alt.up", "l").bind(KeyChord.of(UP, "key.up").alt());
-    private final InputAction next = InputAction.nav(NavAction.NEXT_STOP, "l").bind(KeyChord.of(TAB, "key.tab"));
-    private final InputAction prev = InputAction.nav(NavAction.PREV_STOP, "l").bind(KeyChord.of(TAB, "key.tab").shift());
+    private final InputAction up = InputAction.nav(NavAction.UP, "l").bind(KeyChord.of(UP));
+    private final InputAction regionPrev = InputAction.nav(NavAction.REGION_PREV, "l").bind(KeyChord.of(UP).ctrl());
+    private final InputAction altUp = InputAction.of("alt.up", "l").bind(KeyChord.of(UP).alt());
+    private final InputAction next = InputAction.nav(NavAction.NEXT_STOP, "l").bind(KeyChord.of(TAB));
+    private final InputAction prev = InputAction.nav(NavAction.PREV_STOP, "l").bind(KeyChord.of(TAB).shift());
     private final InputAction activate = InputAction.nav(NavAction.ACTIVATE, "l")
-            .bind(KeyChord.of(ENTER, "key.enter")).alias(KeyChord.of(NUMPAD_ENTER, "key.enter"));
+            .bind(KeyChord.of(ENTER)).alias(KeyChord.of(NUMPAD_ENTER));
     private final InputAction heroGlance = InputAction.of("glance.hero", "l").bind(KeyChord.digits().ctrl());
     private final InputAction enemyGlance = InputAction.of("glance.enemy", "l").bind(KeyChord.digits().ctrl().shift());
 
@@ -104,7 +104,7 @@ class InputRegistryTest {
         // Registered family first: the order must not decide it.
         InputAction reserved = r.register(InputAction.of("reserved", "l")
                 .bind(KeyChord.digits().ctrl()).bind(KeyChord.digits().ctrl().shift()));
-        InputAction vitals = r.register(InputAction.of("glance.vitals", "l").bind(KeyChord.of(NUM_1, "key.1").ctrl()));
+        InputAction vitals = r.register(InputAction.of("glance.vitals", "l").bind(KeyChord.of(NUM_1).ctrl()));
         assertSame(vitals, r.match(NUM_1, 0, false, true, false));
         assertSame(reserved, r.match(NUM_1 + 1, 1, false, true, false));
         // More modifiers still outrank the named key: Ctrl+Shift+1 is the family's.
@@ -150,13 +150,13 @@ class InputRegistryTest {
         assertThrows(IllegalArgumentException.class, new org.junit.jupiter.api.function.Executable() {
             @Override
             public void execute() {
-                r.register(InputAction.of("other", "l").bind(KeyChord.of(TAB, "key.tab").shift()));
+                r.register(InputAction.of("other", "l").bind(KeyChord.of(TAB).shift()));
             }
         });
         assertThrows(IllegalArgumentException.class, new org.junit.jupiter.api.function.Executable() {
             @Override
             public void execute() {
-                r.register(InputAction.of("glance.hero", "l").bind(KeyChord.of(BACKSPACE, "key.tab")));
+                r.register(InputAction.of("glance.hero", "l").bind(KeyChord.of(BACKSPACE)));
             }
         });
     }

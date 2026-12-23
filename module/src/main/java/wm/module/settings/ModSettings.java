@@ -17,6 +17,7 @@ import wm.core.settings.BoolSetting;
 import wm.core.settings.CategorySetting;
 import wm.core.settings.Setting;
 import wm.core.settings.Settings;
+import wm.core.settings.StringSetting;
 
 /**
  * The mod's settings: the tree the menu shows, kept in
@@ -35,6 +36,8 @@ public final class ModSettings {
     public final BoolSetting checkUpdates;
     public final BoolSetting snapToPoints;
     public final RoadSettings road;
+    /** The keys the player changed, as KeyBindings writes them. */
+    public final StringSetting keys;
 
     private ModSettings() {
         CategorySetting root = new CategorySetting("settings", Setting.loc("menu.settings"));
@@ -43,6 +46,8 @@ public final class ModSettings {
         checkUpdates = general.add(new BoolSetting("check_updates", Setting.loc("settings.check_updates"), true));
         snapToPoints = general.add(new BoolSetting("snap_to_points", Setting.loc("settings.snap_to_points"), true));
         road = new RoadSettings(root);
+        keys = root.add(new StringSetting("keys", Setting.loc("menu.keys"), ""));
+        keys.hidden = true;
         announcements = new Announcements(root);
         Readouts.declare(announcements);
         settings = new Settings(root);

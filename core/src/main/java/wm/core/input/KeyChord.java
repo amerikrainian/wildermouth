@@ -15,35 +15,37 @@ public final class KeyChord {
     public final boolean shift;
     public final boolean ctrl;
     public final boolean alt;
-    private final String nameKey;
 
-    private KeyChord(int keycode, boolean shift, boolean ctrl, boolean alt, String nameKey) {
+    private KeyChord(int keycode, boolean shift, boolean ctrl, boolean alt) {
         this.keycode = keycode;
         this.shift = shift;
         this.ctrl = ctrl;
         this.alt = alt;
-        this.nameKey = nameKey;
     }
 
-    /** nameKey: the key's spoken name in the "ui" table ("key.up"). */
-    public static KeyChord of(int keycode, String nameKey) {
-        return new KeyChord(keycode, false, false, false, nameKey);
+    public static KeyChord of(int keycode) {
+        return new KeyChord(keycode, false, false, false);
+    }
+
+    /** One as pressed, with the modifiers held. */
+    public static KeyChord of(int keycode, boolean shift, boolean ctrl, boolean alt) {
+        return new KeyChord(keycode, shift, ctrl, alt);
     }
 
     public static KeyChord digits() {
-        return new KeyChord(DIGITS, false, false, false, null);
+        return new KeyChord(DIGITS, false, false, false);
     }
 
     public KeyChord shift() {
-        return new KeyChord(keycode, true, ctrl, alt, nameKey);
+        return new KeyChord(keycode, true, ctrl, alt);
     }
 
     public KeyChord ctrl() {
-        return new KeyChord(keycode, shift, true, alt, nameKey);
+        return new KeyChord(keycode, shift, true, alt);
     }
 
     public KeyChord alt() {
-        return new KeyChord(keycode, shift, ctrl, true, nameKey);
+        return new KeyChord(keycode, shift, ctrl, true);
     }
 
     public boolean isDigits() {
@@ -71,6 +73,40 @@ public final class KeyChord {
         return isDigits() ? pressedDigit >= 0 : keycode == pressedKeycode;
     }
 
+    /** Whether exactly the modifiers it asks for are held. */
+    boolean exactly(boolean shiftHeld, boolean ctrlHeld, boolean altHeld) {
+        return shift == shiftHeld && ctrl == ctrlHeld && alt == altHeld;
+    }
+
+    /** Whether a press of the other is answered by this one too, unless something asks for its modifiers. */
+    public boolean covers(KeyChord other) {
+        return matches(other.keycode, -1, other.shift, other.ctrl, other.alt);
+    }
+
+    /** "ctrl+shift+72": as it is saved. */
+    String save() {
+        return (ctrl ? "ctrl+" : "") + (alt ? "alt+" : "") + (shift ? "shift+" : "") + keycode;
+    }
+
+    /** One as saved, or null for what is none. */
+    static KeyChord parse(String saved) {
+        boolean shift = false;
+        boolean ctrl = false;
+        boolean alt = false;
+        String[] parts = saved.split("\\+");
+        for (int i = 0; i < parts.length - 1; i++) {
+            shift |= parts[i].equals("shift");
+            ctrl |= parts[i].equals("ctrl");
+            alt |= parts[i].equals("alt");
+        }
+        try {
+            int code = Integer.parseInt(parts[parts.length - 1]);
+            return code > 0 ? new KeyChord(code, shift, ctrl, alt) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     boolean sameChord(KeyChord other) {
         return keycode == other.keycode && shift == other.shift && ctrl == other.ctrl && alt == other.alt;
     }
@@ -83,7 +119,7 @@ public final class KeyChord {
 
     /** The chord as spoken: "Ctrl+Shift+1 to 5", "Shift+Tab". */
     public String display(int digitCount) {
-        String name = isDigits() ? digitsName(digitCount) : Loc.get("ui", nameKey);
+        String name = isDigits() ? digitsName(digitCount) : KeyNames.say(keycode);
         if (shift) {
             name = Loc.get("ui", "key.shift", "key", name);
         }

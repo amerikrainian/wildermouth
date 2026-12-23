@@ -31,7 +31,7 @@ import wm.module.ModVersion;
 import wm.module.settings.ModSettings;
 
 /**
- * The mod's menu (Ctrl+Shift+M anywhere): a hub — the settings, the change
+ * The mod's menu (Ctrl+Shift+M anywhere): a hub — the settings, the keys, the change
  * log, the latest release — and the settings tree under it, one page per
  * category. Enter opens a page; Escape or Backspace goes back one page, and
  * from the hub closes the menu. A page of a readout's parts lists one row per
@@ -45,14 +45,16 @@ public final class ModMenuScreen extends AccessScreen {
 
     private final HostServices host;
     private final GraphNavigator nav;
+    private final KeysScreen keys;
 
     private boolean open;
     // The pages opened from the hub, outermost first; empty = the hub.
     private final List<CategorySetting> pages = new ArrayList<CategorySetting>();
 
-    public ModMenuScreen(HostServices host, GraphNavigator nav) {
+    public ModMenuScreen(HostServices host, GraphNavigator nav, KeysScreen keys) {
         this.host = host;
         this.nav = nav;
+        this.keys = keys;
     }
 
     public void toggle() {
@@ -142,6 +144,13 @@ public final class ModMenuScreen extends AccessScreen {
                     @Override
                     public void run() {
                         openPage(ModSettings.get().settings.root);
+                    }
+                });
+        button(b, ControlId.structural(CompositeKey.of("menu", "hub", "keys")), Setting.loc("menu.keys"),
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        keys.open();
                     }
                 });
         button(b, ControlId.structural(CompositeKey.of("menu", "hub", "changelog")), Setting.loc("menu.changelog"),

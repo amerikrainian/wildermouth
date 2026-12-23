@@ -1,12 +1,17 @@
 package wm.core.input;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 import wm.contracts.WmLog;
+import wm.core.loc.Loc;
 import wm.core.nav.NavAction;
 
 /**
@@ -34,7 +39,12 @@ public final class InputAction {
     private boolean overOverlay;
     private boolean unlisted;
     private boolean yieldsToGame;
-    private NavAction elsewhere;
+    private boolean exact;
+    private boolean fixed;
+    private boolean kept;
+    private Set<Place> places = EnumSet.allOf(Place.class);
+    private String group;
+    private Supplier<String> name;
     private BooleanSupplier otherwise;
     private String otherLabelKey;
 
@@ -70,9 +80,74 @@ public final class InputAction {
         return this;
     }
 
-    /** The key of its label in the "ui" table, as things stand. */
+    /** A label of its own making, in place of one from the "ui" table. */
+    public InputAction named(Supplier<String> says) {
+        name = says;
+        return this;
+    }
+
+    /** What it does, as things stand. */
     public String label() {
-        return otherwise != null && otherwise.getAsBoolean() ? otherLabelKey : labelKey;
+        return otherwise != null && otherwise.getAsBoolean() ? Loc.get("ui", otherLabelKey) : title();
+    }
+
+    /** What it does, wherever the player is: its name among the keys to change. */
+    public String title() {
+        return name != null ? name.get() : Loc.get("ui", labelKey);
+    }
+
+    /** The only places it can act in; without this, everywhere. */
+    public InputAction at(Place first, Place... more) {
+        places = EnumSet.of(first, more);
+        return this;
+    }
+
+    public Set<Place> places() {
+        return Collections.unmodifiableSet(places);
+    }
+
+    boolean meets(InputAction other) {
+        return !Collections.disjoint(places, other.places);
+    }
+
+    /** The group it is listed in among the keys to change: a label in the "ui" table. */
+    public InputAction group(String key) {
+        group = key;
+        return this;
+    }
+
+    public String group() {
+        return group;
+    }
+
+    /** Held modifiers it does not ask for make it another key, not this one. */
+    public InputAction exact() {
+        exact = true;
+        return this;
+    }
+
+    public boolean isExact() {
+        return exact;
+    }
+
+    /** Its keys cannot be changed. */
+    public InputAction fixed() {
+        fixed = true;
+        return this;
+    }
+
+    public boolean isFixed() {
+        return fixed;
+    }
+
+    /** Always has a key: without one there is no way back to the menu that gives it one. */
+    public InputAction kept() {
+        kept = true;
+        return this;
+    }
+
+    public boolean isKept() {
+        return kept;
     }
 
     /** The handler; its argument is the digit's index for a digits chord, else -1. */
@@ -99,16 +174,6 @@ public final class InputAction {
     public InputAction yieldsToGame() {
         yieldsToGame = true;
         return this;
-    }
-
-    /** Where the key does not apply, the press is this one: Shift+Up is Up wherever it has no meaning of its own. */
-    public InputAction elsewhere(NavAction plain) {
-        elsewhere = plain;
-        return this;
-    }
-
-    public NavAction elsewhere() {
-        return elsewhere;
     }
 
     public boolean isYieldingToGame() {
@@ -169,6 +234,30 @@ public final class InputAction {
 
     public void perform(int digit) {
         handler.accept(digit);
+    }
+
+    /** The bound chords, aliases left out. */
+    public List<KeyChord> chords() {
+        return Collections.unmodifiableList(chords);
+    }
+
+    void setChords(List<KeyChord> now) {
+        List<KeyChord> copy = new ArrayList<KeyChord>(now);
+        chords.clear();
+        chords.addAll(copy);
+    }
+
+    List<KeyChord> aliases() {
+        return aliases;
+    }
+
+    boolean has(KeyChord chord) {
+        for (KeyChord mine : allChords()) {
+            if (mine.sameChord(chord)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     List<KeyChord> allChords() {

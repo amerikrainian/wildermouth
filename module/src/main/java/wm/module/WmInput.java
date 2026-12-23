@@ -6,11 +6,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
+import wm.core.input.KeyNames;
 import wm.core.nav.GraphNavigator;
+import wm.core.nav.NavAction;
 import wm.core.nav.ScreenManager;
 import wm.core.text.TextEcho;
 import wm.core.text.CaretMove;
 import wm.module.screens.HelpScreen;
+import wm.module.screens.KeysScreen;
 
 /**
  * The mod's InputProcessor, kept at the HEAD of the game's InputMultiplexer
@@ -24,15 +27,19 @@ import wm.module.screens.HelpScreen;
  * ({@code AccessScreen.onCancel}).
  */
 final class WmInput implements InputProcessor {
+    private static final int SPACE = 62;
+
     private final ScreenManager screens;
     private final GraphNavigator nav;
     private final HelpScreen help;
+    private final KeysScreen capture;
     private final InputRegistry keys;
 
-    WmInput(ScreenManager screens, GraphNavigator nav, HelpScreen help, InputRegistry keys) {
+    WmInput(ScreenManager screens, GraphNavigator nav, HelpScreen help, KeysScreen capture, InputRegistry keys) {
         this.screens = screens;
         this.nav = nav;
         this.help = help;
+        this.capture = capture;
         this.keys = keys;
     }
 
@@ -58,6 +65,9 @@ final class WmInput implements InputProcessor {
         fieldAtPress = focusedField();
     }
 
+    // The key whose press was taken whole: what it types, now or held on, is no search.
+    private int taken = -1;
+
     @Override
     public boolean keyDown(int keycode) {
         pressStarts();
@@ -69,6 +79,13 @@ final class WmInput implements InputProcessor {
 
     /** A key press with its modifier state given (the dev driver fakes held modifiers here). */
     boolean key(int keycode, boolean shift, boolean ctrl, boolean alt) {
+        taken = -1;
+        if (capture.capturing()) {
+            taken = keycode;
+            help.keyPressed();
+            capture.take(keycode, shift, ctrl, alt);
+            return true;
+        }
         // Up, Down, Tab and Enter leave the field (and Escape the dialog) as on any control;
         // everything else is the field's.
         boolean leaves = keycode == 19 || keycode == 20 || keycode == 61 || keycode == 111;
@@ -85,14 +102,29 @@ final class WmInput implements InputProcessor {
                 return false;
             }
         }
-        // A letter is type-ahead's where the screen has it, and must not fire a hotkey of the game's as well.
-        if (!ctrl && !alt && keycode >= 29 && keycode <= 54 && screens.ownsKeyboard()
+        // Where the screen has type-ahead a letter is the search's while there is one, then its own action's, then
+        // starts a search; it must not fire a hotkey of the game's as well.
+        if (!ctrl && !alt && (KeyNames.isLetter(keycode) || keycode == SPACE) && screens.ownsKeyboard()
                 && screens.current().allowsTypeahead()) {
-            help.keyPressed();
-            return true;
+            InputAction own = nav.searchActive() ? null : keys.matchExactly(keycode, shift, false, false);
+            if (own != null && (own.nav != null || own.worksOverOverlay() || !screens.current().exclusive())) {
+                taken = keycode;
+                run(own, -1);
+                return true;
+            }
+            if (keycode != SPACE || nav.searchActive() && keys.matchExactly(keycode, shift, false, false) != null) {
+                help.keyPressed();
+                return true;
+            }
         }
         int digit = digitOf(keycode);
-        return run(keys.match(keycode, digit, shift, ctrl, alt), digit);
+        InputAction action = keys.match(keycode, digit, shift, ctrl, alt);
+        if (leaves && focusedField() != null && nav.focusedTextField() && (action == null || !action.isAvailable())) {
+            // The way out of a field stays, whatever keys the player moves about by.
+            action = keys.find("nav." + (keycode == 19 ? NavAction.UP : keycode == 20 ? NavAction.DOWN
+                    : keycode == 111 ? NavAction.CANCEL : shift ? NavAction.PREV_STOP : NavAction.NEXT_STOP).name());
+        }
+        return run(action, digit);
     }
 
     // The caret on to the next word's first letter, and the selection with it. The fields are set as the game's own
@@ -149,9 +181,6 @@ final class WmInput implements InputProcessor {
         boolean owns = screens.ownsKeyboard();
         // An overlay of the mod's own keeps every key from the game beneath.
         boolean exclusive = owns && screens.current().exclusive();
-        if (action != null && action.elsewhere() != null && !action.isAvailable()) {
-            action = keys.find("nav." + action.elsewhere().name());
-        }
         if (action == null) {
             return exclusive;
         }
@@ -184,6 +213,9 @@ final class WmInput implements InputProcessor {
 
     @Override
     public boolean keyTyped(char character) {
+        if (taken >= 0) {
+            return true;
+        }
         Object field = focusedField();
         if (field != null && nav.focusedTextField()) {
             // Typed into the field, unless the press that opened it typed it.
@@ -202,6 +234,9 @@ final class WmInput implements InputProcessor {
 
     @Override
     public boolean keyUp(int keycode) {
+        if (keycode == taken) {
+            taken = -1;
+        }
         return false;
     }
 

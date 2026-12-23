@@ -1,5 +1,7 @@
 package wm.module;
 
+import java.util.function.Consumer;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
@@ -9,6 +11,8 @@ import wm.contracts.ModModule;
 import wm.contracts.WmLog;
 import wm.core.buffers.EventLog;
 import wm.core.input.InputRegistry;
+import wm.core.input.KeyBindings;
+import wm.core.input.KeyNames;
 import wm.core.loc.Loc;
 import wm.core.nav.GraphDefaults;
 import wm.core.nav.GraphNavigator;
@@ -18,6 +22,7 @@ import wm.module.screens.BattleScreen;
 import wm.module.screens.DropdownScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.IntervalNodes;
+import wm.module.screens.KeysScreen;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PopupScreen;
@@ -80,7 +85,9 @@ public class WmModule implements ModModule {
             screens.register(new PopupScreen(level, nav));
         }
         screens.register(new StoryScreen(nav, events));
-        ModMenuScreen menu = new ModMenuScreen(h, nav);
+        KeysScreen keysMenu = new KeysScreen(h, nav);
+        screens.register(keysMenu);
+        ModMenuScreen menu = new ModMenuScreen(h, nav, keysMenu);
         screens.register(menu);
         dropdown = new DropdownScreen(h, nav);
         screens.register(dropdown);
@@ -91,7 +98,15 @@ public class WmModule implements ModModule {
         buffers = new Buffers(nav, events, h.speech());
         InputRegistry keys = WmKeys.build(help, menu, nav, buffers, battle, overland, road);
         help.setKeys(keys);
-        input = new WmInput(screens, nav, help, keys);
+        overland.setKeys(keys);
+        KeyNames.setLayout(GameKeys.LAYOUT);
+        keysMenu.setKeys(new KeyBindings(keys, settings.keys.get(), new Consumer<String>() {
+            @Override
+            public void accept(String changed) {
+                ModSettings.get().keys.set(changed);
+            }
+        }));
+        input = new WmInput(screens, nav, help, keysMenu, keys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
         if (h.generation() > 1) {
             greeted = true;

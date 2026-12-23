@@ -6,7 +6,6 @@ import java.util.List;
 import wm.contracts.WmLog;
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
-import wm.core.loc.Loc;
 
 /**
  * The keys that would do something right now, for the attached screen and the
@@ -62,7 +61,7 @@ public final class KeyHelp {
             }
         }
         for (final InputAction action : registry.actions()) {
-            if (action.isUnlisted()) {
+            if (action.isUnlisted() || action.chords().isEmpty()) {
                 continue;
             }
             if (action.nav != null) {
@@ -93,6 +92,6 @@ public final class KeyHelp {
     }
 
     private static Entry entry(InputAction action, Runnable run) {
-        return new Entry(action.id, Loc.get("ui", action.label()), action.keysDisplay(), run);
+        return new Entry(action.id, action.label(), action.keysDisplay(), run);
     }
 }

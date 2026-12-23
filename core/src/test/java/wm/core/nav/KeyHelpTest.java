@@ -34,7 +34,7 @@ class KeyHelpTest {
         Map<String, String> ui = new HashMap<String, String>();
         for (NavAction a : NavAction.values()) {
             ui.put("help.nav." + a.name(), "do " + a.name());
-            ui.put("key." + a.name(), "key " + a.name());
+            ui.put("key.other", "key {n}");
         }
         ui.put("key.digits", "1 to {n}");
         ui.put("key.shift", "Shift+{key}");
@@ -58,13 +58,13 @@ class KeyHelpTest {
     // fight, an always-on key, and the help's own key, which stays unlisted.
     private InputRegistry registry() {
         InputRegistry r = new InputRegistry();
-        r.register(InputAction.of("help", "help.title").bind(KeyChord.of(131, "key.f1")).unlisted()
+        r.register(InputAction.of("help", "help.title").bind(KeyChord.of(131)).unlisted()
                 .handle(new java.util.function.IntConsumer() {
                     @Override
                     public void accept(int digit) {
                     }
                 }));
-        r.register(InputAction.of("mute", "help.mute").bind(KeyChord.of(41, "key.m"))
+        r.register(InputAction.of("mute", "help.mute").bind(KeyChord.of(41))
                 .handle(new java.util.function.IntConsumer() {
                     @Override
                     public void accept(int digit) {
@@ -77,7 +77,7 @@ class KeyHelpTest {
             NavAction.END, NavAction.REGION_PREV, NavAction.REGION_NEXT,
         };
         for (NavAction a : order) {
-            r.register(InputAction.nav(a, "help.nav." + a.name()).bind(KeyChord.of(200 + a.ordinal(), "key." + a.name())));
+            r.register(InputAction.nav(a, "help.nav." + a.name()).bind(KeyChord.of(200 + a.ordinal())));
         }
         r.register(InputAction.of("glance", "help.glance").bind(KeyChord.digits().ctrl())
                 .when(new java.util.function.BooleanSupplier() {
@@ -201,7 +201,7 @@ class KeyHelpTest {
         assertEquals("roll dice", listed.get(0).label);
         assertEquals("R", listed.get(0).keys);
         assertEquals("do DOWN", listed.get(4).label);
-        assertEquals("key DOWN", listed.get(4).keys);
+        assertEquals("key " + (200 + NavAction.DOWN.ordinal()), listed.get(4).keys);
         // A digits family reads as its range and has nothing single to run.
         assertEquals("Ctrl+1 to 5", listed.get(2).keys);
         assertNull(listed.get(2).run);

@@ -35,6 +35,7 @@ import wm.core.graph.GraphBuilder;
 import wm.core.graph.GraphDir;
 import wm.core.graph.NodeAnnouncement;
 import wm.core.graph.NodeVtable;
+import wm.core.input.InputRegistry;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
@@ -58,8 +59,7 @@ import wm.module.world.VirtualPad;
 public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private static final Object MAP = "map";
     private static final Object CHOICE = "ways";
-    /** The key for each of the eight ways, clockwise from north. */
-    public static final String[] KEYS = {"w", "e", "d", "c", "x", "z", "a", "q"};
+    private InputRegistry keys;
 
     private final GraphNavigator nav;
     private final VirtualPad pad;
@@ -76,6 +76,16 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         this.nav = nav;
         this.pad = pad;
         this.abilities = new AbilityNodes(nav);
+    }
+
+    /** The key action that goes one of the eight ways, clockwise from north, or to the border there. */
+    public static String keyId(int eighth, boolean border) {
+        return (border ? "map.border." : "map.") + wm.core.nav.Compass.name(eighth, 8);
+    }
+
+    /** The key table, for the keys it offers. */
+    public void setKeys(InputRegistry keys) {
+        this.keys = keys;
     }
 
     /** The campaign map's dependencies, or null anywhere else. */
@@ -270,7 +280,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     public List<KeyOffer> keys() {
         List<KeyOffer> out = new ArrayList<KeyOffer>();
         final LegacyViewDependencies d = campaign();
-        for (int i = 0; i < KEYS.length; i++) {
+        for (int i = 0; i < 8; i++) {
             for (final boolean border : new boolean[] {false, true}) {
                 final int eighth = i;
                 List<String> names = new ArrayList<String>();
@@ -281,13 +291,12 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 while (names.remove(null)) {
                     continue;
                 }
-                if (names.isEmpty()) {
+                String key = keys.find(keyId(i, border)).keysDisplay();
+                if (names.isEmpty() || key.isEmpty()) {
                     continue;
                 }
                 names.add(0, Lands.eighthName(i));
-                String key = Loc.get("ui", "key." + KEYS[i]);
-                out.add(new KeyOffer("map." + i + border, border ? Loc.get("ui", "key.shift", "key", key) : key,
-                        Actors.join(names), new Runnable() {
+                out.add(new KeyOffer("map." + i + border, key, Actors.join(names), new Runnable() {
                             @Override
                             public void run() {
                                 step(eighth, border);
