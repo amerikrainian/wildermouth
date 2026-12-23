@@ -309,8 +309,8 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
         return out;
     }
 
-    private void road(GraphBuilder b, LegacyViewDependencies d, Dungeon.Page page) {
-        Dungeon.Node here = here(page);
+    private void road(GraphBuilder b, final LegacyViewDependencies d, final Dungeon.Page page) {
+        final Dungeon.Node here = here(page);
         if (cursorPage != page.pageIndex || !Objects.equals(cursorHere, here == null ? null : here.nodeId)) {
             if (cursorPage != page.pageIndex) {
                 marked.clear();
@@ -336,7 +336,14 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
         }
         boolean at = named(d, here);
         if (at) {
-            b.pushContext(Loc.get("ui", "road.at", "stop", Actors.join(name(d, here))));
+            b.pushContext("at", new Supplier<String>() {
+                @Override
+                public String get() {
+                    // That stop says itself that the player is there.
+                    return id(page, here).equals(nav.focusedId()) ? null
+                            : Loc.get("ui", "road.at", "stop", Actors.join(name(d, here)));
+                }
+            });
         }
         // The choice is a group of its own, said again on coming back to it from the stop the player is on.
         if (open.size() > 1) {

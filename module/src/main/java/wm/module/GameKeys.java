@@ -258,7 +258,8 @@ public final class GameKeys {
         return out;
     }
 
-    private static String reaching(Keymap.Actions its) {
+    /** Its keys that get past the mod now; empty for none. */
+    public static String reaching(Keymap.Actions its) {
         StringBuilder out = new StringBuilder();
         for (KeyChord chord : chords(keymap().actionToShortcuts.get(its))) {
             if (input.keeps(chord) == null) {
@@ -277,13 +278,15 @@ public final class GameKeys {
         LegacyViewDependencies d = Game.dependencies();
         if (top != null) {
             out.add(top instanceof PopUp ? Game.<InputActionBus>field(top, PopUp.class, "actionBus") : null);
-        } else if (d != null && d.entities != null && InputActionBus.in(d.entities) != null) {
-            out.add(InputActionBus.in(d.entities));
         } else if (screen != null) {
+            // Where a screen has one of its own, as the Omenroad's, its keys go to that alone.
             for (java.lang.reflect.Field f : screen.getClass().getDeclaredFields()) {
                 if (f.getType() == InputActionBus.class) {
                     out.add(Game.<InputActionBus>field(screen, screen.getClass(), f.getName()));
                 }
+            }
+            if (out.isEmpty() && d != null && d.entities != null) {
+                out.add(InputActionBus.in(d.entities));
             }
         }
         InputProcessor proc = Gdx.input.getInputProcessor();
