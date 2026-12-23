@@ -399,8 +399,9 @@ final class LegacyNodes {
             return;
         }
         b.startRow();
-        b.addItem(ControlId.structural(CompositeKey.of("campaign", n)),
-                sheet(face, what.isEmpty() ? name(card.entity) : Actors.join(what), null));
+        NodeVtable then = sheet(face, what.isEmpty() ? name(card.entity) : Actors.join(what), null);
+        then.subject = card.entity;
+        b.addItem(ControlId.structural(CompositeKey.of("campaign", n)), then);
         for (int i = 0; i < others.size(); i++) {
             b.addItem(ControlId.structural(CompositeKey.of("other", n, i)), ActorNodes.control(others.get(i),
                     ActorNodes.portrait((EntityCoin) others.get(i))));

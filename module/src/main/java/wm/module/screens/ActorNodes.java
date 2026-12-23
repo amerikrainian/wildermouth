@@ -73,6 +73,14 @@ final class ActorNodes {
         this.scope = scope;
     }
 
+    private Object subject;
+
+    /** What these controls are about, for those that draw nothing themselves. */
+    ActorNodes about(Object what) {
+        subject = what;
+        return this;
+    }
+
     void emit(Actor root) {
         emit(Blocks.of(root));
     }
@@ -85,6 +93,7 @@ final class ActorNodes {
             for (Blocks.Item item : row) {
                 String name = name(item);
                 NodeVtable vt = node(item, name);
+                vt.subject = subject != null ? subject : vt.subject;
                 ids.add(id(item.actor, name));
                 nodes.add(vt);
                 buttons &= vt.controlType == ControlTypes.BUTTON;
@@ -125,6 +134,7 @@ final class ActorNodes {
     void emit(Blocks.Item item) {
         String name = name(item);
         NodeVtable vt = node(item, name);
+        vt.subject = subject != null ? subject : vt.subject;
         if (chosen != null && vt.controlType == ControlTypes.CHOICE && vt.onActivate != null && vt.selected != null) {
             // Landing on a choice opens it; Enter on the one open goes on to what it shows.
             final Runnable click = vt.onActivate;
@@ -249,6 +259,12 @@ final class ActorNodes {
 
     static NodeVtable control(final Actor a, String name) {
         final NodeVtable vt = new NodeVtable();
+        vt.subject = new Supplier<Object>() {
+            @Override
+            public Object get() {
+                return Looks.within(a);
+            }
+        };
         // A list with no name drawn is known by what it stands at: "All Classes, dropdown".
         boolean list = a instanceof Dropdown || a instanceof FilteredDropdown;
         final String label = name != null ? name : list ? null

@@ -199,7 +199,7 @@ final class NewGameNodes {
             b.addItem(ControlId.structural("recruit" + index), vt);
         }
         // Reroll, class, pick from the legacy: the widgets under the portrait.
-        ActorNodes nodes = new ActorNodes(b, "recruit" + index);
+        ActorNodes nodes = new ActorNodes(b, "recruit" + index).about(hero);
         // Who is to play the hero stands over the portrait, unnamed.
         for (Actor beside : slot.getParent().getChildren().toArray()) {
             if (beside instanceof com.worldwalkergames.ui.Dropdown) {

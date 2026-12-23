@@ -67,7 +67,7 @@ final class WorkshopNodes {
             Integer column = slot(at, "heroSlotNumber");
             b.addItem(ControlId.structural(CompositeKey.of("slot", hero.toString(), column)),
                     heroSlot(d, button, column, WorkshopNodes.<com.worldwalkergames.legacy.game.model.item.Item>slot(
-                            at, "item"), d.entities.entity(hero)));
+                            at, "item")));
         }
         if (row != null) {
             b.endRow();
@@ -96,7 +96,7 @@ final class WorkshopNodes {
     }
 
     private NodeVtable heroSlot(final LegacyViewDependencies d, final OptionButton<?> button, int column,
-            com.worldwalkergames.legacy.game.model.item.Item item, com.worldwalkergames.engine.Entity hero) {
+            com.worldwalkergames.legacy.game.model.item.Item item) {
         List<String> said = new ArrayList<String>();
         said.add(Loc.get("ui", "labors.slot" + column));
         if (item == null) {
@@ -106,7 +106,7 @@ final class WorkshopNodes {
             said.add(Actors.clean(d.gameStrings.itemTier(item)));
         }
         NodeVtable vt = ActorNodes.control(button, Actors.join(said));
-        vt.subject = item != null ? item : hero;
+        vt.subject = item != null ? item : Looks.NOTHING;
         vt.controlType = ControlTypes.BUTTON;
         vt.selected = checked(button);
         vt.onActivate = new Runnable() {

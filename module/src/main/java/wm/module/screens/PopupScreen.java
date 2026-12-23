@@ -318,6 +318,19 @@ public final class PopupScreen extends AccessScreen {
         return said.isEmpty() ? null : Actors.join(said);
     }
 
+    private static List<Item> found(RewardCeremonyPopup p) {
+        LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
+        RewardCeremony ceremony = Game.field(p, RewardCeremonyPopup.class, "rewardCeremony");
+        List<Item> out = new ArrayList<Item>();
+        for (int i = 0; ceremony.gearIds != null && i < ceremony.gearIds.size; i++) {
+            Item item = Item.byId(d.entities, ceremony.gearIds.get(i));
+            if (item != null) {
+                out.add(item);
+            }
+        }
+        return out;
+    }
+
     // Drawn as a chest bursting open: what was in it, gear by name and tier, materials by amount.
     private static String rewards(RewardCeremonyPopup p) {
         LegacyViewDependencies d = Game.field(p, PopUp.class, "dependencies");
@@ -545,6 +558,13 @@ public final class PopupScreen extends AccessScreen {
         };
     }
 
+    // The new gear as it is shown: on the one who claims it, in their colours.
+    private static Object claimed(IPopUp p) {
+        Item item = Game.field(p, p.getClass(), "proposedItem");
+        Entity owner = Game.field(p, p.getClass(), "owner");
+        return item == null || owner == null ? item : new Looks.Kind(item.itemId, owner);
+    }
+
     private static void line(GraphBuilder b, Object key, String said, List<String> details, Object subject) {
         NodeVtable vt = new NodeVtable();
         vt.controlType = wm.core.graph.ControlTypes.TEXT;
@@ -635,7 +655,7 @@ public final class PopupScreen extends AccessScreen {
             }
         }
         line(b, "new", described(rows.subList(now, stats < 0 ? controls : stats), said, true), rest,
-                Game.field(p, p.getClass(), "proposedItem"));
+                claimed(p));
         rows.subList(0, controls).clear();
     }
 
@@ -700,6 +720,7 @@ public final class PopupScreen extends AccessScreen {
             vt.controlType = wm.core.graph.ControlTypes.TEXT;
             vt.announcements = java.util.Arrays.asList(ActorNodes.part(rewards((RewardCeremonyPopup) p),
                     wm.core.graph.AnnouncementKinds.LABEL));
+            vt.subject = found((RewardCeremonyPopup) p);
             final IPopUp ceremony = p;
             vt.onActivate = new Runnable() {
                 @Override

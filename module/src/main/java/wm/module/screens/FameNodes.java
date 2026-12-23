@@ -47,13 +47,19 @@ final class FameNodes {
                 said.add(Actors.clean(earned.size == 1 ? Game.ui("dungeonModeAchievements.heroesQualifiedSingular")
                         : Game.ui("dungeonModeAchievements.heroesQualified", String.valueOf(earned.size))));
             }
-            b.addItem(id("frame", i), node(said, tip.subList(named, tip.size()), earned.size > 0 ? frame : null));
+            NodeVtable vt = node(said, tip.subList(named, tip.size()), earned.size > 0 ? frame : null);
+            vt.subject = Game.field(frame, frame.getClass(), "legacyEntity");
+            b.addItem(id("frame", i), vt);
         }
         Array<?> trophies = Game.field(hall, hall.getClass(), "bossTrinkets");
         for (int i = 0; i < trophies.size; i++) {
             Actor trophy = (Actor) trophies.get(i);
             if (trophy.isVisible()) {
-                b.addItem(id("trophy", i), node(Actors.tooltip(trophy), new ArrayList<String>(), null));
+                NodeVtable vt = node(Actors.tooltip(trophy), new ArrayList<String>(), null);
+                Object what = Game.field(trophy, trophy.getClass(), "bossTrinket");
+                String item = what == null ? null : Game.<String>field(what, what.getClass(), "itemId");
+                vt.subject = item == null ? null : new Looks.Kind(item, null);
+                b.addItem(id("trophy", i), vt);
             }
         }
         for (int peril : new int[] {1, 5, 10, 15, 20}) {

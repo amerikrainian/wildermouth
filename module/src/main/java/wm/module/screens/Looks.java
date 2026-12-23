@@ -57,6 +57,9 @@ public final class Looks {
     private static final String TABLE = "looks";
     private static final Set<String> UNTOLD = new HashSet<String>();
 
+    /** The subject of an empty slot: not whatever else the screen is about. */
+    static final Object NOTHING = new Object();
+
     /** An item by its kind, on whoever would have it: one not made yet. */
     static final class Kind {
         final String id;
@@ -84,7 +87,7 @@ public final class Looks {
         }
         Object told = node.vtable.subject;
         if (told instanceof Supplier) {
-            return ((Supplier<?>) told).get();
+            told = ((Supplier<?>) told).get();
         }
         if (told != null) {
             return told;
@@ -169,7 +172,7 @@ public final class Looks {
             for (Object one : (Iterable<?>) subject) {
                 String look = tell(one);
                 if (look != null) {
-                    String name = one instanceof Entity ? name((Entity) one) : null;
+                    String name = one instanceof Entity ? name((Entity) one) : one instanceof Item ? name((Item) one) : null;
                     said.add(name == null ? look : Loc.get("ui", "comic.says", "who", name, "text", look));
                 }
             }
@@ -204,6 +207,11 @@ public final class Looks {
     private static String name(Entity e) {
         LegacyViewDependencies d = Game.dependencies();
         return d == null ? null : Actors.clean(d.gameStrings.shortName(d.entities != null ? d.entities : e.parentCollection, e));
+    }
+
+    private static String name(Item item) {
+        LegacyViewDependencies d = Game.dependencies();
+        return d == null || d.entities == null ? null : Actors.clean(d.gameStrings.bestName(d.entities, item));
     }
 
     private static List<Entity> cast(ComicPanel panel) {
