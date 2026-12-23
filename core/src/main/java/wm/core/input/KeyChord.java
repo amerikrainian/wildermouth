@@ -107,6 +107,16 @@ public final class KeyChord {
         }
     }
 
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof KeyChord && sameChord((KeyChord) o);
+    }
+
+    @Override
+    public int hashCode() {
+        return save().hashCode();
+    }
+
     boolean sameChord(KeyChord other) {
         return keycode == other.keycode && shift == other.shift && ctrl == other.ctrl && alt == other.alt;
     }

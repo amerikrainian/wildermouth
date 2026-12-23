@@ -28,6 +28,7 @@ import com.worldwalkergames.legacy.ui.PopUp;
 import com.worldwalkergames.legacy.ui.PopUpAllowMenuInteractions;
 import com.worldwalkergames.legacy.ui.interval.IntervalLaborsPanel;
 import com.worldwalkergames.legacy.ui.menu.AchievementsDialog;
+import com.worldwalkergames.legacy.ui.menu.OptionsDialog;
 import com.worldwalkergames.legacy.ui.menu.PatchNotesDialog;
 import com.worldwalkergames.legacy.ui.menu.SaveLoadDialog;
 import com.worldwalkergames.legacy.ui.titlescreen.NewHostDialog;
@@ -56,10 +57,12 @@ public final class PopupScreen extends AccessScreen {
     private final int level;
 
     private final wm.core.nav.GraphNavigator nav;
+    private final KeysScreen keys;
     private final WorkshopNodes workshop;
 
-    public PopupScreen(int level, wm.core.nav.GraphNavigator nav) {
+    public PopupScreen(int level, wm.core.nav.GraphNavigator nav, KeysScreen keys) {
         this.nav = nav;
+        this.keys = keys;
         this.workshop = new WorkshopNodes(nav);
         this.level = level;
     }
@@ -172,6 +175,15 @@ public final class PopupScreen extends AccessScreen {
         return true;
     }
 
+    /** Escape stays the game's, once what its Cancel would leave changed is put back. */
+    @Override
+    public boolean onCancel() {
+        if (popup() instanceof OptionsDialog) {
+            OptionKeys.giveUp();
+        }
+        return false;
+    }
+
     /** The game slips some popups in beneath the open one, which is then a place further up. */
     @Override
     public boolean takesOver(AccessScreen from, Object occasion) {
@@ -256,7 +268,9 @@ public final class PopupScreen extends AccessScreen {
             return rows;
         }
         if (!(p instanceof PopUpAllowMenuInteractions)) {
-            List<List<Blocks.Item>> rows = Blocks.of(p.getDisplay());
+            Actor strokes = p instanceof OptionsDialog ? OptionKeys.table((OptionsDialog) p) : null;
+            List<List<Blocks.Item>> rows = strokes == null ? Blocks.of(p.getDisplay())
+                    : Blocks.of(p.getDisplay(), java.util.Collections.singletonList(strokes));
             if (p instanceof NewHostDialog) {
                 locks((NewHostDialog) p, rows);
             }
@@ -897,6 +911,17 @@ public final class PopupScreen extends AccessScreen {
         Actor grid = p instanceof AchievementsDialog ? ElementNodes.grid((AchievementsDialog) p) : null;
         if (grid != null) {
             ElementNodes.emit(b, (AchievementsDialog) p, grid);
+        }
+        if (p instanceof OptionsDialog && OptionKeys.table((OptionsDialog) p) != null) {
+            // The controller's settings, the keyboard's in place of their heading, then Cancel and Done.
+            int heading = rows.size() - 1;
+            while (heading > 0 && holdsControl(rows.get(heading))) {
+                heading--;
+            }
+            new ActorNodes(b, "OptionsDialog").emit(rows.subList(0, heading));
+            OptionKeys.emit(b, (OptionsDialog) p, keys);
+            b.beginStop("buttons");
+            rows = rows.subList(heading + 1, rows.size());
         }
         new ActorNodes(b, p.getClass().getSimpleName()).emit(rows);
         if (p instanceof NewGameDialog && NewGameNodes.odes((NewGameDialog) p) != null) {

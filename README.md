@@ -21,9 +21,9 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | ] / [                  | In a mission and on the map, next / previous point of interest, nearest first                              |
 | Shift+] / Shift+[      | In a mission, next / previous kind in the category, such as every barrel                                   |
 | Ctrl+] / Ctrl+[        | Next / previous category                                                                                   |
-| Comma Period Semicolon | Next hero, enemy, other thing that matters; Shift, the previous. The mod menu changes what each finds      |
-| Backslash              | Points move you to them (the default), or stay and say where they lie from you                             |
-| Slash                  | Go to the point last heard.                                                                                |
+| Comma / Period / Slash | Next hero, enemy, other thing that matters; Shift, the previous. The mod menu changes what each finds      |
+| Shift+Backslash        | Points move you to them (the default), or stay and say where they lie from you                             |
+| Backslash              | Go to the point last heard.                                                                                |
 | Shift+arrows           | In a mission, skip past tiles that read the same                                                           |
 | F1                     | Every key that does something right now                                                                    |
 | Ctrl+Shift+M           | Mod menu                                                                                                   |

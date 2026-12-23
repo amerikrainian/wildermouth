@@ -83,11 +83,11 @@ public class WmModule implements ModModule {
         screens.register(new IntervalNodes(nav, events));
         RoadScreen road = new RoadScreen(nav);
         screens.register(road);
+        KeysScreen keysMenu = new KeysScreen(h, nav);
         for (int level = 0; level < PopupScreen.LEVELS; level++) {
-            screens.register(new PopupScreen(level, nav));
+            screens.register(new PopupScreen(level, nav, keysMenu));
         }
         screens.register(new StoryScreen(nav, events));
-        KeysScreen keysMenu = new KeysScreen(h, nav);
         screens.register(keysMenu);
         ListsScreen listsMenu = new ListsScreen(h, nav, keysMenu, lists);
         screens.register(listsMenu);
@@ -113,6 +113,7 @@ public class WmModule implements ModModule {
         keysMenu.setKeys(bindings);
         lists.setKeys(keys, bindings);
         input = new WmInput(screens, nav, help, keysMenu, keys);
+        GameKeys.setInput(keys, input);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
         if (h.generation() > 1) {
             greeted = true;

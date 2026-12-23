@@ -39,7 +39,7 @@ public final class Lists {
             + "3 mission=goals,escape,rewards,interfused,doors map=goals,sites";
     private static final int COMMA = 55;
     private static final int PERIOD = 56;
-    private static final int SEMICOLON = 74;
+    private static final int SLASH = 76;
 
     private final QuickLists lists = new QuickLists(DEFAULTS);
     private final StringSetting saved;
@@ -200,7 +200,7 @@ public final class Lists {
     }
 
     private void track(final QuickLists.Entry e) {
-        int code = e.id == 1 ? COMMA : e.id == 2 ? PERIOD : e.id == 3 ? SEMICOLON : 0;
+        int code = e.id == 1 ? COMMA : e.id == 2 ? PERIOD : e.id == 3 ? SLASH : 0;
         for (final int step : new int[] {1, -1}) {
             InputAction action = registry.register(InputAction.of(id(e, step), GROUP).group(GROUP)
                     .at(Place.MISSION, Place.MAP)

@@ -35,7 +35,7 @@ import wm.core.nav.GraphNavigator;
 import wm.module.Game;
 
 /** The ability bar, of a hero in a mission or a place on the map: the same widget, read from its actions. */
-final class AbilityNodes {
+public final class AbilityNodes {
     static final Object STOP = "abilities";
 
     /** After the player picks an ability: where it wants its target, if it does. */
@@ -92,7 +92,7 @@ final class AbilityNodes {
         return first;
     }
 
-    static String name(LegacyViewDependencies d, PotentialAction action) {
+    public static String name(LegacyViewDependencies d, PotentialAction action) {
         return Actors.clean(d.gameStrings.abilityLongName(action.effect, d.entities, action));
     }
 

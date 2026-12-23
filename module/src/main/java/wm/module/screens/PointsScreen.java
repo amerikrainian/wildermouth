@@ -12,9 +12,6 @@ public interface PointsScreen {
 
     void point(int step);
 
-    /** To the point last said from afar. */
-    void goToSeen();
-
     /** The points' kinds and the quick lists; null where there are none. */
     Scanner<?> scanner();
 }

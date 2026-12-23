@@ -642,12 +642,6 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
                 far == 1 ? Loc.get("ui", "road.next") : Loc.get("ui", "road.on", "n", far));
     }
 
-    /** The key for it marks a stop here. */
-    @Override
-    public void goToSeen() {
-        mark();
-    }
-
     // ---- what a stop is ----
 
     private static boolean named(LegacyViewDependencies d, Dungeon.Node node) {

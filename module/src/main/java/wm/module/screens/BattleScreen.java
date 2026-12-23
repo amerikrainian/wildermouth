@@ -365,11 +365,6 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         points.point(step);
     }
 
-    @Override
-    public void goToSeen() {
-        points.goToSeen();
-    }
-
     private void goTo(Board.Spot to) {
         if (to != null) {
             go(to.x, to.y);

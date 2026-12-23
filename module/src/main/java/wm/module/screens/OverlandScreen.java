@@ -584,11 +584,6 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         points.point(step);
     }
 
-    @Override
-    public void goToSeen() {
-        points.goToSeen();
-    }
-
     // ---- the heroes ----
 
     private void heroes(GraphBuilder b, final LegacyViewDependencies d) {

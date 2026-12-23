@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Disableable;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.common.ui.OptionButton;
 import com.worldwalkergames.legacy.controller.ControllerInputHint;
 import com.worldwalkergames.legacy.game.common.ui.KeystrokeHint;
 import com.worldwalkergames.legacy.ui.component.FancyText;
@@ -400,6 +401,10 @@ public final class Actors {
 
     /** Click it: press and release in its middle, delivered to its own listeners alone. */
     public static void click(Actor a) {
+        if (a instanceof OptionButton && Game.field(a, OptionButton.class, "action")
+                == com.worldwalkergames.legacy.options.Keymap.Actions.menu_customCloseDialog) {
+            OptionKeys.giveUp();
+        }
         reveal(a);
         press(a, InputEvent.Type.touchDown);
         press(a, InputEvent.Type.touchUp);

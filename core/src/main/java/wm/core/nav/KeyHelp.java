@@ -84,6 +84,20 @@ public final class KeyHelp {
             }
         }
 
+        return joined(screenKeys, contextKeys, navigationKeys, generalKeys);
+    }
+
+    /** Keys offered from elsewhere, as rows: the game's own. */
+    public static List<Entry> offered(List<KeyOffer> offers) {
+        List<Entry> out = new ArrayList<Entry>();
+        for (KeyOffer offer : offers) {
+            out.add(new Entry("key:" + offer.id, offer.label, offer.keys, offer.run));
+        }
+        return out;
+    }
+
+    private static List<Entry> joined(List<Entry> screenKeys, List<Entry> contextKeys, List<Entry> navigationKeys,
+            List<Entry> generalKeys) {
         List<Entry> all = new ArrayList<Entry>(screenKeys);
         all.addAll(contextKeys);
         all.addAll(navigationKeys);

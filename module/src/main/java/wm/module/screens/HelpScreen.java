@@ -19,6 +19,7 @@ import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.KeyHelp;
+import wm.module.GameKeys;
 
 /**
  * "Keys here" (F1 anywhere): the keys that would do something right now, for
@@ -27,7 +28,7 @@ import wm.core.nav.KeyHelp;
  * control that activates), each row what the key does and the key bound to
  * it. The list is taken the moment the help opens, while the game's screen
  * still has the navigator: once this overlay is up, the focused control is
- * its own.
+ * its own. The game's keys that would act and reach it are a section after ours.
  *
  * <p>Enter on a row runs the key as a press would have: the help closes,
  * focus is back where it was, the key is dispatched, and then the focus is
@@ -55,6 +56,7 @@ public final class HelpScreen extends AccessScreen {
 
     private boolean open;
     private List<KeyHelp.Entry> entries = Collections.emptyList();
+    private List<KeyHelp.Entry> games = Collections.emptyList();
 
     private KeyHelp.Entry pending;
     private int dispatchIn;
@@ -79,6 +81,12 @@ public final class HelpScreen extends AccessScreen {
         }
         // Collected now, against the screen and the control the player is on.
         entries = KeyHelp.collect(nav, keys);
+        try {
+            games = KeyHelp.offered(GameKeys.live());
+        } catch (Throwable t) {
+            games = Collections.emptyList();
+            WmLog.error("key help: reading the game's own keys failed", t);
+        }
         open = true;
     }
 
@@ -120,13 +128,24 @@ public final class HelpScreen extends AccessScreen {
 
     @Override
     public void build(GraphBuilder b) {
-        if (entries.isEmpty()) {
+        if (entries.isEmpty() && games.isEmpty()) {
             NodeVtable none = new NodeVtable();
             none.announcements = Arrays.asList(NodeAnnouncement.of(Loc.get("ui", "help.none")));
             b.addItem(ControlId.structural(CompositeKey.of("help", "none")), none);
             return;
         }
-        for (final KeyHelp.Entry entry : entries) {
+        b.setRegion("ours");
+        rows(b, entries);
+        if (!games.isEmpty()) {
+            b.setRegion("game"); // no stop of its own: a search is to find a key whoever has it
+            b.pushContext(Loc.get("ui", "help.game"));
+            rows(b, games);
+            b.popContext();
+        }
+    }
+
+    private void rows(GraphBuilder b, List<KeyHelp.Entry> of) {
+        for (final KeyHelp.Entry entry : of) {
             NodeVtable vt = new NodeVtable();
             vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
                 @Override

@@ -1,6 +1,7 @@
 package wm.module.screens;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import wm.contracts.HostServices;
@@ -16,7 +17,7 @@ import wm.core.nav.GraphNavigator;
 import wm.module.GameKeys;
 
 /**
- * The mod's keys, to change: the groups, the actions of one with the keys they
+ * The mod's keys, and one by one the game's, to change: the groups, the actions of one with the keys they
  * have, and one action's keys, each to replace or remove, with more to add.
  * Escape or Backspace goes back a page. For a new key the next press is taken
  * whole ({@link #capturing}), whatever it does otherwise; Escape gives up.
@@ -28,7 +29,8 @@ public final class KeysScreen extends AccessScreen {
 
     private boolean open;
     private String group; // null: the groups
-    private InputAction action; // null: the group's actions
+    private KeyTarget action; // null: the group's actions
+    private InputAction chosen; // the one of the group's that is
     private boolean straight; // opened at the action, and closed from it
     private boolean capturing;
     private KeyChord replacing;
@@ -51,10 +53,80 @@ public final class KeysScreen extends AccessScreen {
 
     /** One action's keys, and back from there to what opened it. */
     public void open(InputAction of) {
-        group = of.group();
+        open(own(of));
+    }
+
+    void open(KeyTarget of) {
         action = of;
         straight = true;
         open = true;
+    }
+
+    private KeyTarget own(final InputAction of) {
+        return new KeyTarget() {
+            @Override
+            public String title() {
+                return of.title();
+            }
+
+            @Override
+            public List<KeyChord> chords() {
+                return of.chords();
+            }
+
+            @Override
+            public List<KeyChord> defaults() {
+                return keys.defaults(of);
+            }
+
+            @Override
+            public void set(KeyChord old, KeyChord chord) {
+                keys.set(of, old, chord);
+            }
+
+            @Override
+            public boolean canRemove() {
+                return keys.canRemove(of);
+            }
+
+            @Override
+            public void remove(KeyChord chord) {
+                keys.remove(of, chord);
+            }
+
+            // A default another action has been given since stays with that one.
+            @Override
+            public List<String> reset() {
+                List<String> said = new ArrayList<String>();
+                for (KeyChord chord : keys.defaults(of)) {
+                    InputAction holder = keys.holder(of, chord);
+                    if (holder != null) {
+                        said.add(Loc.get("ui", "keys.reset_taken", "key", chord.display(9), "action", holder.title()));
+                    }
+                }
+                keys.reset(of);
+                return said;
+            }
+
+            @Override
+            public String taken(KeyChord chord) {
+                InputAction holder = keys.holder(of, chord);
+                return holder == null ? null : holder.title();
+            }
+
+            @Override
+            public List<String> also(KeyChord chord) {
+                List<String> said = new ArrayList<String>();
+                for (InputAction other : keys.elsewhere(of, chord)) {
+                    said.add(Loc.get("ui", "keys.also", "key", chord.display(9), "action", other.title()));
+                }
+                List<String> covered = GameKeys.covered(of, chord);
+                if (!covered.isEmpty()) {
+                    said.add(Loc.get("ui", "keys.game", "key", chord.display(9), "action", String.join(", ", covered)));
+                }
+                return said;
+            }
+        };
     }
 
     @Override
@@ -89,12 +161,11 @@ public final class KeysScreen extends AccessScreen {
     }
 
     private void back() {
-        if (group == null || straight) {
+        if (straight || group == null) {
             open = false;
         } else if (action != null) {
-            InputAction left = action;
             action = null;
-            nav.focusNode(actionId(left), true, true);
+            nav.focusNode(actionId(chosen), true, true);
         } else {
             String left = group;
             group = null;
@@ -118,7 +189,7 @@ public final class KeysScreen extends AccessScreen {
 
     @Override
     public void build(GraphBuilder b) {
-        b.beginStop(CompositeKey.of("keys", group == null ? "" : group, action == null ? "" : action.id));
+        b.beginStop(CompositeKey.of("keys", group == null ? "" : group, action == null ? "" : action.title()));
         if (action != null) {
             b.pushContext(action.title());
             action(b);
@@ -185,7 +256,8 @@ public final class KeysScreen extends AccessScreen {
             button(b, actionId(a), Loc.get("ui", "help.row", "label", a.title(), "keys", keysOf(a)), new Runnable() {
                 @Override
                 public void run() {
-                    action = a;
+                    chosen = a;
+                    action = own(a);
                     nav.focusNode(a.chords().isEmpty() ? ADD : keyId(0, "replace"), true, true);
                 }
             });
@@ -206,8 +278,8 @@ public final class KeysScreen extends AccessScreen {
             button(b, keyId(i, "remove"), Loc.get("ui", "keys.remove", "key", chord.display(9)), new Runnable() {
                 @Override
                 public void run() {
-                    boolean can = keys.canRemove(action);
-                    keys.remove(action, chord);
+                    boolean can = action.canRemove();
+                    action.remove(chord);
                     say(can ? "keys.removed" : "keys.last", "key", chord.display(9));
                     if (can) {
                         nav.focusNode(action.chords().isEmpty() ? ADD : keyId(0, "replace"), true);
@@ -222,36 +294,35 @@ public final class KeysScreen extends AccessScreen {
                 capture(null);
             }
         });
-        if (!keys.isDefault(action)) {
-            String defaults = keys.defaultsDisplay(action);
+        final List<KeyChord> defaults = action.defaults();
+        if (!new HashSet<KeyChord>(defaults).equals(new HashSet<KeyChord>(chords))) {
             button(b, ControlId.structural(CompositeKey.of("keys", "default")), defaults.isEmpty()
-                    ? Loc.get("ui", "keys.reset_none") : Loc.get("ui", "keys.reset", "keys", defaults), new Runnable() {
+                    ? Loc.get("ui", "keys.reset_none") : Loc.get("ui", "keys.reset", "keys", said(defaults)), new Runnable() {
                         @Override
                         public void run() {
-                            reset();
+                            List<String> said = action.reset();
+                            said.add(0, keysOf(action));
+                            host.speech().speak(sentences(said), true);
+                            nav.focusNode(action.chords().isEmpty() ? ADD : keyId(0, "replace"), false);
                         }
                     });
         }
     }
 
-    // A default another action has been given since stays with that one.
-    private void reset() {
-        List<String> said = new ArrayList<String>();
-        for (KeyChord chord : keys.defaults(action)) {
-            InputAction holder = keys.holder(action, chord);
-            if (holder != null) {
-                said.add(Loc.get("ui", "keys.reset_taken", "key", chord.display(9), "action", holder.title()));
-            }
-        }
-        keys.reset(action);
-        said.add(0, keysOf(action));
-        host.speech().speak(sentences(said), true);
-        nav.focusNode(action.chords().isEmpty() ? ADD : keyId(0, "replace"), false);
+    static String keysOf(InputAction a) {
+        return a.chords().isEmpty() ? Loc.get("ui", "keys.none") : said(a.chords());
     }
 
-    static String keysOf(InputAction a) {
-        String keys = a.keysDisplay();
-        return keys.isEmpty() ? Loc.get("ui", "keys.none") : keys;
+    static String keysOf(KeyTarget of) {
+        return of.chords().isEmpty() ? Loc.get("ui", "keys.none") : said(of.chords());
+    }
+
+    private static String said(List<KeyChord> chords) {
+        List<String> out = new ArrayList<String>();
+        for (KeyChord chord : chords) {
+            out.add(chord.display(9));
+        }
+        return String.join(", ", out);
     }
 
     private void button(GraphBuilder b, ControlId id, String label, Runnable run) {
@@ -288,27 +359,21 @@ public final class KeysScreen extends AccessScreen {
             return;
         }
         String name = chord.display(9);
-        if (KeyBindings.has(action, chord)) {
+        if (action.chords().contains(chord)) {
             capturing = false; // it has this key: nothing changes
             say("keys.kept", "key", name);
             return;
         }
-        InputAction holder = keys.holder(action, chord);
+        String holder = action.taken(chord);
         if (holder != null) {
-            say("keys.taken", "key", name, "action", holder.title());
+            say("keys.taken", "key", name, "action", holder);
             return;
         }
         capturing = false;
-        keys.set(action, replacing, chord);
+        action.set(replacing, chord);
         List<String> said = new ArrayList<String>();
         said.add(Loc.get("ui", "keys.bound", "key", name));
-        for (InputAction other : keys.elsewhere(action, chord)) {
-            said.add(Loc.get("ui", "keys.also", "key", name, "action", other.title()));
-        }
-        List<String> covered = GameKeys.covered(action, chord);
-        if (!covered.isEmpty()) {
-            said.add(Loc.get("ui", "keys.game", "key", name, "action", Actors.join(covered)));
-        }
+        said.addAll(action.also(chord));
         host.speech().speak(sentences(said), true);
     }
 

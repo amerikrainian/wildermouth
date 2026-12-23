@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 
 import wm.core.input.InputAction;
 import wm.core.input.InputRegistry;
+import wm.core.input.KeyChord;
 import wm.core.input.KeyNames;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.NavAction;
@@ -178,6 +179,45 @@ final class WmInput implements InputProcessor {
             return null;
         }
         return !textEntryActive() && run(action, -1);
+    }
+
+    /**
+     * Who would answer a press in the game's place just now, the mod's own
+     * action or "search"; null where the game gets it. Nothing is done.
+     */
+    String keeps(KeyChord press) {
+        boolean owns = screens.ownsKeyboard();
+        boolean exclusive = owns && screens.current().exclusive();
+        if (owns && !press.ctrl && !press.alt && KeyNames.isLetter(press.keycode)
+                && screens.current().allowsTypeahead()) {
+            return "search";
+        }
+        InputAction action = keys.match(press.keycode, digitOf(press.keycode), press.shift, press.ctrl, press.alt);
+        if (action == null) {
+            return exclusive ? "menu" : null;
+        }
+        if (action.nav == null) {
+            return !action.isAvailable() && action.isYieldingToGame() ? null : action.title();
+        }
+        boolean takes;
+        switch (action.nav) {
+            case UP:
+            case DOWN:
+            case LEFT:
+            case RIGHT:
+                takes = nav.wouldHandle(action.nav) || nav.hasFocus() && screens.current().keepsArrows();
+                break;
+            case REGION_PREV:
+            case REGION_NEXT:
+                takes = nav.wouldHandle(action.nav);
+                break;
+            case CANCEL:
+                takes = nav.searchActive(); // a screen's own use of it is over once it has backed out
+                break;
+            default:
+                takes = nav.hasFocus();
+        }
+        return owns && takes || exclusive ? action.title() : null;
     }
 
     // One resolved press; action is null when no chord of ours matched.

@@ -72,15 +72,6 @@ public final class KeyBindings {
         return new ArrayList<KeyChord>(defaults.get(action));
     }
 
-    /** Its default keys as spoken; empty where it has none. */
-    public String defaultsDisplay(InputAction action) {
-        StringBuilder out = new StringBuilder();
-        for (KeyChord chord : defaults.get(action)) {
-            out.append(out.length() > 0 ? ", " : "").append(chord.display(9));
-        }
-        return out.toString();
-    }
-
     // ---- changes ----
 
     /** Give it a key, in place of another or, with null, beside those it has. */
@@ -155,11 +146,6 @@ public final class KeyBindings {
             }
         }
         return out;
-    }
-
-    /** Whether it has this key itself. */
-    public static boolean has(InputAction action, KeyChord chord) {
-        return action.has(chord);
     }
 
     // ---- the table from what is saved ----

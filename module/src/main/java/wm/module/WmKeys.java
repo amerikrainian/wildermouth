@@ -228,7 +228,7 @@ final class WmKeys {
         }
 
         keys.register(InputAction.of("points.snap", "help.points.snap").group(points).at(Place.MISSION, Place.MAP)
-                .bind(KeyChord.of(73))
+                .bind(KeyChord.of(73).shift())
                 .when(new java.util.function.BooleanSupplier() {
                     @Override
                     public boolean getAsBoolean() {
@@ -243,23 +243,30 @@ final class WmKeys {
                         nav.say(Loc.get("ui", snap.get() ? "points.snap_on" : "points.snap_off"));
                     }
                 }));
-        // The game's character sheets have this key too; Shift+/ stays theirs.
-        keys.register(InputAction.of("points.go", "help.points.go").group(points)
-                .at(Place.MISSION, Place.MAP, Place.ROAD).bind(KeyChord.of(76)).exact()
-                .labelWhere(on(nav, road), "help.road.mark")
+        keys.register(InputAction.of("points.go", "help.points.go").group(points).at(Place.MISSION, Place.MAP)
+                .bind(KeyChord.of(73)).exact()
                 .when(new java.util.function.BooleanSupplier() {
                     @Override
                     public boolean getAsBoolean() {
-                        return nav.screen() instanceof PointsScreen;
+                        return nav.screen() instanceof PointsScreen && ((PointsScreen) nav.screen()).scanner() != null;
                     }
                 }).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        ((PointsScreen) nav.screen()).goToSeen();
+                        ((PointsScreen) nav.screen()).scanner().goToSeen();
                     }
                 }));
 
+        // The game's character sheets have this key too; Shift+/ stays theirs.
+        keys.register(InputAction.of("road.mark", "help.road.mark").group(omenroad).at(Place.ROAD)
+                .bind(KeyChord.of(76)).exact().when(on(nav, road)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        road.mark();
+                    }
+                }));
         keys.register(InputAction.of("road.marks.clear", "help.road.marks_clear").group(omenroad).at(Place.ROAD)
                 .bind(KeyChord.of(76).ctrl().shift()).when(on(nav, road)).yieldsToGame()
                 .handle(new IntConsumer() {
