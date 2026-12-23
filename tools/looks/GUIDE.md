@@ -47,6 +47,15 @@ Say what kind of thing it is, more exactly than the game does where you can: a c
 
 **Other changes to a body** (`body`): the same rules as transformations, for prosthetics, bandages, scars, pets and the like. Some change the whole figure, and the stand-in shows through behind it: describe the new figure only. A pet is an animal at the hero's side or shoulder: say what it is and where.
 
+**Props** (`prop`): things that stand on a mission's board. The player hears the name, "Cabinet", and presses the key to learn what the name leaves out. One phrase, small first letter, no full stop, under 150 characters, no markers.
+
+- Say what makes this one itself: what is on its shelves, what a statue is of, what a shrine is made of, whether a lamp or a forge is lit. `a tall cabinet of curiosities: jars, a skull and a brass scale behind glass`
+- **Where the name says it all, give an empty text.** A plain table called "Table", a bucket called "Bucket". Better nothing than a color for its own sake: the key then says there is none.
+- One of several under a name must be told from the others: a player who looks at two cabinets should hear two cabinets.
+- Lit and unlit, full and empty, whole and broken come as pictures of their own, often next to each other: say which this is.
+- Size and shade vary in play: name plain colors, and no sizes but tall, low, broad.
+- "Set Piece" is the game's word for a great scene in one picture: say what it shows.
+
 ## 4. Color markers
 
 `{primary}`, `{secondary}`, `{hair}`, `{skin}` and `{trim}` become words such as "deep brown", "gold" or "near orange". Always follow one with the thing it colors: `belted in {primary} cloth`, not `belted in {primary}`. `a {primary} stone` is right, and the mod makes the a into an where the color needs it. Put no "light" or "dark" before one, nor join it with a hyphen.

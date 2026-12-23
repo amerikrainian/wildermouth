@@ -6,6 +6,7 @@ The steps, in order:
 
     draw [MOD,MOD]       draw everything there is, the campaigns' own included, and those of the mods
                          named; needs run-dev.ps1 -NoSpeech running
+    props                take in the props of the boards; draw does this too, but alone it needs nothing running
     packets              lay out what has no description yet
     check PACKET         say which descriptions of one packet break a rule
     take                 bring the packets' descriptions in
@@ -13,7 +14,7 @@ The steps, in order:
     add [MOD,MOD]        draw and packets in one
     status               how many there are
 
-Kinds: weapon, augment, armor, creature, part (of a creature put together at random), theme, body
+Kinds: weapon, augment, armor, creature, part (of a creature put together at random), theme, prop, body
 (prosthetics, scars, pets: what else changes a hero). Work goes to game/looks;
 descriptions are kept in tools/looks/descriptions. GUIDE.md says how to write
 them, README.md how the whole thing fits together.
@@ -35,10 +36,56 @@ ROOT = HERE.parents[1]
 WORK = ROOT / "game" / "looks"
 KEPT = HERE / "descriptions"
 TABLE = ROOT / "module" / "src" / "main" / "resources" / "locale" / "en" / "looks.json"
-SIZES = {"body": 45, "part": 60, "weapon": 60, "augment": 60, "armor": 30, "creature": 45, "theme": 40}
-LONGEST = {"body": 170, "part": 90, "weapon": 150, "augment": 130, "armor": 220, "creature": 260, "theme": 170}
+SIZES = {"prop": 60, "body": 45, "part": 60, "weapon": 60, "augment": 60, "armor": 30, "creature": 45, "theme": 40}
+LONGEST = {"prop": 150, "body": 170, "part": 90, "weapon": 150, "augment": 130, "armor": 220, "creature": 260, "theme": 170}
 DYES = {"primary", "secondary"}
-MARKERS = {"body": DYES | {"side", "hair", "skin"}, "part": set(), "weapon": DYES, "augment": DYES, "armor": DYES | {"trim"}, "creature": set(), "theme": DYES | {"side", "hair", "skin"}}
+MARKERS = {"prop": set(), "body": DYES | {"side", "hair", "skin"}, "part": set(), "weapon": DYES, "augment": DYES, "armor": DYES | {"trim"}, "creature": set(), "theme": DYES | {"side", "hair", "skin"}}
+
+
+# Props whose name says all there is to see, most of what stands on a board: these are not described.
+PLAIN = set("""Ruined Wall|Rocks|Rock|Rock Pile|Rock Stack|Stone|Stones|Mossy Stone|Mossy Rocks|Boulder|Rubble|Debris|Ore|Tree|Dead Tree|Tree
+Sapling|Sapling|Stump|Log|Logs|Trunk|Branch|Roots|Bush|Shrub|Fern|Plant|Cattails|Bushes and Rocks|Hill|Hole|Ruined Arch|Ruined
+Pillar|Ruined Window|Ruins|Arch|Pillar|Wall|Broken Wall|Low Wall|Fence|Wattle|Barricade|Door|Bricks|Lumber Pile|Wood Pile|Wood
+Planks|Rope|Ropes|Sack|Sacks|Risers|Broken Pots|Wheat Bundles|Grain Bucket|Grain Basket|Grain Bags""".replace("\n", " ").split("|"))
+
+
+def props() -> None:
+    """What stands on a mission's board, from the game's own pictures: nothing needs to run for it."""
+    from PIL import Image
+
+    game = ROOT / "game" / "sandbox"
+    bases = [game / "assets", *sorted((game / "mods").glob("*/*/assets"))]
+    names, pictures = {}, {}
+    for base in bases:
+        text = base / "text" / "dynamic" / "dynamic.properties"
+        for line in text.read_text("utf-8").splitlines() if text.is_file() else []:
+            m = re.match(r"scenery\.(scenery/\S+)\.png\s*=\s*(.+)", line)
+            if m:
+                names[m[1]] = m[2].strip()
+        for f in (base / "sites" / "scenery").glob("*.png"):
+            pictures["scenery/" + f.stem] = f
+    folder = WORK / "prop"
+    if folder.is_dir():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+
+    def one(id_: str) -> None:
+        # A lamp that is out goes by the name of the lit one.
+        name = names.get(id_) or names.get(re.sub("Off$", "On", id_))
+        if not name or name in PLAIN:
+            return
+        im = Image.open(pictures[id_]).convert("RGBA")
+        im = im.crop(im.getbbox())
+        im.thumbnail((700, 700))
+        page = Image.new("RGBA", (im.width + 16, im.height + 16), (242, 237, 222, 255))
+        page.alpha_composite(im, (8, 8))
+        page.convert("RGB").save(folder / f"{pictures[id_].stem}.png")
+        (folder / f"{pictures[id_].stem}.json").write_text(json.dumps({"key": pictures[id_].stem, "name": name}), encoding="utf-8")
+
+    with ThreadPoolExecutor(12) as pool:
+        list(pool.map(one, pictures))
+    print(f"{len(list(folder.glob('*.json')))} props to tell of, {len(pictures)} pictures; named without one:",
+          len(names.keys() - pictures.keys()))
 
 
 def draw(mods: str) -> None:
@@ -85,7 +132,7 @@ def crop() -> None:
 
 def drawn() -> dict[str, dict]:
     """Everything drawn, by the key its description goes under, one for each look."""
-    files = [f for folder in ("item", "creature", "part", "theme", "body") for f in sorted(WORK.glob(folder + "/*.json"))]
+    files = [f for folder in ("item", "creature", "part", "theme", "body", "prop") for f in sorted(WORK.glob(folder + "/*.json"))]
     with ThreadPoolExecutor(32) as pool:
         all_ = list(pool.map(lambda f: (f, json.loads(f.read_text("utf-8"))), files))
     out: dict[str, dict] = {}
@@ -96,7 +143,7 @@ def drawn() -> dict[str, dict]:
             cat = o["category"]
             o["kind"] = "armor" if re.search("Armor|Clothes", cat) else "augment" if cat == "augment" else "weapon"
             out["item." + o["key"]] = o
-        elif folder in ("part", "body"):
+        elif folder in ("part", "body", "prop"):
             o["kind"] = folder
             out[f"{folder}.{o['key']}"] = o
         elif folder == "creature":
@@ -117,7 +164,7 @@ def load() -> dict[str, str]:
 
 def save(all_: dict[str, str]) -> None:
     KEPT.mkdir(exist_ok=True)
-    for kind in ("item", "creature", "part", "theme", "body"):
+    for kind in ("item", "creature", "part", "theme", "body", "prop"):
         part = {k: v for k, v in sorted(all_.items()) if k.startswith(kind + ".")}
         (KEPT / f"{kind}.json").write_text(json.dumps(part, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -132,7 +179,7 @@ def problems(kind: str, text: str) -> list[str]:
         out.append("has a colour marker with no thing after it: {primary} cloth, not in {primary}")
     if "{" in re.sub(r"\{\w+\}", "", text):
         out.append("has a stray brace")
-    if kind in ("weapon", "augment", "armor", "part"):
+    if kind in ("weapon", "augment", "armor", "part", "prop"):
         if not re.match(r"(an? |two |three |a pair of |[a-z])", text) or text.endswith("."):
             out.append("is not a phrase: small letter, no full stop")
         if re.search(r"\ban \{", text):
@@ -151,7 +198,7 @@ def sheet(part: list[tuple[str, dict]], file: Path) -> None:
 
     font = ImageFont.load_default(15)
     kind = part[0][1]["kind"]
-    two = kind not in ("creature", "part")
+    two = kind not in ("creature", "part", "prop")
     across, cell = (3, 250) if kind in ("armor", "theme", "body") else (4, 190) if two else (4, 370)
     width = cell * (2 if two else 1)
     down = -(-len(part) // across)
@@ -182,14 +229,14 @@ def packets() -> None:
     jobs = []
     for kind, all_ in kinds.items():
         # Alike next to alike: tiers of one weapon, looks of one transformation.
-        all_.sort(key=lambda k: (k[1].get("category", ""), k[0]))
+        all_.sort(key=lambda k: (k[1].get("category", "") if kind != "prop" else k[1]["name"], k[0]))
         count = -(-len(all_) // SIZES[kind])
         size = -(-len(all_) // count)
         for n in range(count):
             part = all_[n * size:(n + 1) * size]
             to = folder / f"{kind}{n + 1:02}"
             to.mkdir(parents=True)
-            per = 12 if kind in ("armor", "theme", "body", "creature", "part") else 20
+            per = 12 if kind in ("armor", "theme", "body", "creature", "part", "prop") else 20
             lines = [f"# {to.name}: {len(part)} looks", ""]
             for i, (key, o) in enumerate(part):
                 words = [f"\"{o['name']}\"" if o.get("name") else f"{o['theme']}, {o['piece']}"]
@@ -197,7 +244,7 @@ def packets() -> None:
                     words += [str(w) for w in (o["category"], o["sub"], o["element"]) if w != "null"] + [f"tier {o['tier']}"]
                     if o["trims"]:
                         words.append("trim " + o["trims"].replace("customization_armor_", ""))
-                elif kind in ("creature", "part", "body"):
+                elif kind in ("creature", "part", "body", "prop"):
                     words = [o["name"]]
                 else:
                     words.append(f"the game says: {o['blurb']}")
@@ -255,12 +302,13 @@ def main() -> int:
     step, *rest = sys.argv[1:] or [""]
     if step in ("draw", "add") and len(rest) <= 1:
         draw(rest[0] if rest else "")
+        props()
         if step == "add":
             packets()
     elif step == "check" and len(rest) == 1:
         check(rest[0])
-    elif step in ("packets", "take", "publish", "status") and not rest:
-        {"packets": packets, "take": take, "publish": publish, "status": status}[step]()
+    elif step in ("props", "packets", "take", "publish", "status") and not rest:
+        {"props": props, "packets": packets, "take": take, "publish": publish, "status": status}[step]()
     else:
         print(__doc__)
         return 1

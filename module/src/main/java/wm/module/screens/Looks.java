@@ -20,6 +20,7 @@ import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.ui.EntityCoin;
 import com.worldwalkergames.legacy.game.common.ui.OptionButton;
+import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.model.Attachments;
 import com.worldwalkergames.legacy.game.model.Individual;
 import com.worldwalkergames.legacy.game.model.SkinBuilder;
@@ -198,6 +199,12 @@ public final class Looks {
         Entity e = (Entity) subject;
         Individual body = Individual.any(e);
         Status status = Status.any(e);
+        StaticScenery prop = (StaticScenery) e.anyComponent(StaticScenery.class);
+        if (body == null && prop != null && prop.image != null) {
+            // By the picture it has now: a lamp put out has another. Plain ones have no telling, and no complaint.
+            String look = Loc.getOrDefault(TABLE, "prop." + Look.file(prop.image).replaceFirst("\\.\\w+$", ""), null);
+            return look == null || look.isEmpty() ? null : sentence(look);
+        }
         if (body == null || status == null) {
             return Item.any(e) != null ? tell(Item.any(e)) : null;
         }
