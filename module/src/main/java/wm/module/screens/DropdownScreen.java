@@ -71,6 +71,25 @@ public final class DropdownScreen extends AccessScreen {
         d.open = true;
     }
 
+    /** A yes or no question, opening on no; done is said once a yes has been carried out. */
+    public static void ask(String question, final String done, final Runnable yes) {
+        final boolean[] did = {false};
+        open(question, Arrays.asList(Loc.get("ui", "keys.no"), Loc.get("ui", "keys.yes")), -1, new IntConsumer() {
+            @Override
+            public void accept(int index) {
+                if (index == 1) {
+                    yes.run();
+                    did[0] = true;
+                }
+            }
+        }, new Supplier<String>() {
+            @Override
+            public String get() {
+                return did[0] ? done : Loc.get("ui", "keys.cancelled");
+            }
+        });
+    }
+
     @Override
     public String key() {
         return "dropdown";

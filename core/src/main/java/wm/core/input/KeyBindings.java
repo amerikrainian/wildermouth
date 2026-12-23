@@ -39,6 +39,20 @@ public final class KeyBindings {
         apply();
     }
 
+    /** Take over an action registered since, without keys: its defaults, unless the player gave it others. */
+    public void track(InputAction action, List<KeyChord> itsDefaults) {
+        defaults.put(action, new ArrayList<KeyChord>(itsDefaults));
+        apply();
+    }
+
+    /** An action taken away for good, and the keys the player gave it. */
+    public void forget(InputAction action) {
+        defaults.remove(action);
+        changed.remove(action.id);
+        apply();
+        writer.accept(save());
+    }
+
     /** The actions whose keys can be changed. */
     public List<InputAction> actions() {
         List<InputAction> out = new ArrayList<InputAction>();

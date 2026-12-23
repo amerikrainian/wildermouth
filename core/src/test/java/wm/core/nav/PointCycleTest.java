@@ -19,7 +19,7 @@ class PointCycleTest {
     private final PointCycle<Integer> cycle = new PointCycle<Integer>(new PointCycle.Source<Integer>() {
         @Override
         public List<String> categories() {
-            return Arrays.asList("targets", "foes", "doors", "route");
+            return Arrays.asList("targets", "foes", "doors", "route", "props");
         }
 
         @Override
@@ -35,6 +35,11 @@ class PointCycleTest {
         @Override
         public boolean ordered(String category) {
             return category.equals("route");
+        }
+
+        @Override
+        public List<String> kinds(String category, Integer point) {
+            return category.equals("props") ? Arrays.asList(point % 2 == 0 ? "barrel" : "lamp") : Arrays.asList("foe");
         }
     });
 
@@ -131,5 +136,54 @@ class PointCycleTest {
         points.remove("targets");
         assertEquals(5, cycle.step(1, 3));
         assertEquals("foes", cycle.category());
+    }
+
+    @Test
+    void aCategoryNarrowsToEachKindNearestFirstAndBackToAll() {
+        points.put("props", Arrays.asList(1, 4, 6, 20));
+        cycle.turn(1);
+        assertTrue(cycle.hasKinds(5));
+        assertEquals(4, cycle.count());
+        assertTrue(cycle.turnKind(1, 5));
+        assertEquals("barrel", cycle.kind());
+        assertEquals(3, cycle.count());
+        assertEquals(4, cycle.step(1, 5));
+        assertEquals(6, cycle.step(1, 4));
+        cycle.turnKind(1, 6);
+        assertEquals("lamp", cycle.kind());
+        assertEquals(1, cycle.step(1, 6));
+        assertEquals(5, cycle.from()); // still from where they set out
+        cycle.turnKind(1, 1);
+        assertNull(cycle.kind());
+        cycle.turnKind(-1, 1);
+        assertEquals("lamp", cycle.kind());
+    }
+
+    @Test
+    void oneKindIsNothingToTurnThrough() {
+        points.put("foes", Arrays.asList(1, 2));
+        cycle.turn(1);
+        assertFalse(cycle.turnKind(1, 0));
+        assertFalse(cycle.hasKinds(0));
+    }
+
+    @Test
+    void theLastOfAKindGoneItIsAllAgain() {
+        points.put("props", Arrays.asList(1, 4));
+        cycle.turn(1);
+        cycle.turnKind(1, 5);
+        points.put("props", Arrays.asList(1, 3));
+        assertEquals(2, cycle.count());
+        assertNull(cycle.kind());
+    }
+
+    @Test
+    void turningTheCategoryKeepsWhereThePlayerSetOut() {
+        points.put("foes", Arrays.asList(8));
+        points.put("doors", Arrays.asList(2, 12));
+        cycle.turn(1);
+        assertEquals(8, cycle.step(1, 5));
+        cycle.turn(1);
+        assertEquals(2, cycle.step(1, 8)); // nearer to 5, not to 8
     }
 }

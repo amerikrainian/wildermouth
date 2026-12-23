@@ -18,8 +18,10 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | Backspace              | Character sheet of the hero or foe in focus; on the map, back the way you came                             |
 | Ctrl+Up / Ctrl+Down    | Review: further through the buffer / back toward its start                                                 |
 | Ctrl+Left / Ctrl+Right | Review: previous / next buffer                                                                             |
-| ] / [                  | In a mission and on the map, next / previous category of points of interest                                |
-| Period / Comma         | Next / previous point in the category, nearest first                                                       |
+| ] / [                  | In a mission and on the map, next / previous point of interest, nearest first                              |
+| Shift+] / Shift+[      | In a mission, next / previous kind in the category, such as every barrel                                   |
+| Ctrl+] / Ctrl+[        | Next / previous category                                                                                   |
+| Comma Period Semicolon | Next hero, enemy, other thing that matters; Shift, the previous. The mod menu changes what each finds      |
 | Backslash              | Points move you to them (the default), or stay and say where they lie from you                             |
 | Slash                  | Go to the point last heard.                                                                                |
 | Shift+arrows           | In a mission, skip past tiles that read the same                                                           |

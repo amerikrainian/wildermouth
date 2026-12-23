@@ -32,6 +32,10 @@ public final class InputRegistry {
         return action;
     }
 
+    public void remove(InputAction action) {
+        actions.remove(action);
+    }
+
     /** The action with this id, or null. */
     public InputAction find(String id) {
         for (InputAction action : actions) {

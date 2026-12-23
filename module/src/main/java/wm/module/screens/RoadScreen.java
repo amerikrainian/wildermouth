@@ -590,6 +590,12 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
 
     private static final float COLUMN = 1.9f; // how far apart the game lays the stops of a page
 
+    /** None: its categories are kinds already, and it goes along the road. */
+    @Override
+    public wm.core.nav.Scanner<?> scanner() {
+        return null;
+    }
+
     @Override
     public void category(int step) {
         LegacyViewDependencies d = deps();

@@ -34,7 +34,10 @@ import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.PointCycle;
+import wm.core.nav.QuickLists;
+import wm.core.nav.Scanner;
 import wm.module.Game;
+import wm.module.Lists;
 import wm.module.world.Board;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -61,11 +64,12 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     private int x;
     private int y;
 
-    public BattleScreen(GraphNavigator nav, VirtualPad pad) {
+    public BattleScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists) {
         this.nav = nav;
         this.pad = pad;
         this.abilities = new AbilityNodes(nav);
         this.retreat = new Retreat(nav);
+        this.points = scanner(lists);
     }
 
     /** The running mission's dependencies, or null outside one. */
@@ -270,7 +274,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
     // ---- points of interest ----
 
-    private final PointCycle<Board.Spot> points = new PointCycle<Board.Spot>(new PointCycle.Source<Board.Spot>() {
+    private final PointCycle.Source<Board.Spot> source = new PointCycle.Source<Board.Spot>() {
         @Override
         public List<String> categories() {
             List<String> out = new ArrayList<String>();
@@ -301,34 +305,63 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         public double distance(Board.Spot a, Board.Spot b) {
             return Math.hypot(a.x - b.x, a.y - b.y);
         }
-    });
+
+        @Override
+        public List<String> kinds(String category, Board.Spot at) {
+            return Board.of(mission()).kinds(Board.Interest.valueOf(category), at);
+        }
+    };
+    private final Scanner<Board.Spot> points;
+
+    private Scanner<Board.Spot> scanner(QuickLists lists) {
+        return new Scanner<Board.Spot>(source, lists, Lists.MISSION, nav) {
+            @Override
+            protected Board.Spot here() {
+                return new Board.Spot(x, y);
+            }
+
+            @Override
+            protected boolean snap() {
+                return wm.module.settings.ModSettings.get().snapToPoints.get();
+            }
+
+            @Override
+            protected void go(Board.Spot to, Board.Spot from, String ahead) {
+                BattleScreen.this.go(to.x, to.y, ahead);
+            }
+
+            @Override
+            protected String afar(Board.Spot here, Board.Spot to) {
+                return Board.of(mission()).fromAfar(here, to);
+            }
+
+            @Override
+            protected String name(String category) {
+                boolean sources = Board.Interest.targets.name().equals(category)
+                        && Board.of(mission()).choosingSource();
+                return Loc.get("ui", "battle.points." + (sources ? "sources" : category));
+            }
+        };
+    }
+
+    @Override
+    public Scanner<?> scanner() {
+        return points;
+    }
 
     @Override
     public void category(int step) {
-        if (points.turn(step)) {
-            boolean sources = Board.Interest.targets.name().equals(points.category())
-                    && Board.of(mission()).choosingSource();
-            nav.say(Loc.get("ui", "points.category", "name",
-                    Loc.get("ui", "battle.points." + (sources ? "sources" : points.category())), "n", points.count()));
-        }
+        points.category(step);
     }
 
     @Override
     public void point(int step) {
-        Board.Spot here = new Board.Spot(x, y);
-        if (wm.module.settings.ModSettings.get().snapToPoints.get()) {
-            goTo(points.step(step, here));
-            return;
-        }
-        Board.Spot to = points.look(step, here);
-        if (to != null) {
-            nav.say(Board.of(mission()).fromAfar(here, to));
-        }
+        points.point(step);
     }
 
     @Override
     public void goToSeen() {
-        goTo(points.seen());
+        points.goToSeen();
     }
 
     private void goTo(Board.Spot to) {
@@ -423,12 +456,16 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     }
 
     private void go(int tx, int ty) {
+        go(tx, ty, null);
+    }
+
+    private void go(int tx, int ty, String ahead) {
         leftForecast = Board.outcome(mission());
         leftAt = wm.contracts.Dispatcher.frameCount();
         x = tx;
         y = ty;
         pad.moveTo(tx, ty);
-        nav.focusNode(tileId(tx, ty), true, true);
+        nav.focusNode(tileId(tx, ty), true, true, ahead);
     }
 
     // An ability that wants a tile takes the player to the board, on its nearest target.

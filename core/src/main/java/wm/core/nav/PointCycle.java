@@ -9,8 +9,9 @@ import java.util.List;
 /**
  * Points of interest by category: one pair of keys turns to the next category
  * with something in it, another steps through its points, nearest first from
- * where the player set out. Stepping moves the player, so the order is held
- * from that place until they walk off the points or turn to another category.
+ * where the player set out, and a third narrows them to one kind, all the
+ * barrels. Stepping moves the player, so the order is held from that place
+ * until they go somewhere of their own accord.
  * They can also be looked through from where the player stands, moving nobody.
  * Points are compared by equals and read fresh on every key.
  */
@@ -27,11 +28,18 @@ public final class PointCycle<P> {
         default boolean ordered(String category) {
             return false;
         }
+
+        /** What a point of a category is called, for those alike to be a kind: "Barrel". It may be several things. */
+        default List<String> kinds(String category, P point) {
+            return Collections.emptyList();
+        }
     }
 
     private final Source<P> source;
     private String category;
+    private String kind; // null: all of the category
     private P from;
+    private P last; // where a step took the player
     private P seen;
     private P seenFrom;
 
@@ -44,6 +52,11 @@ public final class PointCycle<P> {
         return category;
     }
 
+    /** The kind in hand, or null for all of the category. */
+    public String kind() {
+        return kind;
+    }
+
     /** Where the player set out from: what distances are measured from. */
     public P from() {
         return from;
@@ -51,12 +64,13 @@ public final class PointCycle<P> {
 
     /** How many points the category in hand has. */
     public int count() {
-        return category == null ? 0 : points(category).size();
+        return category == null ? 0 : inHand().size();
     }
 
-    /** Take this category in hand, whatever it holds. */
+    /** Take this category in hand, whatever it holds, to be gone through from where the player is. */
     public void choose(String next) {
         category = next;
+        kind = null;
         from = null;
         seen = null;
     }
@@ -71,11 +85,51 @@ public final class PointCycle<P> {
         for (int i = 1; i <= all.size(); i++) {
             String next = all.get(Math.floorMod(at + step * i, all.size()));
             if (!points(next).isEmpty()) {
-                choose(next);
+                category = next;
+                kind = null;
+                seen = null;
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * To the next or previous kind in the category, nearest first, with all of
+     * it between the last and the first. False: it has but one kind, or none.
+     */
+    public boolean turnKind(int step, P here) {
+        List<String> all = count() == 0 ? Collections.<String>emptyList() : kinds(origin(here));
+        if (all.size() < 2) {
+            return false;
+        }
+        int at = kind == null ? 0 : all.indexOf(kind) + 1;
+        int to = Math.floorMod(at + step, all.size() + 1);
+        kind = to == 0 ? null : all.get(to - 1);
+        seen = null;
+        return true;
+    }
+
+    /** Whether the category has kinds to turn through. */
+    public boolean hasKinds(P here) {
+        return count() > 0 && kinds(here).size() > 1;
+    }
+
+    private List<String> kinds(P origin) {
+        LinkedHashSet<String> out = new LinkedHashSet<String>();
+        for (P point : sorted(points(category), origin)) {
+            out.addAll(source.kinds(category, point));
+        }
+        return new ArrayList<String>(out);
+    }
+
+    // Held while the player is where a step took them.
+    private P origin(P here) {
+        if (from == null || !here.equals(last)) {
+            from = here;
+            last = here;
+        }
+        return from;
     }
 
     /** The next or previous point from where the player is; the first category that has any when this has none. */
@@ -83,15 +137,10 @@ public final class PointCycle<P> {
         if (!any()) {
             return null;
         }
-        if (from == null || !points(category).contains(here)) {
-            from = here;
-        }
-        List<P> points = inOrder(from);
+        List<P> points = inOrder(origin(here));
         int at = points.indexOf(here);
-        if (at < 0) {
-            return points.get(step > 0 ? 0 : points.size() - 1);
-        }
-        return points.get(Math.floorMod(at + step, points.size()));
+        last = points.get(at >= 0 ? Math.floorMod(at + step, points.size()) : step > 0 ? 0 : points.size() - 1);
+        return last;
     }
 
     /**
@@ -115,7 +164,7 @@ public final class PointCycle<P> {
 
     /** The point last looked at, while it is still one; or null. */
     public P seen() {
-        return seen != null && category != null && points(category).contains(seen) ? seen : null;
+        return seen != null && category != null && inHand().contains(seen) ? seen : null;
     }
 
     private boolean any() {
@@ -126,8 +175,11 @@ public final class PointCycle<P> {
         return turn(1);
     }
 
-    private List<P> inOrder(final P origin) {
-        List<P> points = points(category);
+    private List<P> inOrder(P origin) {
+        return sorted(inHand(), origin);
+    }
+
+    private List<P> sorted(List<P> points, final P origin) {
         if (source.ordered(category)) {
             return points;
         }
@@ -138,6 +190,25 @@ public final class PointCycle<P> {
             }
         });
         return points;
+    }
+
+    // Those of the kind in hand; once the last of it has gone, all of the category.
+    private List<P> inHand() {
+        List<P> all = points(category);
+        if (kind == null) {
+            return all;
+        }
+        List<P> out = new ArrayList<P>();
+        for (P point : all) {
+            if (source.kinds(category, point).contains(kind)) {
+                out.add(point);
+            }
+        }
+        if (out.isEmpty()) {
+            kind = null;
+            return all;
+        }
+        return out;
     }
 
     // Two things on one tile are one point.

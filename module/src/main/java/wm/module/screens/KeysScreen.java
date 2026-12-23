@@ -1,19 +1,12 @@
 package wm.module.screens;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.IntConsumer;
-import java.util.function.Supplier;
 
 import wm.contracts.HostServices;
-import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
 import wm.core.graph.ControlId;
-import wm.core.graph.ControlTypes;
 import wm.core.graph.GraphBuilder;
-import wm.core.graph.NodeAnnouncement;
-import wm.core.graph.NodeVtable;
 import wm.core.input.InputAction;
 import wm.core.input.KeyBindings;
 import wm.core.input.KeyChord;
@@ -176,22 +169,12 @@ public final class KeysScreen extends AccessScreen {
     }
 
     private void askReset() {
-        final boolean[] did = {false};
-        DropdownScreen.open(Loc.get("ui", "keys.reset_all_ask"),
-                Arrays.asList(Loc.get("ui", "keys.no"), Loc.get("ui", "keys.yes")), -1, new IntConsumer() {
-                    @Override
-                    public void accept(int index) {
-                        if (index == 1) {
-                            keys.resetAll();
-                            did[0] = true;
-                        }
-                    }
-                }, new Supplier<String>() {
-                    @Override
-                    public String get() {
-                        return Loc.get("ui", did[0] ? "keys.reset_all_done" : "keys.cancelled");
-                    }
-                });
+        DropdownScreen.ask(Loc.get("ui", "keys.reset_all_ask"), Loc.get("ui", "keys.reset_all_done"), new Runnable() {
+            @Override
+            public void run() {
+                keys.resetAll();
+            }
+        });
     }
 
     private void actions(GraphBuilder b) {
@@ -266,28 +249,18 @@ public final class KeysScreen extends AccessScreen {
         nav.focusNode(action.chords().isEmpty() ? ADD : keyId(0, "replace"), false);
     }
 
-    private static String keysOf(InputAction a) {
+    static String keysOf(InputAction a) {
         String keys = a.keysDisplay();
         return keys.isEmpty() ? Loc.get("ui", "keys.none") : keys;
     }
 
-    private void button(GraphBuilder b, ControlId id, final String label, Runnable run) {
-        NodeVtable vt = new NodeVtable();
-        vt.controlType = ControlTypes.BUTTON;
-        vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return label;
-            }
-        }, AnnouncementKinds.LABEL));
-        vt.onActivate = run;
-        vt.onSecondary = new Runnable() {
+    private void button(GraphBuilder b, ControlId id, String label, Runnable run) {
+        new MenuNodes(b, new Runnable() {
             @Override
             public void run() {
                 back();
             }
-        };
-        b.addItem(id, vt);
+        }).button(id, label, run);
     }
 
     // ---- a new key ----

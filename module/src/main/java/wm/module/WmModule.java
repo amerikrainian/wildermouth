@@ -23,6 +23,7 @@ import wm.module.screens.DropdownScreen;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.IntervalNodes;
 import wm.module.screens.KeysScreen;
+import wm.module.screens.ListsScreen;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PopupScreen;
@@ -74,9 +75,10 @@ public class WmModule implements ModModule {
         events = new EventLog(h.speech(), settings.announcements);
         screens.register(new StageScreen());
         screens.register(new RootMenuNodes());
-        battle = new BattleScreen(nav, pad);
+        Lists lists = new Lists(settings.lists, nav);
+        battle = new BattleScreen(nav, pad, lists.lists());
         screens.register(battle);
-        overland = new OverlandScreen(nav, pad);
+        overland = new OverlandScreen(nav, pad, lists.lists());
         screens.register(overland);
         screens.register(new IntervalNodes(nav, events));
         RoadScreen road = new RoadScreen(nav);
@@ -87,7 +89,9 @@ public class WmModule implements ModModule {
         screens.register(new StoryScreen(nav, events));
         KeysScreen keysMenu = new KeysScreen(h, nav);
         screens.register(keysMenu);
-        ModMenuScreen menu = new ModMenuScreen(h, nav, keysMenu);
+        ListsScreen listsMenu = new ListsScreen(h, nav, keysMenu, lists);
+        screens.register(listsMenu);
+        ModMenuScreen menu = new ModMenuScreen(h, nav, keysMenu, listsMenu);
         screens.register(menu);
         dropdown = new DropdownScreen(h, nav);
         screens.register(dropdown);
@@ -100,12 +104,14 @@ public class WmModule implements ModModule {
         help.setKeys(keys);
         overland.setKeys(keys);
         KeyNames.setLayout(GameKeys.LAYOUT);
-        keysMenu.setKeys(new KeyBindings(keys, settings.keys.get(), new Consumer<String>() {
+        KeyBindings bindings = new KeyBindings(keys, settings.keys.get(), new Consumer<String>() {
             @Override
             public void accept(String changed) {
                 ModSettings.get().keys.set(changed);
             }
-        }));
+        });
+        keysMenu.setKeys(bindings);
+        lists.setKeys(keys, bindings);
         input = new WmInput(screens, nav, help, keysMenu, keys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
         if (h.generation() > 1) {

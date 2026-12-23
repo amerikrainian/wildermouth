@@ -182,13 +182,13 @@ final class WmKeys {
                 }));
 
         String[] pointIds = {"category.next", "category.prev", "next", "prev"};
-        int[] pointCodes = {72, 71, 56, 55};
+        KeyChord[] pointKeys = {KeyChord.of(72).ctrl(), KeyChord.of(71).ctrl(), KeyChord.of(72), KeyChord.of(71)};
         for (int i = 0; i < pointIds.length; i++) {
             final boolean category = i < 2;
             final int step = i % 2 == 0 ? 1 : -1;
             keys.register(InputAction.of("points." + pointIds[i], "help.points." + pointIds[i])
                     .group(points).at(Place.MISSION, Place.MAP, Place.ROAD)
-                    .bind(KeyChord.of(pointCodes[i]))
+                    .bind(pointKeys[i]).exact()
                     .when(new java.util.function.BooleanSupplier() {
                         @Override
                         public boolean getAsBoolean() {
@@ -204,6 +204,25 @@ final class WmKeys {
                             } else {
                                 screen.point(step);
                             }
+                        }
+                    }));
+        }
+
+        for (final int step : new int[] {1, -1}) {
+            String id = step > 0 ? "points.kind.next" : "points.kind.prev";
+            keys.register(InputAction.of(id, "help." + id).group(points).at(Place.MISSION, Place.MAP)
+                    .bind(KeyChord.of(step > 0 ? 72 : 71).shift()).exact()
+                    .when(new java.util.function.BooleanSupplier() {
+                        @Override
+                        public boolean getAsBoolean() {
+                            return nav.screen() instanceof PointsScreen && ((PointsScreen) nav.screen()).scanner() != null
+                                    && ((PointsScreen) nav.screen()).scanner().hasKinds();
+                        }
+                    })
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            ((PointsScreen) nav.screen()).scanner().kind(step);
                         }
                     }));
         }

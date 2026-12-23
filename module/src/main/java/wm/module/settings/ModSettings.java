@@ -38,6 +38,8 @@ public final class ModSettings {
     public final RoadSettings road;
     /** The keys the player changed, as KeyBindings writes them. */
     public final StringSetting keys;
+    /** The quick lists, as QuickLists writes them. */
+    public final StringSetting lists;
 
     private ModSettings() {
         CategorySetting root = new CategorySetting("settings", Setting.loc("menu.settings"));
@@ -48,6 +50,8 @@ public final class ModSettings {
         road = new RoadSettings(root);
         keys = root.add(new StringSetting("keys", Setting.loc("menu.keys"), ""));
         keys.hidden = true;
+        lists = root.add(new StringSetting("lists", Setting.loc("menu.lists"), ""));
+        lists.hidden = true;
         announcements = new Announcements(root);
         Readouts.declare(announcements);
         settings = new Settings(root);

@@ -102,6 +102,22 @@ class KeyBindingsTest {
     }
 
     @Test
+    void anActionThatComesLaterHasItsKeysAndLeavesNoneBehind() {
+        saved = "list=38";
+        KeyBindings keys = load();
+        InputAction list = registry.register(InputAction.of("list", "l").at(Place.MISSION));
+        keys.track(list, Collections.singletonList(KeyChord.of(K)));
+        assertEquals("38", keys(list));
+        registry.remove(list);
+        keys.forget(list);
+        assertEquals("", saved);
+        InputAction other = registry.register(InputAction.of("other", "l").at(Place.MISSION));
+        keys.track(other, Collections.singletonList(KeyChord.of(COMMA))); // foe has it
+        assertEquals("55", keys(foe));
+        assertEquals("", keys(other));
+    }
+
+    @Test
     void anUnreadableKeyIsPassedOver() {
         saved = "foe=x 38";
         load();

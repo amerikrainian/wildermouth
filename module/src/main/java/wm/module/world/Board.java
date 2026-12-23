@@ -537,6 +537,55 @@ public final class Board {
         return out;
     }
 
+    /** What a point of the map is called there, for those alike to be gone through together: "Barrel". */
+    public List<String> kinds(Interest what, Spot at) {
+        List<String> out = new ArrayList<String>();
+        switch (what) {
+            case heroes: // no two alike
+            case escape:
+                return out;
+            case doors:
+                Entity door = door(at.x, at.y);
+                if (door != null) {
+                    out.add(Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed"));
+                }
+                break;
+            case scenery:
+                out.add(Units.name(d, standing(at.x, at.y, StaticScenery.class)));
+                break;
+            case hazards:
+                out.add(Units.name(d, standing(at.x, at.y, Hazard.class)));
+                GridMapBase.GridEntry entry = map.tiles.get(at.x, at.y);
+                if (entry == null) {
+                    break;
+                }
+                for (GridMapBase.RegionEntry region : entry.regions) {
+                    String ground = KIND_GROUND.contains(region.region.id) || !known(at.x, at.y) ? null
+                            : groundName(region.region);
+                    if (ground != null) {
+                        out.add(ground);
+                    } else if (region.feedbackType != null && WARNINGS.contains(region.feedbackType)) {
+                        out.add(Loc.getOrDefault("ui", "mark." + region.feedbackType, null));
+                    }
+                }
+                break;
+            case goals:
+                for (Mark mark : marks()) {
+                    if (!mark.spawn && at.equals(mark.at == null ? mark.tile : spot(mark.at))) {
+                        out.add(mark.goal);
+                    }
+                }
+                break;
+            default:
+                Entity subject = subject(at.x, at.y);
+                out.add(Units.name(d, subject != null ? subject : standing(at.x, at.y, Hazard.class)));
+        }
+        while (out.remove(null)) {
+            continue;
+        }
+        return out;
+    }
+
     private void add(List<Spot> out, Class<? extends com.worldwalkergames.engine.Component> kind) {
         for (com.worldwalkergames.engine.Component c : d.entities.components(kind)) {
             MapLocation at = MapLocation.any(c);

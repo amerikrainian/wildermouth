@@ -42,7 +42,10 @@ import wm.core.nav.GraphNavigator;
 import wm.core.nav.KeyOffer;
 import wm.core.nav.NavAction;
 import wm.core.nav.PointCycle;
+import wm.core.nav.QuickLists;
+import wm.core.nav.Scanner;
 import wm.module.Game;
+import wm.module.Lists;
 import wm.module.world.Lands;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -72,10 +75,11 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private int choosingWay;
     private boolean choosingBorder;
 
-    public OverlandScreen(GraphNavigator nav, VirtualPad pad) {
+    public OverlandScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists) {
         this.nav = nav;
         this.pad = pad;
         this.abilities = new AbilityNodes(nav);
+        this.points = scanner(lists);
     }
 
     /** The key action that goes one of the eight ways, clockwise from north, or to the border there. */
@@ -417,7 +421,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         NodeAnnouncement whereabouts = NodeAnnouncement.kinded(new Supplier<String>() {
             @Override
             public String get() {
-                return id.equals(cameTo) && points.from() != null ? Lands.whereabouts(d, points.from(), id) : null;
+                return id.equals(cameTo) ? Lands.whereabouts(d, cameFrom, id) : null;
             }
         }, AnnouncementKinds.VALUE);
         // Apart from the line, which is read again whenever it changes: the days count down as time runs.
@@ -480,7 +484,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
 
     // ---- points of interest: every land worth a visit, by what is there ----
 
-    private final PointCycle<EID> points = new PointCycle<EID>(new PointCycle.Source<EID>() {
+    private final PointCycle.Source<EID> source = new PointCycle.Source<EID>() {
         @Override
         public List<String> categories() {
             List<String> out = new ArrayList<String>();
@@ -516,46 +520,67 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         public boolean ordered(String category) {
             return Lands.Interest.incursions.name().equals(category);
         }
-    });
+    };
+    private final Scanner<EID> points;
     // The land a point key came to, read with where it lies from where the player set out.
     private EID cameTo;
+    private EID cameFrom;
+
+    private Scanner<EID> scanner(QuickLists lists) {
+        return new Scanner<EID>(source, lists, Lists.MAP, nav) {
+            @Override
+            protected EID here() {
+                return pad.land();
+            }
+
+            @Override
+            protected boolean snap() {
+                return wm.module.settings.ModSettings.get().snapToPoints.get();
+            }
+
+            @Override
+            protected void go(EID to, EID from, String ahead) {
+                travel(campaign(), to, ahead);
+                cameTo = from == null ? null : to;
+                cameFrom = from;
+            }
+
+            @Override
+            protected String afar(EID here, EID to) {
+                LegacyViewDependencies d = campaign();
+                List<String> parts = new ArrayList<String>(Arrays.asList(Lands.line(d, to), Lands.arrival(d, to),
+                        Lands.whereabouts(d, here, to)));
+                while (parts.remove(null)) {
+                    continue;
+                }
+                return Actors.join(parts);
+            }
+
+            @Override
+            protected String name(String category) {
+                return Loc.get("ui", "overland.points." + category);
+            }
+        };
+    }
+
+    @Override
+    public Scanner<?> scanner() {
+        return points;
+    }
 
     @Override
     public void category(int step) {
-        if (points.turn(step)) {
-            nav.say(Loc.get("ui", "points.category", "name", Loc.get("ui", "overland.points." + points.category()),
-                    "n", points.count()));
-        }
+        points.category(step);
     }
 
     @Override
     public void point(int step) {
-        if (!wm.module.settings.ModSettings.get().snapToPoints.get()) {
-            EID there = points.look(step, pad.land());
-            if (there != null) {
-                LegacyViewDependencies d = campaign();
-                List<String> parts = new ArrayList<String>(Arrays.asList(Lands.line(d, there),
-                        Lands.arrival(d, there), Lands.whereabouts(d, pad.land(), there)));
-                while (parts.remove(null)) {
-                    continue;
-                }
-                nav.say(Actors.join(parts));
-            }
-            return;
-        }
-        EID to = points.step(step, pad.land());
-        if (to != null && !to.equals(pad.land())) {
-            travel(campaign(), to, null);
-            cameTo = to;
-        }
+        points.point(step);
     }
 
     @Override
     public void goToSeen() {
-        EID to = points.seen();
-        if (to != null && !to.equals(pad.land())) {
-            travel(campaign(), to, null);
-        }
+        points.goToSeen();
     }
 
     // ---- the heroes ----
