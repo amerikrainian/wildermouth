@@ -28,6 +28,7 @@ Wildermouth makes **Wildermyth** playable by blind users. Speech is the only int
 - Mission x runs right to left on screen; spoken coordinates count columns from the left and rows from the bottom.
 - Positions are off by default.
 - A comic panel without words is spoken from `locale/en/comics.json`, which `tools/comics` writes: see its README to caption new comics. Edit the captions there, not the table.
+- Ctrl+X describes a look from `locale/en/looks.json`, which `tools/looks` writes: see its README. A new screen's nodes say what they are about with `vt.subject`.
 
 ## Dev loop
 

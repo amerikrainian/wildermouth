@@ -335,7 +335,7 @@ public final class LooksRender {
     private String creature(String id) throws Exception {
         StringBuilder done = new StringBuilder("creature ").append(id);
         java.util.Set<String> seen = new java.util.HashSet<>();
-        for (int since = 0; since < 16 && seen.size() < 40; since++) {
+        for (int since = 0; since < 60 && seen.size() < 200; since++) {
             Entity e = factory.individual(LegacyQuery.individual(id)).getParentEntity();
             if (e.parentCollection == null) {
                 deps.entities.add(e);
