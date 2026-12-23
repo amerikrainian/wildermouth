@@ -68,7 +68,7 @@
  "cfdfbe85bd4b0d01": {
   "effect": "plot_villain_vulture_lord_2_2_victory",
   "path": "/outcomes[0]/script[26]",
-  "caption": "{hero} frowns at someone out of view. {bookish} glances up at {hero}, worried. {healer} looks sheepish.",
+  "caption": "{hero} frowns at someone out of view. {bookish} glances up at {hero}, worried. {healer} stares ahead, unsmiling.",
   "status": "draft"
  },
  "269e6d0092e70400": {
@@ -320,7 +320,7 @@
  "b873b8b2dc4d5a10": {
   "effect": "plot_villain_vulture_lord_3_4_job",
   "path": "/outcomes[0]/script[44]",
-  "caption": "{npc2} gapes in surprise. {goofball} has joined them, scowling. {healer}, {hero} and {hothead} look uneasy.",
+  "caption": "{npc2} gapes in surprise. {goofball} has joined them, scowling. {healer} and {hero} look uneasy. {hothead} looks round at {bookish}.",
   "status": "draft"
  },
  "02699359aabff8d0": {
@@ -864,7 +864,7 @@
  "9f1b2d4d0a508e87": {
   "effect": "villain_vulture_lord_townRecruit",
   "path": "/targets[12]/promptScript[12]",
-  "caption": "{volunteer} looks hard at {healer}, who calmly looks back. Between them, {npc2} glances at {healer} expectantly.",
+  "caption": "{volunteer} looks hard at {healer}, who looks back. Between them, {npc2} glances at {healer} expectantly.",
   "status": "draft"
  },
  "74ed106f43f4c657": {
@@ -876,19 +876,19 @@
  "282777fff6780712": {
   "effect": "villain_vulture_lord_townRecruit",
   "path": "/outcomes[0]/then/outcomes[0]/script[0]",
-  "caption": "{aspect} yells and slashes at a straw dummy. {healer} watches with a critical eye, and {npc2} smiles. {bookish} and {hothead} look on.",
+  "caption": "{aspect} yells and slashes at a straw dummy. {healer} watches with a critical eye, and {npc2} smiles. {hothead} looks on. {bookish} looks the other way, doubtful.",
   "status": "draft"
  },
  "1630d1a538e6008b": {
   "effect": "villain_vulture_lord_townRecruit",
   "path": "/outcomes[1]/then/outcomes[0]/script[0]",
-  "caption": "Arrows stick out of a target, close around the center. {npc2} stands right beside it, startled. {aspect2} leans forward, facing the target, with {healer}, {hothead} and {bookish} behind.",
+  "caption": "Arrows stick out of a target, close around the center. {npc2} stands right beside it, startled. {aspect2} grins back over at the others. {healer}, {hothead} and {bookish} look on, uneasy.",
   "status": "draft"
  },
  "bc63ff93d279f0f8": {
   "effect": "villain_vulture_lord_townRecruit",
   "path": "/outcomes[2]/then/outcomes[0]/script[0]",
-  "caption": "A knife floats in the air in a violet glow. {aspect3} gapes up at it, {mystic} smiles and {npc2} shrinks back, frightened. {healer}, {bookish} and {hothead} watch doubtfully.",
+  "caption": "A knife floats in the air in a violet glow. {aspect3} gapes up at it, {mystic} smiles and {npc2} shrinks back, frightened. {healer} and {bookish} watch doubtfully. {hothead} looks away, skeptical.",
   "status": "draft"
  },
  "4f8564a23c624fea": {

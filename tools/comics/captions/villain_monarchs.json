@@ -92,7 +92,7 @@
  "58f05444fba752b0": {
   "effect": "plot_monarchs_2_2_keystone_recruit",
   "path": "/outcomes[4]/script[0]",
-  "caption": "In a farmyard, {leader} scowls at {ship}, who looks back doubtfully. {volunteer} watches them from beside a hay cart.",
+  "caption": "In a farmyard, {leader} scowls at {ship}, who looks away doubtfully. {volunteer} watches them from beside a hay cart.",
   "status": "draft"
  },
  "090a6ce236372108": {
@@ -418,13 +418,13 @@
  "67ae1be2d0c62810": {
   "effect": "plot_monarchs_3_1_3_plot",
   "path": "/outcomes[0]/script[6]",
-  "caption": "{healer} looks up, puzzled, while {leader} frowns at the ground. {volunteer} waits, looking at them both.",
+  "caption": "{healer} looks at {leader}, worried, while {leader} frowns at the ground. {volunteer} waits, looking at them both.",
   "status": "draft"
  },
  "a6b42e71ce6a9a40": {
   "effect": "plot_monarchs_3_1_3_plot",
   "path": "/outcomes[0]/script[11]",
-  "caption": "At the shrine, {leader} and {healer} frown at each other, and {loner} scowls beside them. {volunteer} glowers into the distance. {volunteer2} watches, uncertain.",
+  "caption": "At the shrine, {leader} and {loner} frown at each other, and {healer} scowls towards them. {volunteer} glowers into the distance. {volunteer2} watches, uncertain.",
   "status": "draft"
  },
  "98c92eeb5334fc81": {
@@ -442,7 +442,7 @@
  "8256e8c5d1b52b6c": {
   "effect": "plot_monarchs_3_1_3_plot",
   "path": "/outcomes[0]/script[14]",
-  "caption": "{loner}'s face eases. Around the shrine, {leader} and {healer} still look stern. {volunteer} frowns into the distance.",
+  "caption": "Around the shrine, {leader} and {healer} still look stern, with {loner} beside them. {volunteer} frowns into the distance.",
   "status": "draft"
  },
  "f8308b2ff0823d06": {
@@ -608,7 +608,7 @@
  "b171303ce5048f13": {
   "effect": "plot_monarchs_5_6_3_victory",
   "path": "/outcomes[0]/script[11]",
-  "caption": "Outside the tomb, {leader} gazes up at the sky, wondering. {participant} stands in the dark of the entrance, and {bookish} looks on, pensive. {volunteer2} leans out from behind a tree.",
+  "caption": "Outside the tomb, {leader} gazes up at the sky, wondering. {participant} stands in the dark of the entrance, and {bookish} looks back that way with a doubtful frown. {volunteer2} leans out from behind a tree.",
   "status": "draft"
  },
  "0eea16c24f88e7ee": {

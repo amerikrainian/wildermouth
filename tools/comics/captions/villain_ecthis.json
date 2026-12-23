@@ -228,7 +228,7 @@
  "412397fc4640273a": {
   "effect": "villain_ecthis_5_11_herooftheTower_missionDialogue",
   "path": "/outcomes[0]/script[12]",
-  "caption": "Now the heroes all look the same way, {hook} with a level gaze. {volunteer2} breaks into a smile. {volunteer3} still frowns.",
+  "caption": "Now the heroes look the same way, {hook} with a level gaze. Only {volunteer2} looks back at the others, breaking into a smile. {volunteer3} still frowns.",
   "status": "draft"
  },
  "2e466393f50c0004": {
@@ -694,7 +694,7 @@
  "afa3ed46d62bc3f0": {
   "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
   "path": "/outcomes[0]/script[2]",
-  "caption": "Behind the boulder, {hunter} looks back at {hook} and {healer}. All three are grim.",
+  "caption": "Behind the boulder, {hunter} leans forward, looking up ahead. {hook} and {healer} look the same way. All three are grim.",
   "status": "draft"
  },
  "30e6deb175c9e0d8": {

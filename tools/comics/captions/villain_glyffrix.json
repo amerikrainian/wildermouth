@@ -590,7 +590,7 @@
  "fa9e07f3082ad61b": {
   "effect": "villain_glyffrix_1_3_victory_pethozyaB",
   "path": "/outcomes[0]/script[28]",
-  "caption": "{hero} and {hero4} face each other by the glowing pool, {hero} looking uneasy. {hero2} watches grimly from behind.",
+  "caption": "{hero} and {hero4} face each other by the glowing pool, {hero} looking uneasy. {hero2} watches from behind, eyebrows raised.",
   "status": "draft"
  },
  "26c8d0ec6d3f063d": {
@@ -602,7 +602,7 @@
  "f895ab8d4182d92b": {
   "effect": "villain_glyffrix_1_3_victory_pethozyaB",
   "path": "/outcomes[0]/script[56]",
-  "caption": "Around the violet flame, {hero} looks down, frowning. {hero2} and {hero3} are just as glum. {hero4} calmly watches {hero}.",
+  "caption": "Around the violet flame, {hero} looks down, frowning. {hero2} and {hero3} are just as glum. {hero4} gazes calmly across the fire.",
   "status": "draft"
  },
  "61a8f31866b4e9d7": {
@@ -924,13 +924,13 @@
  "9162d45848fec944": {
   "effect": "villain_glyffrix_2_4_victory",
   "path": "/outcomes[1]/then/outcomes[0]/script[6]/splitBranches[0][0]",
-  "caption": "{hero3} hangs their head, downcast. {hero4} watches them from a little way ahead.",
+  "caption": "{hero3} hangs their head, downcast. {hero4}, an owl perched on their shoulder, watches them from a little way ahead.",
   "status": "draft"
  },
  "b6175a7279dedfa5": {
   "effect": "villain_glyffrix_2_4_victory",
   "path": "/outcomes[1]/then/outcomes[0]/script[7]",
-  "caption": "{hero3} scowls. {hero4} looks back at them from a little way ahead. {hero2} is already moving on, looking doubtful.",
+  "caption": "{hero3} scowls. {hero4}, an owl perched on their shoulder, looks back at them from a little way ahead. {hero2} is already moving on, looking doubtful.",
   "status": "draft"
  },
  "ad7c3ab4711ac82d": {
@@ -976,7 +976,7 @@
  "66bb897978d8ef25": {
   "effect": "villain_glyffrix_2_5_victory",
   "path": "/targets[17]/promptScript[35]",
-  "caption": "{hero3} scowls and looks away, up into the dark. {hero} frowns towards the fire. {hero2} looks the same way.",
+  "caption": "{hero3} scowls and looks away, up into the dark. {hero} frowns their way. {hero2} looks towards the fire.",
   "status": "draft"
  },
  "0b0a9826144bbded": {
@@ -1432,7 +1432,7 @@
  "f86e5da76da6462b": {
   "effect": "villain_glyffrix_3_2_healing",
   "path": "/outcomes[0]/script[198]",
-  "caption": "Elthiar stands with folded arms by the waterfall. {hero2} scowls. {hero} frowns doubtfully. {hero3} and {hero4} look at each other.",
+  "caption": "Elthiar stands with folded arms by the waterfall. {hero2} scowls. {hero} frowns doubtfully. {hero3} looks over, eyebrows raised. {hero4} looks the same way.",
   "status": "draft"
  },
  "8692be5b1eea14f7": {
@@ -1918,7 +1918,7 @@
  "1a4b94da6f12a310": {
   "effect": "villain_glyffrix_3_7_arrive",
   "path": "/outcomes[5]/script[0]/splitBranches[1][7]",
-  "caption": "{hero2} looks up at the great door, with Elthiar smiling slyly beside it. Stone dragons flank the steps, where {hero}, {hero4} and {hero3} wait.",
+  "caption": "{hero2} leans at the foot of the great door, looking up, with Elthiar smiling slyly beside it. Stone dragons flank the steps, where {hero}, {hero4} and {hero3} wait.",
   "status": "draft"
  },
  "7e3e274a28af17b1": {

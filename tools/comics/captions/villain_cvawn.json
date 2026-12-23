@@ -82,7 +82,7 @@
  "b0035b57d319721d": {
   "effect": "plot_villain_cvawn_0_1_intro_victory",
   "path": "/targets[16]/promptScript[22]",
-  "caption": "Over the steaming cookpot, {hunter} and {hero2} frown across at {hero3}, who gives them a doubtful look back. {mystic} glances at {hero3} too, book in hand.",
+  "caption": "Over the steaming cookpot, {hero2} frowns across at {hero3}, who gives a doubtful look back. {hunter} frowns down at the pot. {mystic} glances at {hero3} too, book in hand.",
   "status": "draft"
  },
  "bd6c177d0144085d": {

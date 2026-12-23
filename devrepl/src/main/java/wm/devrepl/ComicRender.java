@@ -51,8 +51,8 @@ import com.worldwalkergames.legacy.ui.comics.ComicBuilder;
  * against. The heroes are the game's own comic editor's stand-ins, each named
  * for the role it plays, so name tags and dialogue say who is who.
  *
- * The plan is a line per panel, "id TAB effect id TAB path", the path as
- * tools/comics/plan.py writes it: /outcomes[0]/script[8]/splitBranches[1][0].
+ * The plan is a line per panel, "id TAB effect id TAB path" and more, the path as
+ * tools/comics/comics.py writes it: /outcomes[0]/script[8]/splitBranches[1][0].
  * Writes ID.png, ID_prev.png, ID_next.png and ID.json for each.
  */
 public final class ComicRender {
@@ -155,8 +155,15 @@ public final class ComicRender {
                 return "FAILED " + id + ": the game has not loaded this event\n";
             }
             cast(effect);
+            boolean changed = false;
             for (String[] f : panels) {
                 try {
+                    String change = f.length > 6 ? f[6] : "";
+                    if (changed || !change.isEmpty()) {
+                        cast(effect);
+                    }
+                    changed = !change.isEmpty();
+                    changeBodies(change);
                     said.append(f[0]).append(' ').append(panel(effect, f[0], f[2])).append('\n');
                 } catch (Throwable t) {
                     said.append("FAILED ").append(f[0]).append(": ").append(trace(t)).append('\n');
@@ -216,6 +223,18 @@ public final class ComicRender {
                         + (all.size > 1 ? "-" + (i + 1) : "");
                 Status.of(e).name = name;
                 names.put(e.id, name);
+            }
+        }
+    }
+
+    /** What the event does to its heroes on the way to a panel, "leader=hawk/wings,hook=crow/head". */
+    private void changeBodies(String change) {
+        for (String one : change.isEmpty() ? new String[0] : change.split(",")) {
+            String[] who = one.split("=");
+            String[] theme = who[1].split("/");
+            Array<ActionTarget> all = roles.getAll(Role.valueOf(who[0]));
+            for (int i = 0; all != null && i < all.size; i++) {
+                deps.api.cheatApplyThemePiece(all.get(i).entityId, theme[0], theme[1]);
             }
         }
     }

@@ -30,6 +30,8 @@ uv run --no-project --with pillow python tools/comics/comics.py add SOURCE
 
 Lines are templates, `<leader.mf:his/her>`, and some come to nothing for some heroes. Such panels are found, drawn silent and captioned like the rest; the caption is spoken only when the panel really has no words. Where a template can change a hero's face even so, the packet says "(varies)".
 
+Events also change heroes' bodies. The planner reads those changes from the event, the stand-in is drawn with them, and the packet says what is new.
+
 ## 4. Review by a sighted reader
 
 ```

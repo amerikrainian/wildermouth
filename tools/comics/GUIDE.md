@@ -15,7 +15,7 @@ A packet is a folder of panels from whole events, in story order.
 
 Read `look.md` and look at the sheets before opening `context.md`. Labels and dialogue help to understand a picture; they are not a substitute for looking at it.
 
-The heroes are stand-ins, dressed by chance. A stand-in for a role that the story fills as it goes, such as an `npc` or a `monster`, may be quite unlike the real one: another age, another kind of creature. Nor do they show what the story has just done to a hero: if the dialogue has wings, a crest or a stone arm appear, or a hero made young again, the player's hero has it in the picture, so say so.
+The heroes are stand-ins, dressed by chance. A stand-in for a role that the story fills as it goes, such as an `npc` or a `monster`, may be quite unlike the real one: another age, another kind of creature. Where `context.md` says a hero has just changed, with wings, a tail or another creature's head, that is the news of the panel: say it the first time it can be seen. A change that only the dialogue tells of, such as a hero made young again, is not drawn on the stand-in but is on the player's hero, so say that too.
 
 ## 2. What to say
 

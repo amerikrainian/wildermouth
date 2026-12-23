@@ -133,6 +133,35 @@ def silent(node, path: str, words: dict[str, str], found: list, place: list[bool
             silent(v, f"{path}[{i}]", words, found, place)
 
 
+def changes(effect: dict, found: list) -> list[str]:
+    """For each silent panel, the bodies its own branch of the event has just changed: "leader=hawk/wings"."""
+    themes: list[tuple[str, dict]] = []
+
+    def walk(node, path: str) -> None:
+        if isinstance(node, dict):
+            if node.get("class") == "ApplyTheme" and node.get("piece") and path.startswith("/outcomes"):
+                themes.append((re.sub(r"\[\d+\]$", "", path), node))
+            for k, v in node.items():
+                walk(v, f"{path}/{k}")
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, f"{path}[{i}]")
+
+    walk(effect, "")
+    out = []
+    for path, *_ in found:
+        node = effect
+        for name, indices in re.findall(r"/(\w+)((?:\[\d+\])*)", path):
+            node = node[name]
+            for i in re.findall(r"\d+", indices):
+                node = node[int(i)]
+        # A slot can ask for its hero as they were before.
+        shown = {s.get("role", "self") for s in node["panel"].get("actorSlots") or [] if s and not s.get("assetSpec") and not s.get("preTransformation")}
+        out.append(",".join(f"{t.get('target', 'self')}={t['theme']}/{t['piece']}" for branch, t in themes
+                            if path.startswith(branch + "[") and t.get("target", "self") in shown))
+    return out
+
+
 def plan(source: str) -> None:
     effects = assets(source) / "data" / "effects"
     texts = assets(source) / "text" / "effects"
@@ -150,7 +179,8 @@ def plan(source: str) -> None:
         silent(effect, "", props(text.read_text("utf-8")) if text.is_file() else {}, found, [True])
         if found and not text.is_file():
             print(f"no text for {effect['id']}, so all of it counts as silent: {text}")
-        lines += [f"{len(lines) + n:04}\t{effect['id']}\t{path}\t{when}\t{faces}\t{where}" for n, (path, when, faces, where) in enumerate(found, 1)]
+        lines += [f"{len(lines) + n:04}\t{effect['id']}\t{path}\t{when}\t{faces}\t{where}\t{change}"
+                  for n, ((path, when, faces, where), change) in enumerate(zip(found, changes(effect, found)), 1)]
     (WORK / source).mkdir(parents=True, exist_ok=True)
     (WORK / source / "plan.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{source}: {len(lines)} panels, {sum(line.split(chr(9))[3] == 'sometimes' for line in lines)} of them silent only in some tellings")
@@ -306,6 +336,9 @@ def packets(source: str, size: int) -> None:
                                                for s in people) or "none"),
                         "- Art: " + art(p),
                         f"- Before: {words(p['before'])}", f"- After: {words(p['after'])}"]
+            if when[p["id"]][3]:
+                context.append("- Just changed in this telling, and drawn so: " + ", ".join(
+                    f"{{{who}}} has {what.replace('/', ' ')}" for who, what in (c.split("=") for c in when[p["id"]][3].split(","))))
             if when[p["id"]][2]:
                 context.append("- The background is that of wherever the heroes are on the map; this one is only an example")
             if when[p["id"]][0] == "sometimes":

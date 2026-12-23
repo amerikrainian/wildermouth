@@ -176,8 +176,8 @@
  "93a439be42821b38": {
   "effect": "villain_ulstryx_1_3_RisingTide_victory",
   "path": "/outcomes[0]/script[23]",
-  "caption": "{coward} and {hothead} look at each other, both uncertain.",
-  "status": "reviewed"
+  "caption": "{coward} and {hothead} look at each other, both uncertain. Pale blue crystal now marks one side of {hothead}'s face.",
+  "status": "revised"
  },
  "9c54400bcc151f3e": {
   "effect": "villain_ulstryx_1_3_RisingTide_victory",

@@ -550,7 +550,7 @@
  "f2528b5961eeff9f": {
   "effect": "encounter_heroesArriveAtSite_cragEagle",
   "path": "/outcomes[0]/then/outcomes[3]/script[0]",
-  "caption": "High on a hill, {goofball} beams at a huge golden egg gleaming in a nest. {leader} frowns at it. {coward} looks up doubtfully from behind.",
+  "caption": "High on a hill, {goofball} beams at a huge golden egg gleaming in a nest. {leader} frowns at it. {coward}, behind, looks away doubtfully.",
   "status": "draft"
  },
  "09e5b82fc0886c0a": {
@@ -766,7 +766,7 @@
  "5659cea1ade46b90": {
   "effect": "encounter_heroesArriveAtSite_drifters",
   "path": "/outcomes[0]/then/outcomes[0]/script[11]",
-  "caption": "{rival} walks off, already half out of view. {coward} looks after them, unsmiling. {hero} stands back by the tent.",
+  "caption": "{rival} walks off, already half out of view. {coward}, whose hair has turned leaf green, looks after them. {hero} stands back by the tent.",
   "status": "draft"
  },
  "0e90bb37628c5d50": {
@@ -890,13 +890,13 @@
  "8b407cef0cafd195": {
   "effect": "encounter_heroesArriveAtSite_answertoAusterity",
   "path": "/outcomes[0]/then/onPass/outcomes[0]/script[14]",
-  "caption": "Back in the foggy forest, the giant's face still hangs overhead. {healer}, {bookish} and {poet} stare up at it.",
+  "caption": "Back in the foggy forest, the giant's face still hangs overhead. {healer}, {bookish} and {poet} stand before it.",
   "status": "draft"
  },
  "452405fd9052889f": {
   "effect": "encounter_heroesArriveAtSite_answertoAusterity",
   "path": "/outcomes[0]/then/onPass/outcomes[0]/script[17]",
-  "caption": "The giant is gone, and the fog is thinning. {healer}, {bookish} and {poet} gaze after it.",
+  "caption": "The giant is gone, and the fog is thinning. {healer} and {bookish} gaze after it. {poet} looks round at the others.",
   "status": "draft"
  },
  "83deff70440a4f03": {
@@ -1008,7 +1008,7 @@
  "fe0e9e16d5db27b1": {
   "effect": "encounter_heroesArriveAtSite_answertoAusterity_branch",
   "path": "/outcomes[1]/script[10]",
-  "caption": "The heroes pass through the trees behind the stream, where the two egrets stand. {hook} comes last, looking calm. {healer} is scowling. {bookish} and {poet} are farther along.",
+  "caption": "The heroes pass through the trees behind the stream, where the two egrets stand. {hook} goes first, looking calm. {healer} is scowling. {bookish} and {poet} are farther back.",
   "status": "draft"
  },
  "def4ab8c4d7eb42c": {
@@ -1038,7 +1038,7 @@
  "e65771be5176dab7": {
   "effect": "encounter_heroesArriveAtSite_companyofCrows",
   "path": "/outcomes[4]/then/outcomes[4]/script[0]",
-  "caption": "Out of the rain, {hook} and {ship} stare uneasily at a robed woman in a crow-like mask, whose eyes glow. Behind them a crow caws.",
+  "caption": "Out of the rain, {hook}, now with great black wings, and {ship} stare uneasily at a robed woman in a crow-like mask, whose eyes glow. Behind them a crow caws.",
   "status": "draft"
  },
  "f13b2d5a516a1ba1": {
@@ -1122,7 +1122,7 @@
  "2b54b034a97bb555": {
   "effect": "encounter_heroesArriveAtSite_forTheirOwn",
   "path": "/outcomes[1]/then/outcomes[0]/script[4]/splitBranches[1][0]",
-  "caption": "{folk1} stands beside {hero} at the stone wall, armed and eager. {hero3} has caught up, glowering. {hero5} is coming through the trees. {hero4} is only just in sight.",
+  "caption": "{folk1} stands beside {hero} at the stone wall, armed and alert. {hero3} has caught up, glowering. {hero5} is coming through the trees. {hero4} is only just in sight.",
   "status": "draft"
  },
  "c0a6ed21d82f2efb": {
@@ -1558,7 +1558,7 @@
  "0c3164ae72aa8bb2": {
   "effect": "encounter_heroesArriveAtSite_swelteringStars",
   "path": "/outcomes[2]/then/onFail/outcomes[0]/script[6]",
-  "caption": "{bookish} looks up at the stars, a little apart from the others. {loner} and {goofball} are quiet.",
+  "caption": "{bookish} looks toward the others, a little apart from them. {goofball} looks up at the sky. {loner} is quiet.",
   "status": "draft"
  },
  "6db8425209daf188": {
@@ -1818,7 +1818,7 @@
  "2537ae63f00fe159": {
   "effect": "encounter_heroesArriveAtSite_finalFallback",
   "path": "/outcomes[0]/script[1]",
-  "caption": "{leader} creeps out from behind a great rock, looking ahead. {target} and {target2} are close behind.",
+  "caption": "{leader} creeps out from behind a great rock, looking back at {target}. {target2} is close behind.",
   "status": "draft"
  },
  "d13985f9bd960202": {
@@ -2462,7 +2462,7 @@
  "cda8f128f14846f1": {
   "effect": "encounter_heroesArriveAtSite_settlingIn",
   "path": "/targets[11]/promptScript[0]",
-  "caption": "The heroes make camp at sunset. {target} is by the tents with a bedroll. {hero3} and {ship} stand facing them, near the fire.",
+  "caption": "The heroes make camp at sunset. {target} is by the tents with a bedroll. {hero3} stands facing them, near the fire. {ship} looks at {hero3}.",
   "status": "draft"
  },
  "1816638a4d12689c": {
@@ -2516,7 +2516,7 @@
  "45e3f72857157466": {
   "effect": "encounter_heroesArriveAtSite_settlingIn",
   "path": "/outcomes[0]/then/outcomes[0]/script[5]",
-  "caption": "{target} glowers at {ship}, who looks back, startled. {hero3} winces. {hero4} and {hero5} look on.",
+  "caption": "{target} glowers at {ship}, who looks back, brows raised. {hero3} winces. {hero4} and {hero5} look on.",
   "status": "draft"
  },
  "5adda030fa21bd9c": {
@@ -2790,7 +2790,7 @@
  "428fd1226b6f4cbc": {
   "effect": "encounter_heroesArriveAtSite_spotted",
   "path": "/targets[16]/promptScript[2]",
-  "caption": "By the campfire, {hothead} frowns, bothered. {coward} looks round at them. {goofball} gives them a flat stare.",
+  "caption": "By the campfire, {hothead} frowns, bothered. {coward} looks round at them. {goofball} looks at them too.",
   "status": "draft"
  },
  "d554b5192a11d172": {
@@ -3114,7 +3114,7 @@
  "4b14a7ed8847cbfe": {
   "effect": "encounter_heroesArriveAtSite_theMerchant",
   "path": "/outcomes[3]/then/outcomes[3]/script[0]",
-  "caption": "{npc} laughs and sweeps a hand toward a covered cart hung with glittering furry tails. Behind them, {hero} scowls, unconvinced.",
+  "caption": "{npc} laughs and sweeps a hand toward a covered cart hung with glittering tails. Behind them, {hero} scowls, unconvinced, a scorpion's tail curling up at their back.",
   "status": "draft"
  },
  "c6fe3bc0bc3d53d6": {
@@ -3204,7 +3204,7 @@
  "10e324dfcee71c7a": {
   "effect": "encounter_heroesArriveAtSite_theSweepingSwallow",
   "path": "/targets[10]/promptScript[7]",
-  "caption": "{hook} turns away from the others, scowling. {goofball} looks back at them, deflated. {leader} and {loner} face the other way, smiling.",
+  "caption": "{hook} turns away from the others, scowling. {goofball} looks back at {hook}, deflated. {leader} and {loner} face the other way, smiling.",
   "status": "draft"
  },
  "bdb2f61f149e5b37": {
@@ -3418,7 +3418,7 @@
  "70631ae2b54f0bb2": {
   "effect": "encounter_heroesArriveAtSite_wouldYouStillLoveMe",
   "path": "/targets[8]/promptScript[1]",
-  "caption": "{lover} has stopped to smile back at {coward}, who still glowers. {party.1} and {party} move on ahead.",
+  "caption": "{lover} has stopped to smile back at {coward}, who glowers. {party.1} and {party} move on ahead.",
   "status": "draft"
  },
  "31bd2490d3a5d725": {
@@ -3756,7 +3756,7 @@
  "4b91f7bb047e5738": {
   "effect": "encounter_wilderness_abandoned_revision",
   "path": "/outcomes[2]/then/outcomes[0]/script[2]",
-  "caption": "{hero} and {hero2} face each other. {hero3} scowls beside them. Behind {hero}, the young Drauven huddles in the ruins.",
+  "caption": "{hero} looks back grimly at the young Drauven huddled in the ruins. {hero2} frowns at {hero}. {hero3} scowls beside them.",
   "status": "draft"
  },
  "723d4aceabaa8ba8": {
@@ -3774,7 +3774,7 @@
  "4784f2af01fdc0d1": {
   "effect": "encounter_wilderness_abandoned_revision",
   "path": "/outcomes[3]/then/outcomes[0]/script[1]",
-  "caption": "{hero} and {hero3} stare at each other, brows raised. {hero2} stands between them, uneasy.",
+  "caption": "{hero} stares at {hero3}, brows raised, and {hero3} looks back. {hero2} stands between them, uneasy.",
   "status": "draft"
  },
  "bfcc175fc82eea01": {
@@ -3966,7 +3966,7 @@
  "ef545f6f89d96f27": {
   "effect": "genericCampaignPlots_chapter1_Deepist_omenVictory_clearAll_newBlood",
   "path": "/outcomes[0]/script[12]",
-  "caption": "The sky has brightened. {hero2} looks at {hero3} with a half-smile, and {hero3} stares back. {hero} gazes ahead, thoughtful.",
+  "caption": "The sky has brightened. {hero2} looks at {hero3} with a half-smile, and {hero3} stares back. {hero} looks their way.",
   "status": "draft"
  },
  "c61f88d5dcdca963": {
@@ -4002,13 +4002,13 @@
  "7272d5b330396fe8": {
   "effect": "genericCampaignPlots_chapter1_Drauven_omenVictory_clearAll_scythewinds",
   "path": "/outcomes[0]/script[4]/splitBranches[0][0]",
-  "caption": "The heroes gather around a small campfire in the forest. {coward} stares, open-mouthed. {loner} looks at them, troubled. {hero2} scowls.",
+  "caption": "The heroes gather around a small campfire in the forest. {coward} stares, open-mouthed. {loner} looks at them. {hero2} scowls.",
   "status": "draft"
  },
  "58fd3ff5cb974547": {
   "effect": "genericCampaignPlots_chapter1_Drauven_omenVictory_clearAll_scythewinds",
   "path": "/outcomes[1]/script[0]",
-  "caption": "The heroes gather around a small campfire in the forest. {coward} stares, open-mouthed. {loner} looks at them, troubled. {hero2} scowls.",
+  "caption": "The heroes gather around a small campfire in the forest. {coward} stares, open-mouthed. {loner} looks at them. {hero2} scowls.",
   "status": "draft"
  },
  "192ef1392551ad03": {
@@ -4380,13 +4380,13 @@
  "5ffc9b18ba21e01b": {
   "effect": "genericCampaignPlots_last_theBrain_keystone_victory",
   "path": "/outcomes[0]/script[5]",
-  "caption": "{hero} has left the book and faces {hero2}, who frowns. {hero3} looks doubtful.",
+  "caption": "{hero} has left the book and faces {hero2}, who frowns. {hero3} looks grim.",
   "status": "draft"
  },
  "351f58047966fba3": {
   "effect": "genericCampaignPlots_last_theBrain_keystone_victory",
   "path": "/outcomes[2]/script[0]",
-  "caption": "In a Morthagi workshop full of bones, {hero2} smiles back at {hero3}, who is talking. {hero} looks over from deeper in the cave.",
+  "caption": "In a Morthagi workshop full of bones, {hero2} smiles back at {hero3}, who is talking. {hero} stands deeper in the cave, looking the other way.",
   "status": "draft"
  },
  "8df2eab50a44ca68": {
@@ -4476,7 +4476,7 @@
  "7bbe223cabe8c100": {
   "effect": "genericCampaignPlots_last_warren_capstone",
   "path": "/outcomes[0]/script[12]",
-  "caption": "By the black mouth of the tunnel, {npc} faces {hero} and the others. {hero3} looks up grimly.",
+  "caption": "By the black mouth of the tunnel, {npc} faces {hero} and the others. {hero3} looks away, grim.",
   "status": "draft"
  },
  "694a7b9085d8d48f": {
@@ -4640,7 +4640,7 @@
  "5e9fe9cf63438023": {
   "effect": "genericCampaignPlots_mid_royalArms_capstone",
   "path": "/targets[11]/promptScript[1]",
-  "caption": "{hero} and {hero2} look at each other across the mouth of the canyon, {hero2} wide-eyed. {hero3} has joined them.",
+  "caption": "{hero2} looks wide-eyed across the mouth of the canyon at {hero}. {hero3} has joined them, and {hero} looks round at them.",
   "status": "draft"
  },
  "75cca922069fc33b": {
@@ -6376,7 +6376,7 @@
  "20c5896ca1ab701b": {
   "effect": "hook_Physical_theGeometryofMagic_arrive",
   "path": "/targets[8]/promptScript[5]",
-  "caption": "{hook} stares and {hook2} scowls, trying to follow. {npc} looks sternly back at them.",
+  "caption": "{hook} looks away, uncertain, and {hook2} scowls down at the ground. {npc} looks sternly at them.",
   "status": "draft"
  },
  "4885b50a19ff9ec2": {
@@ -6484,7 +6484,7 @@
  "007b9d7021b835c5": {
   "effect": "hook_Proud_theLonelyCost_arrive",
   "path": "/outcomes[1]/then/outcomes[1]/script[26]",
-  "caption": "{legend} smirks, pleased with the effect. {hook} frowns back, doubtful, and {hook2} stares, wide-eyed.",
+  "caption": "{legend} smirks, pleased with the effect. {hook} frowns back, doubtful, and {hook2} looks at {hook}, wide-eyed.",
   "status": "draft"
  },
  "c31101701b8fa251": {
@@ -7252,13 +7252,13 @@
  "05f3bdac7cecf6df": {
   "effect": "job_minuet_part4_bookofStars_starDance_branch",
   "path": "/outcomes[0]/then/outcomes[0]/script[60]/splitBranches[0][0]",
-  "caption": "By a campfire below the hill, {hero2} looks at {hero} with a doubtful scowl. {hero} frowns, the closed book beside them.",
+  "caption": "By a campfire below the hill, {hero2} looks at {hero} with a doubtful scowl. {hero} frowns, stars glinting in their hair, the closed book beside them.",
   "status": "draft"
  },
  "c1decd169eddda0d": {
   "effect": "job_minuet_part4_bookofStars_starDance_branch",
   "path": "/outcomes[0]/then/outcomes[0]/script[60]/splitBranches[1][0]",
-  "caption": "{hero} stares ahead, eyes wide and brows raised.",
+  "caption": "{hero} stares ahead, eyes wide and brows raised. Tiny stars glitter in their hair.",
   "status": "draft"
  },
  "2ce547c879a01169": {
@@ -8522,7 +8522,7 @@
  "0ff289471e74827b": {
   "effect": "missionVictory_distantThunder",
   "path": "/outcomes[0]/script[29]",
-  "caption": "{npc} is down among the rocks, half hidden behind a goat's great curved horn. {hero} and {friend} watch from beside the tall cracked stone. {hero3} and {hero4} stand with them.",
+  "caption": "{npc} is down among the rocks, half hidden behind a goat's great curved horn. {friend} watches from beside the tall cracked stone, and {hero} frowns back at them. {hero3} and {hero4} stand with them.",
   "status": "draft",
   "doubt": {
    "kind": "detail",
@@ -8688,7 +8688,7 @@
  "ea953f5768c0b423": {
   "effect": "missionVictory_earlytoBeAlone",
   "path": "/outcomes[1]/then/onFail/outcomes[0]/script[21]",
-  "caption": "{hero2} looks intently across the campfire at {hero}. {hero3} frowns down at the flames.",
+  "caption": "{hero2} looks intently across the campfire at {hero}. {hero3} frowns, eyes lowered.",
   "status": "draft"
  },
  "455a80600d7d0570": {
@@ -8740,7 +8740,7 @@
  "1f5363544c376194": {
   "effect": "missionVictory_earlytoBeAlone",
   "path": "/outcomes[2]/then/outcomes[0]/script[11]",
-  "caption": "{hero} stops at the edge of the woods and looks back at {hero2}. {hero3} has nearly caught up.",
+  "caption": "{hero} stops at the edge of the woods and looks back at {hero2}. {hero3} is farther back among the trees.",
   "status": "draft"
  },
  "fede03d7203b6cc7": {
@@ -8930,7 +8930,7 @@
  "8f92e1dbb0b8545f": {
   "effect": "missionVictory_forTheirOwn",
   "path": "/outcomes[1]/then/outcomes[4]/then/script[0]",
-  "caption": "{folk2} whirls toward {hero}, teeth clenched in fear. {hero} looks down grimly. {hero2} looks at {folk2}, grim too.",
+  "caption": "{folk2} whirls toward {hero}, teeth clenched in fear. {hero} looks back grimly. {hero2} looks at {folk2}, grim too.",
   "status": "draft",
   "doubt": {
    "kind": "detail",
@@ -9110,7 +9110,7 @@
  "8a76ccab03184c3f": {
   "effect": "missionVictory_jigsawPart2",
   "path": "/outcomes[0]/then/outcomes[0]/onFail/outcomes[0]/script[13]",
-  "caption": "The green light fades from {goofball}, who stands there unharmed.",
+  "caption": "The green light fades. {goofball} now has the head of a frog.",
   "status": "draft"
  },
  "3f1b44a4be6e09b9": {
@@ -9258,7 +9258,7 @@
  "a15219a651ebc72e": {
   "effect": "missionVictory_phantomoftheRange",
   "path": "/outcomes[0]/script[12]",
-  "caption": "Deeper in the cave, {hero} stands by a fire, before a cabinet and shelves of jars. {npc3} looks across it, brows raised in worry.",
+  "caption": "Deeper in the cave, {hero}, a dark ring now marked around one eye, stands by a fire, before a cabinet and shelves of jars. {npc3} looks across it, brows raised in worry.",
   "status": "draft"
  },
  "b226e9b20ba0e5a9": {
@@ -9276,7 +9276,7 @@
  "eff74f02b7de6ee4": {
   "effect": "missionVictory_phantomoftheRange",
   "path": "/outcomes[0]/script[21]",
-  "caption": "{hero} walks into the camp, past {hero2}, who looks up at them with concern. {hero3}, {hero5} and {hero4} are behind them.",
+  "caption": "{hero}, a dark ring marked around one eye, walks into the camp past {hero2}, who looks up at them with concern. {hero3}, {hero5} and {hero4} are behind them.",
   "status": "draft"
  },
  "9d634647585e577c": {
@@ -9546,7 +9546,7 @@
  "335c8c11f9ddf0b1": {
   "effect": "missionVictory_tradeSecrets_A",
   "path": "/outcomes[0]/script[25]",
-  "caption": "The heroes walk away from the cabin, {hero} in front. Behind them {npc2} beams at {npc}, who stands by the pig and looks unsure.",
+  "caption": "The heroes walk away from the cabin, {hero} looking back. Behind them {npc2} beams at {npc}, who stands by the pig and looks unsure.",
   "status": "draft"
  },
  "91042c586744a6b3": {
@@ -9708,7 +9708,7 @@
  "1ea35c8b913bb18e": {
   "effect": "missionVictory_vanquishingTheBear",
   "path": "/outcomes[0]/script[10]",
-  "caption": "The light has gone out. {target} stands alone on the dark hilltop, looking at where the bear lay.",
+  "caption": "The light has gone out. {target}, a dark ring now marked around one eye, stands alone on the dark hilltop, looking at where the bear lay.",
   "status": "draft"
  },
  "86044af6641791b5": {
@@ -10870,7 +10870,7 @@
  "42bfd16c952bc1ae": {
   "effect": "encounter_wilderness_familyBusiness_revision",
   "path": "/outcomes[0]/then/outcomes[0]/script[7]",
-  "caption": "By the campfire, {hero} and {volunteer} look over at {hero4}. {hero4} stands apart in the dark, beside a barrel.",
+  "caption": "By the campfire, {hero} and {volunteer} look at each other. {hero4} stands apart in the dark, beside a barrel.",
   "status": "draft"
  },
  "20d03a700e33770e": {
@@ -11988,7 +11988,7 @@
  "b1fc9fdda2458304": {
   "effect": "encounter_wilderness_ohSnap",
   "path": "/targets[9]/promptScript[14]",
-  "caption": "The turtle still gapes at the heroes. {romantic} and {bookish} have softened and look at it with interest, but {snark} eyes it doubtfully and {leader} frowns.",
+  "caption": "The turtle still gapes at the heroes. {bookish} has softened and looks at it with interest, but {snark} eyes it doubtfully and {leader} frowns. {romantic} has turned toward {leader}.",
   "status": "draft"
  },
  "fc43129f27ebbaad": {
@@ -12012,7 +12012,7 @@
  "458e1d90000e86f9": {
   "effect": "encounter_wilderness_ohSnap",
   "path": "/outcomes[0]/then/outcomes[0]/script[4]",
-  "caption": "The smoke thins to show a grinning Drauven in a golden helmet and robes, holding a staff. {leader} and {bookish} gape, and {romantic} shrinks back in fright.",
+  "caption": "The smoke thins to show a grinning Drauven in a golden helmet and robes, holding a staff. {leader} and {bookish} gape, and {romantic} looks frightened.",
   "status": "draft"
  },
  "e90ce0d656923cc9": {
@@ -12054,7 +12054,7 @@
  "8139709eb670a9d6": {
   "effect": "encounter_wilderness_ohSnap",
   "path": "/outcomes[1]/then/outcomes[0]/script[4]",
-  "caption": "The smoke thins to show a grinning Drauven in a golden helmet and robes, holding a staff. {leader} and {bookish} gape, and {romantic} shrinks back in fright.",
+  "caption": "The smoke thins to show a grinning Drauven in a golden helmet and robes, holding a staff. {leader} and {bookish} gape, and {romantic} looks frightened.",
   "status": "draft"
  },
  "1379bf30a2a6072b": {
@@ -12358,7 +12358,7 @@
  "da3bd126bfe1c5fe": {
   "effect": "encounter_wilderness_storiedBones",
   "path": "/targets[12]/promptScript[20]",
-  "caption": "{npc} stands outside a log cabin with a cooking pot in the yard. {hero} comes up the slope toward them, grim-faced, with {ship} behind.",
+  "caption": "{npc} stands outside a log cabin with a cooking pot in the yard. {hero} comes down the slope toward them, grim-faced, with {ship} behind.",
   "status": "draft"
  },
  "13b8f665f9413256": {
@@ -12638,13 +12638,13 @@
  "29c2c1b563275e4a": {
   "effect": "encounter_wilderness_theOffering",
   "path": "/outcomes[0]/then/outcomes[0]/script[6]",
-  "caption": "Pale, glowing swirls of mist curl around {healer}, who looks on with wide eyes.",
+  "caption": "Pale, glowing swirls of mist curl around {healer}, who looks on with wide eyes. Glowing marks have appeared on their face.",
   "status": "draft"
  },
  "b23f2531e4c80c64": {
   "effect": "encounter_wilderness_theOffering",
   "path": "/outcomes[0]/then/outcomes[0]/script[7]",
-  "caption": "{healer} walks away from the shrine to rejoin the others. The stone guardian stays behind beside it, half lost in mist.",
+  "caption": "{healer}, glowing marks on their face, walks away from the shrine to rejoin the others. The stone guardian stays behind beside it, half lost in mist.",
   "status": "draft"
  },
  "ca0e6443cbf08e02": {
@@ -12726,7 +12726,7 @@
  "3d6dfb3d6f4f9cb0": {
   "effect": "encounter_wilderness_theOffering",
   "path": "/outcomes[3]/then/outcomes[0]/onFail/outcomes[0]/script[15]",
-  "caption": "{greedy} and {healer} stand among the rocks, staring back the same way in shock. The guardian, the forest creature and the shrine are nowhere in view.",
+  "caption": "{greedy} has grown a long pink rat's tail. {greedy} and {healer} stand among the rocks, staring back in shock. The guardian, the forest creature and the shrine are nowhere in view.",
   "status": "draft"
  },
  "fdd5160f0fc23441": {
@@ -12828,7 +12828,7 @@
  "1fcd859ee0aa5c64": {
   "effect": "encounter_wilderness_tokenofAffection",
   "path": "/outcomes[0]/then/outcomes[0]/script[4]",
-  "caption": "Sunset at the heroes' camp. {hero} walks in, sack in hand, toward {lover}, who stands scowling beside a collapsed tent. {hero4} bends over a cooking pot.",
+  "caption": "Sunset at the heroes' camp. {hero} walks in, sack in hand, toward {lover}, who stands by a tent, scowling the other way. {hero4} bends over a cooking pot.",
   "status": "draft"
  },
  "6bef4e2080e488c0": {
@@ -12852,7 +12852,7 @@
  "0d5247fe03ef17c7": {
   "effect": "encounter_wilderness_tokenofAffection",
   "path": "/outcomes[3]/then/outcomes[0]/script[9]",
-  "caption": "Sunset at the heroes' camp. {hero} walks in toward {lover}, who stands scowling beside a collapsed tent. {hero4} bends over a cooking pot.",
+  "caption": "Sunset at the heroes' camp. {hero} walks in toward {lover}, who stands by a tent, scowling the other way. {hero4} bends over a cooking pot.",
   "status": "draft"
  },
  "cd52f00fc04a746a": {
