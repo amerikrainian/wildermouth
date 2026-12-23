@@ -67,10 +67,34 @@ public final class GameKeys {
         return d == null || d.context == null ? null : d.context.keymap;
     }
 
+    // ---- a press the game got ----
+
+    private static final int ACTS_WITHIN = 10; // frames
+    private static long pressed = -ACTS_WITHIN;
+
+    /** The game has just been given a key. */
+    static void pressed() {
+        pressed = wm.contracts.Dispatcher.frameCount();
+    }
+
+    /** Whether what has changed now is likely the doing of a key the game was given. */
+    public static boolean justPressed() {
+        return wm.contracts.Dispatcher.frameCount() - pressed < ACTS_WITHIN;
+    }
+
     // ---- keys ----
 
     public static KeyChord chord(Keymap.Keystroke stroke) {
         return KeyChord.of(stroke.key, stroke.shiftModifier, stroke.controlModifier, stroke.altModifier);
+    }
+
+    public static Keymap.Keystroke stroke(KeyChord chord) {
+        Keymap.Keystroke stroke = new Keymap.Keystroke();
+        stroke.key = chord.keycode;
+        stroke.shiftModifier = chord.shift;
+        stroke.controlModifier = chord.ctrl;
+        stroke.altModifier = chord.alt;
+        return stroke;
     }
 
     public static List<KeyChord> chords(Array<Keymap.Keystroke> strokes) {
@@ -224,6 +248,7 @@ public final class GameKeys {
                             if (its == Keymap.Actions.menu_customCloseDialog) {
                                 OptionKeys.giveUp();
                             }
+                            pressed();
                             bus.dispatch(its);
                         }
                     }));

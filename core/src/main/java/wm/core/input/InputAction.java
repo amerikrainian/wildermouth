@@ -38,7 +38,7 @@ public final class InputAction {
     private IntSupplier digitCount;
     private boolean overOverlay;
     private boolean unlisted;
-    private boolean yieldsToGame;
+    private BooleanSupplier yields;
     private boolean exact;
     private boolean fixed;
     private boolean kept;
@@ -172,12 +172,22 @@ public final class InputAction {
      * otherwise swallow.
      */
     public InputAction yieldsToGame() {
-        yieldsToGame = true;
+        return yieldsWhere(new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return true;
+            }
+        });
+    }
+
+    /** As above, but only there: elsewhere a press that does nothing stays the mod's. */
+    public InputAction yieldsWhere(BooleanSupplier where) {
+        yields = where;
         return this;
     }
 
     public boolean isYieldingToGame() {
-        return yieldsToGame;
+        return yields != null && yields.getAsBoolean();
     }
 
     /** For a digits chord: how many digits answer right now ("1 to 5"). */

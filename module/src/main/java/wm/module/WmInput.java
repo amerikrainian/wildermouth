@@ -76,7 +76,11 @@ final class WmInput implements InputProcessor {
         boolean shift = Gdx.input.isKeyPressed(59) || Gdx.input.isKeyPressed(60);
         boolean ctrl = Gdx.input.isKeyPressed(129) || Gdx.input.isKeyPressed(130);
         boolean alt = Gdx.input.isKeyPressed(57) || Gdx.input.isKeyPressed(58);
-        return key(keycode, shift, ctrl, alt);
+        boolean ours = key(keycode, shift, ctrl, alt);
+        if (!ours) {
+            GameKeys.pressed();
+        }
+        return ours;
     }
 
     /** A key press with its modifier state given (the dev driver fakes held modifiers here). */

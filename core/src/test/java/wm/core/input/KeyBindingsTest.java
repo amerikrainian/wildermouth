@@ -143,4 +143,19 @@ class KeyBindingsTest {
         assertSame(plain, r.matchExactly(J, false, false, false));
         assertTrue(Arrays.asList(plain, skip).equals(r.actions()));
     }
+
+    @Test
+    void anIdleKeyThatIsKeptGoesBeforeOneThatIsTheGames() {
+        BooleanSupplier never = new BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                return false;
+            }
+        };
+        InputRegistry r = new InputRegistry();
+        r.register(InputAction.of("mark", "l").bind(KeyChord.of(J)).at(Place.ROAD).when(never).yieldsToGame());
+        InputAction list = r.register(
+                InputAction.of("list", "l").bind(KeyChord.of(J)).at(Place.MISSION).when(never));
+        assertSame(list, r.match(J, -1, false, false, false));
+    }
 }

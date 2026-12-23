@@ -14,6 +14,7 @@ import wm.core.input.KeyChord;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
+import wm.module.GameKeyScheme;
 import wm.module.GameKeys;
 
 /**
@@ -227,6 +228,16 @@ public final class KeysScreen extends AccessScreen {
                     }
                 }
             });
+        }
+        if (GameKeyScheme.incomplete()) {
+            button(b, ControlId.structural(CompositeKey.of("keys", "game")), Loc.get("ui", "keys.add_game"),
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            GameKeyScheme.complete();
+                            say("keys.game_added");
+                        }
+                    });
         }
         if (changed) {
             button(b, ControlId.structural(CompositeKey.of("keys", "reset")), Loc.get("ui", "keys.reset_all"),

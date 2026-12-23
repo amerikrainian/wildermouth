@@ -51,6 +51,7 @@ public class WmModule implements ModModule {
     private HelpScreen help;
     private DropdownScreen dropdown;
     private Buffers buffers;
+    private GameKeyScheme gameKeys;
     private EventLog events;
     private final VirtualPad pad = new VirtualPad();
     private BattleScreen battle;
@@ -114,6 +115,7 @@ public class WmModule implements ModModule {
         lists.setKeys(keys, bindings);
         input = new WmInput(screens, nav, help, keysMenu, keys);
         GameKeys.setInput(keys, input);
+        gameKeys = new GameKeyScheme(settings.gameKeys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
         if (h.generation() > 1) {
             greeted = true;
@@ -134,6 +136,9 @@ public class WmModule implements ModModule {
             greeted = true;
             host.speech().speak(Loc.get("ui", "greeting", "version", ModVersion.current()), false);
         }
+        if (gameKeys.tick()) {
+            host.speech().speak(Loc.get("ui", "keys.game_added"), false);
+        }
         reassertInput();
         pad.attach(BattleScreen.mission() != null ? BattleScreen.mission() : OverlandScreen.campaign());
         narrator.tick(); // what happened, ahead of the focus it moves
@@ -148,6 +153,7 @@ public class WmModule implements ModModule {
             narrator.moves(BattleScreen.mission(), BattleScreen.shown(BattleScreen.mission(), false));
             narrator.goals(BattleScreen.mission(), com.worldwalkergames.legacy.game.model.GameType.MISSION);
         } else if (overland.isActive()) {
+            overland.tick();
             company.time(OverlandScreen.campaign(), nav);
             narrator.goals(OverlandScreen.campaign(), com.worldwalkergames.legacy.game.model.GameType.CAMPAIGN);
         }

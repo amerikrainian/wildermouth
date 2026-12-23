@@ -222,6 +222,11 @@ public final class Lists {
                         public void accept(int digit) {
                             scanner().list(e.id, step);
                         }
+                    }).yieldsWhere(new BooleanSupplier() {
+                        @Override
+                        public boolean getAsBoolean() {
+                            return scanner() == null;
+                        }
                     }).exact());
             KeyChord chord = KeyChord.of(code);
             keys.track(action, code == 0 ? Collections.<KeyChord>emptyList()

@@ -54,7 +54,7 @@ public final class InputRegistry {
      * digit: the pressed key's digit index (0 for "1"), or -1 for a non-digit key.
      * What applies now goes before what does not, so Shift+Up is Up where it has
      * no meaning of its own; with nothing that applies, the answer is what the key
-     * is elsewhere.
+     * is elsewhere, first what keeps the press from the game.
      */
     public InputAction match(int keycode, int digit, boolean shift, boolean ctrl, boolean alt) {
         InputAction best = null;
@@ -71,7 +71,8 @@ public final class InputRegistry {
                 if (score > bestScore && action.isAvailable()) {
                     best = action;
                     bestScore = score;
-                } else if (score > idleScore) {
+                } else if (score > idleScore
+                        || score == idleScore && idle.isYieldingToGame() && !action.isYieldingToGame()) {
                     idle = action;
                     idleScore = score;
                 }

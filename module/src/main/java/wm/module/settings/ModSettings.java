@@ -38,6 +38,8 @@ public final class ModSettings {
     public final RoadSettings road;
     /** The keys the player changed, as KeyBindings writes them. */
     public final StringSetting keys;
+    /** Which players have had the mod's keys for the game's actions, as GameKeyScheme writes it. */
+    public final StringSetting gameKeys;
     /** The quick lists, as QuickLists writes them. */
     public final StringSetting lists;
 
@@ -52,6 +54,8 @@ public final class ModSettings {
         keys.hidden = true;
         lists = root.add(new StringSetting("lists", Setting.loc("menu.lists"), ""));
         lists.hidden = true;
+        gameKeys = root.add(new StringSetting("game_keys", Setting.loc("help.game"), ""));
+        gameKeys.hidden = true;
         announcements = new Announcements(root);
         Readouts.declare(announcements);
         settings = new Settings(root);

@@ -21,6 +21,7 @@ import wm.core.graph.GraphBuilder;
 import wm.core.input.KeyChord;
 import wm.core.loc.Loc;
 import wm.module.Game;
+import wm.module.GameKeyScheme;
 import wm.module.GameKeys;
 
 /**
@@ -158,7 +159,7 @@ public final class OptionKeys {
 
             @Override
             public List<KeyChord> defaults() {
-                return GameKeys.chords(Keymap.DEFAULT().actionToShortcuts.get(action));
+                return GameKeyScheme.defaults(action);
             }
 
             private int at(KeyChord chord) {
@@ -173,11 +174,7 @@ public final class OptionKeys {
 
             @Override
             public void set(KeyChord old, KeyChord chord) {
-                Keymap.Keystroke stroke = new Keymap.Keystroke();
-                stroke.key = chord.keycode;
-                stroke.shiftModifier = chord.shift;
-                stroke.controlModifier = chord.ctrl;
-                stroke.altModifier = chord.alt;
+                Keymap.Keystroke stroke = GameKeys.stroke(chord);
                 int at = at(old);
                 if (at >= 0) {
                     strokes().set(at, stroke);
@@ -203,8 +200,11 @@ public final class OptionKeys {
 
             @Override
             public List<String> reset() {
-                keymap(p).actionToShortcuts.put(action,
-                        new Array<Keymap.Keystroke>(Keymap.DEFAULT().actionToShortcuts.get(action)));
+                Array<Keymap.Keystroke> strokes = new Array<Keymap.Keystroke>();
+                for (KeyChord chord : defaults()) {
+                    strokes.add(GameKeys.stroke(chord));
+                }
+                keymap(p).actionToShortcuts.put(action, strokes);
                 changed(p);
                 return new ArrayList<String>();
             }

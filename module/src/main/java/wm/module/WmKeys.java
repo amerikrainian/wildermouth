@@ -69,7 +69,7 @@ final class WmKeys {
                 }));
 
         keys.register(InputAction.of("help", "help.title")
-                .bind(KeyChord.of(131)).group(general)
+                .bind(KeyChord.of(131)).exact().group(general)
                 .overOverlay().unlisted()
                 .handle(new IntConsumer() {
                     @Override
@@ -79,7 +79,7 @@ final class WmKeys {
                 }));
 
         keys.register(InputAction.nav(NavAction.ACTIVATE, "help.nav.ACTIVATE")
-                .bind(KeyChord.of(66)).alias(KeyChord.of(160))
+                .bind(KeyChord.of(66)).alias(KeyChord.of(160)).exact() // Alt+Enter is the game's
                 .group(moving).kept());
         keys.register(InputAction.nav(NavAction.SECONDARY, "help.nav.SECONDARY")
                 .bind(KeyChord.of(67))
@@ -93,10 +93,10 @@ final class WmKeys {
         keys.register(InputAction.nav(NavAction.RIGHT, "help.nav.RIGHT").bind(KeyChord.of(22))
                 .group(moving));
         keys.register(InputAction.nav(NavAction.NEXT_STOP, "help.nav.NEXT_STOP")
-                .bind(KeyChord.of(61))
+                .bind(KeyChord.of(61)).exact() // and Ctrl+Tab
                 .group(moving));
         keys.register(InputAction.nav(NavAction.PREV_STOP, "help.nav.PREV_STOP")
-                .bind(KeyChord.of(61).shift())
+                .bind(KeyChord.of(61).shift()).exact()
                 .group(moving));
         keys.register(InputAction.nav(NavAction.HOME, "help.nav.HOME").bind(KeyChord.of(3))
                 .group(moving));
@@ -327,7 +327,7 @@ final class WmKeys {
                                         Lands.eighthName(eighth));
                             }
                         })
-                        .group(map).at(Place.MAP).bind(border ? chord.shift() : chord)
+                        .group(map).at(Place.MAP).bind(border ? chord.shift() : chord).exact()
                         .when(on(nav, overland)).yieldsToGame().unlisted()
                         .handle(new IntConsumer() {
                             @Override

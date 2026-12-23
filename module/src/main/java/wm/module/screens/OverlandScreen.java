@@ -267,6 +267,23 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         }
     }
 
+    private EID selected;
+
+    /** Every frame on the map: the hero a key of the game's has picked, which it shows only by its portrait. */
+    public void tick() {
+        LegacyViewDependencies d = campaign();
+        UISelectionState s = d == null ? null : UISelectionState.any(d.entities);
+        EID now = s == null ? null : s.selectedEntity();
+        if (now == null ? selected == null : now.equals(selected)) {
+            return;
+        }
+        selected = now;
+        Entity who = now == null ? null : d.entities.entity(now);
+        if (who != null && who.contains(Hero.class) && nav.screen() == this && wm.module.GameKeys.justPressed()) {
+            nav.say(Units.name(d, who));
+        }
+    }
+
     /** S: every land around, and exactly where it lies. */
     public void around() {
         List<String> all = Lands.neighbours(campaign(), pad.land());
