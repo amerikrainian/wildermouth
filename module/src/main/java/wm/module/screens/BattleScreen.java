@@ -185,6 +185,12 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     private NodeVtable tile(final LegacyViewDependencies d, final int tx, final int ty) {
         NodeVtable vt = new NodeVtable();
         vt.speaksOwnPosition = true;
+        vt.subject = new Supplier<Object>() {
+            @Override
+            public Object get() {
+                return Board.of(d).subject(tx, ty);
+            }
+        };
         // Tab back to the board lands on the cursor.
         vt.selected = new java.util.function.BooleanSupplier() {
             @Override

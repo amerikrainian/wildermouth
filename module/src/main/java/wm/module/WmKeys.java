@@ -15,6 +15,7 @@ import wm.core.nav.NavAction;
 import wm.core.settings.BoolSetting;
 import wm.module.screens.BattleScreen;
 import wm.module.screens.HelpScreen;
+import wm.module.screens.Looks;
 import wm.module.screens.ModMenuScreen;
 import wm.module.screens.OverlandScreen;
 import wm.module.screens.PointsScreen;
@@ -94,6 +95,14 @@ final class WmKeys {
         // Review: Ctrl+Left/Right switch buffers; Ctrl+Up steps through a
         // buffer, away from the line review lands on, Ctrl+Down back to it.
         // They only read, so they answer over the help overlay too.
+        // X alone stops time on the campaign map, and with Shift goes to a border there.
+        keys.register(InputAction.of("look", "help.look").bind(KeyChord.of(52, "key.x").ctrl())
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        nav.say(Looks.say(nav));
+                    }
+                }));
         keys.register(InputAction.of("buffer.next", "help.buffer.next")
                 .labelWhere(looking, "help.road.on")
                 .bind(KeyChord.of(22, "key.right").ctrl())

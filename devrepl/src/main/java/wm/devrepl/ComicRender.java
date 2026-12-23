@@ -137,11 +137,11 @@ public final class ComicRender {
         return "drawing " + byEffect.size() + " events";
     }
 
-    private static void say(File log, String text) {
+    static void say(File log, String text) {
         Gdx.files.absolute(log.getAbsolutePath()).writeString(text, true, "UTF-8");
     }
 
-    private static String trace(Throwable t) {
+    static String trace(Throwable t) {
         java.io.StringWriter w = new java.io.StringWriter();
         t.printStackTrace(new java.io.PrintWriter(w));
         return w.toString();
@@ -411,6 +411,11 @@ public final class ComicRender {
         if (display == null) {
             throw new IllegalStateException("the game could not build " + file);
         }
+        shoot(outer, display, new File(out, file));
+    }
+
+    /** One actor to a PNG of its own size, on the paper colour comics are drawn on. Render thread. */
+    static void shoot(LegacyViewDependencies outer, Actor display, File to) {
         int w = (int) Math.ceil(display.getWidth());
         int h = (int) Math.ceil(display.getHeight());
         Texture tex = new Texture(w, h, Pixmap.Format.RGBA8888);
@@ -438,7 +443,7 @@ public final class ComicRender {
             for (int i = 3; i < w * h * 4; i += 4) {
                 px.put(i, (byte) -1);
             }
-            PixmapIO.writePNG(Gdx.files.absolute(new File(out, file).getAbsolutePath()), shot, 1, true);
+            PixmapIO.writePNG(Gdx.files.absolute(to.getAbsolutePath()), shot, 1, true);
         } finally {
             fb.end(0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
             display.remove();
@@ -450,7 +455,7 @@ public final class ComicRender {
         }
     }
 
-    private static InputActionBus newBus(LegacyViewDependencies d) throws Exception {
+    static InputActionBus newBus(LegacyViewDependencies d) throws Exception {
         for (Constructor<?> c : InputActionBus.class.getDeclaredConstructors()) {
             Class<?>[] types = c.getParameterTypes();
             Object[] args = new Object[types.length];
@@ -480,7 +485,7 @@ public final class ComicRender {
         throw new NoSuchFieldException(target.getClass().getName() + "." + name);
     }
 
-    private static Object get(Object target, String name) throws Exception {
+    static Object get(Object target, String name) throws Exception {
         return field(target, name).get(target);
     }
 
@@ -488,7 +493,7 @@ public final class ComicRender {
         field(target, name).set(target, value);
     }
 
-    private static String q(String s) {
+    static String q(String s) {
         if (s == null) {
             return "null";
         }

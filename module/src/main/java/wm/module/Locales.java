@@ -25,7 +25,7 @@ final class Locales {
     private Locales() {
     }
 
-    private static final String[] TABLES = {"ui", "comics"};
+    private static final String[] TABLES = {"ui", "comics", "looks"};
 
     /** Called once from module load, before anything speaks. */
     static void load() {

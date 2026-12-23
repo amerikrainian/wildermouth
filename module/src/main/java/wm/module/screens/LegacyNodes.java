@@ -210,6 +210,7 @@ final class LegacyNodes {
                         new CharacterSheetPopup(d, hero, null, CharacterSheetPopup.Mode.inGame, false), true);
             }
         };
+        vt.subject = hero;
         b.addItem(ControlId.structural(CompositeKey.of("hero", hero.id.toString())), vt);
     }
 
@@ -270,6 +271,7 @@ final class LegacyNodes {
                 }
             };
             vt.onSecondary = vt.onActivate;
+            vt.subject = hero;
             b.addItem(ControlId.structural(CompositeKey.of("hero", hero.id.toString())), vt);
         }
         if (heroes.isEmpty()) {
@@ -342,6 +344,7 @@ final class LegacyNodes {
             };
             vt.onSecondary = sheet;
             b.startRow();
+            vt.subject = card.entity;
             b.addItem(ControlId.structural(CompositeKey.of("hero", card.entity.id.toString())), vt);
             if (card.playableCheckBox != null) {
                 b.addItem(ControlId.structural(CompositeKey.of("playable", card.entity.id.toString())),
@@ -360,8 +363,10 @@ final class LegacyNodes {
         b.popContext();
         Actor recruit = shown.isEmpty() ? null : face(shown.get(shown.size() - 1));
         if (recruit != null) {
-            b.addItem(ControlId.structural("recruit"), sheet(recruit, Loc.get("ui", "legacy.recruit"),
-                    Actors.clean(d.gameStrings.ui("legacyBrowser.recruit.tooltip"))));
+            NodeVtable vt = sheet(recruit, Loc.get("ui", "legacy.recruit"),
+                    Actors.clean(d.gameStrings.ui("legacyBrowser.recruit.tooltip")));
+            vt.subject = shown.get(shown.size() - 1).entity;
+            b.addItem(ControlId.structural("recruit"), vt);
         }
         Actor done = Game.field(p, LegacyViewDialog.class, "confirmButton");
         if (done != null) {

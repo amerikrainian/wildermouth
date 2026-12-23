@@ -67,7 +67,7 @@ final class WorkshopNodes {
             Integer column = slot(at, "heroSlotNumber");
             b.addItem(ControlId.structural(CompositeKey.of("slot", hero.toString(), column)),
                     heroSlot(d, button, column, WorkshopNodes.<com.worldwalkergames.legacy.game.model.item.Item>slot(
-                            at, "item")));
+                            at, "item"), d.entities.entity(hero)));
         }
         if (row != null) {
             b.endRow();
@@ -96,7 +96,7 @@ final class WorkshopNodes {
     }
 
     private NodeVtable heroSlot(final LegacyViewDependencies d, final OptionButton<?> button, int column,
-            com.worldwalkergames.legacy.game.model.item.Item item) {
+            com.worldwalkergames.legacy.game.model.item.Item item, com.worldwalkergames.engine.Entity hero) {
         List<String> said = new ArrayList<String>();
         said.add(Loc.get("ui", "labors.slot" + column));
         if (item == null) {
@@ -106,6 +106,7 @@ final class WorkshopNodes {
             said.add(Actors.clean(d.gameStrings.itemTier(item)));
         }
         NodeVtable vt = ActorNodes.control(button, Actors.join(said));
+        vt.subject = item != null ? item : hero;
         vt.controlType = ControlTypes.BUTTON;
         vt.selected = checked(button);
         vt.onActivate = new Runnable() {
@@ -118,6 +119,17 @@ final class WorkshopNodes {
             }
         };
         return vt;
+    }
+
+    // Whose slot is picked: what is offered for it is shown in their colours.
+    private static com.worldwalkergames.engine.Entity hero(LegacyViewDependencies d, IntervalLaborsPanel p) {
+        Array<OptionButton<?>> slots = of(p, "heroSlotButtons");
+        for (int i = 0; i < slots.size; i++) {
+            if (slots.get(i).isChecked()) {
+                return d.entities.entity(WorkshopNodes.<EID>slot(slots.get(i).getUserData(), "hero"));
+            }
+        }
+        return null;
     }
 
     private static BooleanSupplier checked(final OptionButton<?> button) {
@@ -151,6 +163,7 @@ final class WorkshopNodes {
         }
         said.add(Actors.clean(d.gameStrings.ui("characterSheet.gearTier", "" + kind.tier)));
         NodeVtable vt = ActorNodes.control(button, Actors.join(said));
+        vt.subject = new Looks.Kind(id, hero(d, p));
         vt.controlType = ControlTypes.CHOICE;
         vt.selected = checked(button);
         List<NodeAnnouncement> parts = new ArrayList<NodeAnnouncement>(vt.announcements);

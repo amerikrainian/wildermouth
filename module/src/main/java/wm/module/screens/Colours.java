@@ -53,7 +53,17 @@ final class Colours {
         return Math.abs(a.r - b.r) < most && Math.abs(a.g - b.g) < most && Math.abs(a.b - b.b) < most;
     }
 
+    /** Its name, "near" the one it is closest to where it has none of its own. */
     static String name(FColor c) {
+        return name(c, true);
+    }
+
+    /** One word for it in passing, exact or not. */
+    static String plain(FColor c) {
+        return name(c, false);
+    }
+
+    private static String name(FColor c, boolean exact) {
         if (c == null) {
             return null;
         }
@@ -76,7 +86,7 @@ final class Colours {
             }
         }
         String word = Loc.get("ui", "palette." + PALETTE[nearest]);
-        return same(c, FColor.valueOf(PALETTE[nearest])) ? word : Loc.get("ui", "colour.near", "colour", word);
+        return !exact || same(c, FColor.valueOf(PALETTE[nearest])) ? word : Loc.get("ui", "colour.near", "colour", word);
     }
 
     // CIE Lab, in which colours as far apart look as different.

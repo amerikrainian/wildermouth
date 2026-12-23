@@ -116,6 +116,14 @@ public final class Game {
         return main == null ? null : Game.<ITopLevelScreen>field(main, MainScreen.class, "content");
     }
 
+    /** Those of the game being played, its company in them; the root's where none is. */
+    public static LegacyViewDependencies dependencies() {
+        ITopLevelScreen content = content();
+        LegacyViewDependencies d = !(content instanceof com.worldwalkergames.legacy.ui.Screen) ? null
+                : Game.<LegacyViewDependencies>field(content, com.worldwalkergames.legacy.ui.Screen.class, "dependencies");
+        return d != null ? d : root();
+    }
+
     /** The open popups, bottom first. */
     public static List<IPopUp> popups() {
         List<IPopUp> out = new ArrayList<IPopUp>();

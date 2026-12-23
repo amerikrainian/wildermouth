@@ -64,7 +64,7 @@ public final class PopupScreen extends AccessScreen {
         this.level = level;
     }
 
-    private IPopUp popup() {
+    IPopUp popup() {
         List<IPopUp> all = Game.popups();
         return level < all.size() ? all.get(level) : null;
     }
@@ -400,6 +400,7 @@ public final class PopupScreen extends AccessScreen {
                 return lines;
             }
         };
+        vt.subject = item;
         b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("gear", name)), vt);
     }
 
@@ -499,6 +500,7 @@ public final class PopupScreen extends AccessScreen {
                     return Actors.tooltip(card);
                 }
             };
+            vt.subject = card;
             b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("foe", line)), vt);
         }
         b.endRow();
@@ -543,11 +545,12 @@ public final class PopupScreen extends AccessScreen {
         };
     }
 
-    private static void line(GraphBuilder b, Object key, String said, List<String> details) {
+    private static void line(GraphBuilder b, Object key, String said, List<String> details, Object subject) {
         NodeVtable vt = new NodeVtable();
         vt.controlType = wm.core.graph.ControlTypes.TEXT;
         vt.announcements = java.util.Arrays.asList(ActorNodes.part(said, wm.core.graph.AnnouncementKinds.LABEL));
         vt.details = fixed(details);
+        vt.subject = subject;
         b.addItem(wm.core.graph.ControlId.structural(wm.core.graph.CompositeKey.of("claim", key)), vt);
     }
 
@@ -600,9 +603,10 @@ public final class PopupScreen extends AccessScreen {
         for (List<Blocks.Item> row : rows.subList(0, top)) {
             who.add(text(row));
         }
-        line(b, "who", Actors.join(who), new ArrayList<String>());
+        line(b, "who", Actors.join(who), new ArrayList<String>(), null);
         if (was >= 0) {
-            line(b, "current", described(rows.subList(was, now), before, false), before);
+            line(b, "current", described(rows.subList(was, now), before, false), before,
+                    Game.field(p, p.getClass(), "oldItem"));
         }
         List<String> rest = new ArrayList<String>(after);
         Set<String> meanings = new java.util.LinkedHashSet<String>();
@@ -630,7 +634,8 @@ public final class PopupScreen extends AccessScreen {
                 said.add(line);
             }
         }
-        line(b, "new", described(rows.subList(now, stats < 0 ? controls : stats), said, true), rest);
+        line(b, "new", described(rows.subList(now, stats < 0 ? controls : stats), said, true), rest,
+                Game.field(p, p.getClass(), "proposedItem"));
         rows.subList(0, controls).clear();
     }
 

@@ -96,6 +96,7 @@ final class PartyNodes {
                     job.choices)), AnnouncementKinds.STATE));
         }
         vt.announcements = parts;
+        vt.subject = who;
         vt.details = new Supplier<List<String>>() {
             @Override
             public List<String> get() {
