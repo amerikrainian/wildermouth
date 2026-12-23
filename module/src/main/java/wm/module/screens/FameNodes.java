@@ -56,8 +56,7 @@ final class FameNodes {
             Actor trophy = (Actor) trophies.get(i);
             if (trophy.isVisible()) {
                 NodeVtable vt = node(Actors.tooltip(trophy), new ArrayList<String>(), null);
-                Object what = Game.field(trophy, trophy.getClass(), "bossTrinket");
-                String item = what == null ? null : Game.<String>field(what, what.getClass(), "itemId");
+                String item = Game.field(trophy, trophy.getClass(), "itemId");
                 vt.subject = item == null ? null : new Looks.Kind(item, null);
                 b.addItem(id("trophy", i), vt);
             }
