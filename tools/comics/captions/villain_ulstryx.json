@@ -1,0 +1,398 @@
+{
+ "89e0fd902d2e45de": {
+  "effect": "villain_ulstryx_0_1_Smoke_kickoff",
+  "path": "/targets[8]/promptScript[1]",
+  "caption": "Night. An old stone tower stands among misty hills, its door shut. At the edge of the scene, a huge shadowy deer with glowing spots bounds away.",
+  "status": "reviewed"
+ },
+ "930408ff92d291d0": {
+  "effect": "villain_ulstryx_0_1_Smoke_kickoff",
+  "path": "/targets[8]/promptScript[8]",
+  "caption": "Forested hills at the first break of dawn, the sky still almost dark.",
+  "status": "revised"
+ },
+ "058317063a36eae3": {
+  "effect": "villain_ulstryx_0_1_Smoke_kickoff",
+  "path": "/targets[8]/promptScript[9]",
+  "caption": "The same hills under a blazing orange sky.",
+  "status": "reviewed"
+ },
+ "e38620f951158a37": {
+  "effect": "villain_ulstryx_0_1_Smoke_kickoff",
+  "path": "/targets[8]/promptScript[10]",
+  "caption": "The same hills in pale daylight.",
+  "status": "reviewed"
+ },
+ "65a1f039bb17c55a": {
+  "effect": "villain_ulstryx_0_2_ThroughTheDoor_midMission",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "Inside a cottage, {hunter} grimly watches {warrior}, who looks back in alarm.",
+  "status": "reviewed"
+ },
+ "cd77781269835c2e": {
+  "effect": "villain_ulstryx_0_2_ThroughTheDoor_midMission",
+  "path": "/outcomes[3]/script[1]",
+  "caption": "Outside at night, flames rise around a cottage. A shadowy deer-like beast with a blank white eye bares its fangs at the wall.",
+  "status": "reviewed"
+ },
+ "3ecb2b7a5d9213cc": {
+  "effect": "villain_ulstryx_0_4_Wildermyth_mysticFightIntro",
+  "path": "/targets[8]/promptScript[6]",
+  "caption": "{mystic} scowls, turned away from a window full of stars.",
+  "status": "reviewed"
+ },
+ "260233f1b473edbd": {
+  "effect": "villain_ulstryx_0_4_Wildermyth_mysticFightIntro",
+  "path": "/targets[8]/promptScript[13]",
+  "caption": "{mystic} looks across the dark, ruined room toward a low bookshelf. One spine on it is a brighter yellow-green than the rest.",
+  "status": "reviewed"
+ },
+ "0c687b672d6203b5": {
+  "effect": "villain_ulstryx_0_4_Wildermyth_mysticFightIntro",
+  "path": "/targets[8]/promptScript[18]",
+  "caption": "{mystic} gapes at the book, now giving off a golden light.",
+  "status": "reviewed"
+ },
+ "06c3e0a4acab5b91": {
+  "effect": "villain_ulstryx_0_4_Wildermyth_mysticFightIntro",
+  "path": "/targets[8]/promptScript[28]",
+  "caption": "{mystic} bends over the book, lost in it, as golden light and swirling patterns spread out behind them.",
+  "status": "reviewed"
+ },
+ "3aa64f9ed864695c": {
+  "effect": "villain_ulstryx_0_5_Reunion_interfuseVictory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "By the tower door, {mystic} gives the others a doubtful sidelong look.",
+  "status": "reviewed"
+ },
+ "e5914bf75e11592e": {
+  "effect": "villain_ulstryx_1_1_YonderTown_capstoneArrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][0]/splitBranches[1][0]/splitBranches[3][0]",
+  "caption": "The company moves through a field past a broken stone wall: {leader} in front, then {volunteer}, {hothead}, {volunteer2} and {coward}, all grim and watchful.",
+  "status": "reviewed"
+ },
+ "50e560f1a8c8eb23": {
+  "effect": "villain_ulstryx_1_1_YonderTown_capstoneArrive",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][0]",
+  "caption": "{leader} glances back with a skeptical frown. {volunteer2} follows a few paces behind.",
+  "status": "reviewed"
+ },
+ "a616004384d55bcd": {
+  "effect": "villain_ulstryx_1_1_YonderTown_capstoneArrive",
+  "path": "/outcomes[0]/script[9]/splitBranches[1][0]",
+  "caption": "{leader} walks on with a smile. {volunteer2} follows a few paces behind.",
+  "status": "reviewed"
+ },
+ "634298e2111066f0": {
+  "effect": "villain_ulstryx_1_1_YonderTown_capstoneArrive",
+  "path": "/outcomes[0]/script[9]/splitBranches[2][0]",
+  "caption": "{leader} glances back with a smile. {volunteer2} follows a few paces behind.",
+  "status": "reviewed"
+ },
+ "696f949fee9d4cbb": {
+  "effect": "villain_ulstryx_1_1_YonderTown_capstoneArrive",
+  "path": "/outcomes[0]/script[9]/splitBranches[3][0]",
+  "caption": "{volunteer} and {volunteer2} walk side by side, looking ahead, as {leader} moves out of view in front of them.",
+  "status": "reviewed"
+ },
+ "19c55c974a5b9021": {
+  "effect": "villain_ulstryx_1_2_StillMarket_midMission",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "A village square. Three townsfolk stand frozen and gray as stone, caught mid-motion: one downcast, one shouting, one cringing in fear.",
+  "status": "reviewed"
+ },
+ "e303eb7ca1d78ef1": {
+  "effect": "villain_ulstryx_1_2_StillMarket_midMission",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{hothead}, {coward} and {leader} come upon the three petrified townsfolk. {coward} stares, open-mouthed.",
+  "status": "reviewed"
+ },
+ "4009ce70d62abf30": {
+  "effect": "villain_ulstryx_1_3.1_FromTheDamage_victory",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "The Gorgon's carcass stirs: its long tail whips up over its claws.",
+  "status": "reviewed"
+ },
+ "e7ac1e72012e75db": {
+  "effect": "villain_ulstryx_1_3.1_FromTheDamage_victory",
+  "path": "/outcomes[4]/script[0]",
+  "caption": "The Gorgon's tail coils around {leader}, who cries out in pain. The creature looms close, its eyes glowing violet.",
+  "status": "reviewed"
+ },
+ "fa309474647d4945": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "A long tentacle lashes across the barn.",
+  "status": "reviewed"
+ },
+ "a79fe49ca7bfcd9b": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "The tail curls back over the Gorgon's heaped carcass, its clawed limbs jutting upward.",
+  "status": "revised"
+ },
+ "07137f12a4aedde3": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "{coward} stares in shock. Beside {coward}, {leader} glares, weapon ready.",
+  "status": "reviewed"
+ },
+ "50d20bbbf133fec6": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][0]",
+  "caption": "A pitchfork flies through the air.",
+  "status": "reviewed"
+ },
+ "4f3e2ecabe3ad0b2": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][1]",
+  "caption": "The pitchfork flies on, starting to dip toward its target.",
+  "status": "reviewed"
+ },
+ "074f86db447aa740": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][0]/splitBranches[0][0]",
+  "caption": "An arrow streaks across the barn.",
+  "status": "reviewed"
+ },
+ "b6f752ee8ab8ceef": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][0]/splitBranches[0][1]",
+  "caption": "The arrow flies on, starting to dip toward its target.",
+  "status": "reviewed"
+ },
+ "9c97e50439369a8e": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[2][0]",
+  "caption": "A long two-handled saw whirls through the air, trailing violet magic.",
+  "status": "reviewed"
+ },
+ "d31ae02f59e0040f": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[17]/splitBranches[2][1]",
+  "caption": "The saw spins onward, veering downwards with violet magic stretching behind it.",
+  "status": "reviewed"
+ },
+ "93a439be42821b38": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "{coward} and {hothead} look at each other, both uncertain.",
+  "status": "reviewed"
+ },
+ "9c54400bcc151f3e": {
+  "effect": "villain_ulstryx_1_3_RisingTide_victory",
+  "path": "/outcomes[6]/script[0]",
+  "caption": "In the barn, a huge Gorgon with burning orange eyes holds {hothead} fast in its tentacles. {leader} charges forward in a rage, with {coward}, {volunteer} and {volunteer2} close behind.",
+  "status": "reviewed"
+ },
+ "ce62c6d5611d0105": {
+  "effect": "villain_ulstryx_2_1_UnpuzzlingTheStone_omen",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hook} frowns in thought.",
+  "status": "revised"
+ },
+ "7ff12e0e8ef2ab66": {
+  "effect": "villain_ulstryx_2_1_UnpuzzlingTheStone_omen",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Around the hearth, {bookish} explains something to {hook}. {volunteer} and {volunteer2} listen from either side.",
+  "status": "reviewed"
+ },
+ "e4b0c551e3e3cfaf": {
+  "effect": "villain_ulstryx_2_2_IntoDepths_capstoneArrive",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hook} edges past a jutting rock into the dark cave, grim and alert. Faint shapes of bones and shells show in the walls.",
+  "status": "reviewed"
+ },
+ "340c479e459b54ea": {
+  "effect": "villain_ulstryx_2_2_IntoDepths_capstoneArrive",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{volunteer} and {volunteer2} pick their way over the cave's uneven rocks, beneath the outline of a great skull in the wall.",
+  "status": "reviewed"
+ },
+ "ff8ce027e8d15a55": {
+  "effect": "villain_ulstryx_2_4_HillGames_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "In a dark hall, a massive black silhouette looms, its eyes burning orange.",
+  "status": "revised"
+ },
+ "9b5d35d01fa24b42": {
+  "effect": "villain_ulstryx_2_4_HillGames_victory",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Pale mountains under a hazy sky. Birds pass overhead, a small deer runs far below, and in the foreground a shadowy deer-like beast raises its head and bellows.",
+  "status": "reviewed"
+ },
+ "d478c5f9243fd334": {
+  "effect": "villain_ulstryx_2_5_PromiseOfAStorm_failureCase",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "In a dark hall, a massive black silhouette looms, its eyes burning orange.",
+  "status": "revised"
+ },
+ "ba07b3cfb0095a7a": {
+  "effect": "villain_ulstryx_2_5_PromiseOfAStorm_failureCase",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "Deep in the cave, the creature grips a great forked spear, its points angled down.",
+  "status": "revised"
+ },
+ "54386a3bc4831371": {
+  "effect": "villain_ulstryx_3_1_FromDarknessFromRain_omen",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "Night, in pouring rain. A horned, wild-bearded figure and two armed, horned followers approach a cottage where lanterns burn.",
+  "status": "reviewed"
+ },
+ "3384ec6e4f952bf2": {
+  "effect": "villain_ulstryx_3_1_FromDarknessFromRain_omen",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{hook} regards the visitor skeptically. {healer} glances at {hook}, uneasy, while {volunteer} looks on.",
+  "status": "revised"
+ },
+ "2136e22f2567f7c9": {
+  "effect": "villain_ulstryx_3_1_FromDarknessFromRain_omen",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Indoors, the horned, wild-bearded visitor speaks beside an ornate globe.",
+  "status": "reviewed"
+ },
+ "867a853d9ffe279b": {
+  "effect": "villain_ulstryx_3_1_FromDarknessFromRain_omen",
+  "path": "/outcomes[1]/script[1]",
+  "caption": "{hook} listens skeptically. {healer} glances at {hook}, uneasy, while {volunteer} looks on.",
+  "status": "revised"
+ },
+ "656b7715adde15bf": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{healer} and {hook} look up warily at the tunnel's earthen ceiling, where roots hang down.",
+  "status": "reviewed"
+ },
+ "b2efb441205381a2": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "{healer} and {hook} stare, wide-eyed and open-mouthed, in a blue-lit stone passage covered in carvings.",
+  "status": "revised"
+ },
+ "2d2e55d200f0db0d": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[47]",
+  "caption": "Arnon spreads his arms as {healer} gapes. {hook}, {volunteer} and {volunteer3} look doubtful.",
+  "status": "reviewed"
+ },
+ "cc954146dbbb8455": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[57]",
+  "caption": "{hook} and {healer} glower. {volunteer} looks doubtful.",
+  "status": "revised"
+ },
+ "84ba876794736cde": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "In a carved stone hall lit by a glowing yellow brew, Velda and Arnon face {volunteer}, {hook} and {healer}, whose faces are grim and wary.",
+  "status": "reviewed"
+ },
+ "d5ca752dc4765392": {
+  "effect": "villain_ulstryx_3_5_AgeOfUlstryx_capstoneArrive",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "In the rain, the company looks out from the trees at a stone path climbing the misty hill: {hook2}, {volunteer} and {hook} on one side, {volunteer3} and {volunteer2} on the other.",
+  "status": "reviewed"
+ },
+ "2e622465ca46c7b5": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[2]",
+  "caption": "Rain falls on the godbeast, an enormous bird of pale stone with swirling carvings. {hook2} leans back to look up at it as {hook}, {volunteer}, {volunteer2} and {volunteer3} watch and wait.",
+  "status": "reviewed"
+ },
+ "c5853c51baabbe72": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[3]",
+  "caption": "The great stone bird's head, perfectly still. Rain streams from it.",
+  "status": "reviewed"
+ },
+ "610a95e8b9529db8": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[4]",
+  "caption": "{hook} looks up, brow furrowed in anger. Behind, {volunteer} stares up at the stone godbeast.",
+  "status": "reviewed"
+ },
+ "781ed1c21ad8d37e": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[7]",
+  "caption": "{hook2} gasps at something out of view. {volunteer3} glares the same way, and {volunteer2} stares.",
+  "status": "reviewed"
+ },
+ "ca1ad35325c0d87f": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[9]/splitBranches[0][0]",
+  "caption": "Close up of Ulstryx's armored body and clawed fist, gripping a dark, jagged blade.",
+  "status": "reviewed"
+ },
+ "2041387777845096": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[9]/splitBranches[1][0]",
+  "caption": "Close up of Ulstryx's armored body and clawed fist, gripping a gleaming, many-pronged spear.",
+  "status": "reviewed"
+ },
+ "5551a67da0289b67": {
+  "effect": "villain_ulstryx_finalWrapup",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{hero} looks up at the old stone tower, now in soft daylight with trees and bushes grown around it. Behind {hero} looms a huge green crystal, with shapes swirling inside.",
+  "status": "reviewed"
+ },
+ "f0489d9e828ed818": {
+  "effect": "villain_ulstryx_0_7_ANameInSong_nameCompany",
+  "path": "/targets[13]/promptScript[3]",
+  "caption": "Inside the old tower, {volunteer} stands among shelves of books and curios, looking off to one side.",
+  "status": "draft"
+ },
+ "a1e314c2372d82f7": {
+  "effect": "villain_ulstryx_0_7_ANameInSong_nameCompany",
+  "path": "/targets[13]/options[1]/script[0]",
+  "caption": "{volunteer} leans by the hearth, looking off to one side.",
+  "status": "draft"
+ },
+ "2860a19fcaf49ce5": {
+  "effect": "villain_ulstryx_2_2_IntoDepths_capstoneArrive",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "{volunteer} and {bookish} follow through the dark cave, looking around at the fossils in its walls.",
+  "status": "draft"
+ },
+ "41cd8d93f306be43": {
+  "effect": "villain_ulstryx_3_2_CuttingTheNoose_keystoneArrive",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Among dark trees in the pouring rain, {hook} looks back over their shoulder.",
+  "status": "draft"
+ },
+ "40b127bc1dad7e39": {
+  "effect": "villain_ulstryx_3_2_CuttingTheNoose_keystoneArrive",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "The whole company has gathered in the rain-soaked forest. {hook} looks back at the others.",
+  "status": "draft"
+ },
+ "2e7e358ffc10c0c6": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[26]",
+  "caption": "{volunteer}, {hook} and {healer} stand listening. {volunteer2} and {volunteer3} wait farther back.",
+  "status": "draft"
+ },
+ "fb1dcf677735dbd0": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[51]",
+  "caption": "{volunteer}, {hook} and {healer} listen in silence.",
+  "status": "draft"
+ },
+ "5ab9cc7d5e5c19c3": {
+  "effect": "villain_ulstryx_3_3_DampBreakfast_victory",
+  "path": "/outcomes[0]/script[53]",
+  "caption": "Velda and Arnon stand by the glowing brew. {volunteer}, {hook} and {healer} face them, listening.",
+  "status": "draft"
+ },
+ "8da4d3082d7467e0": {
+  "effect": "villain_ulstryx_3_5_AgeOfUlstryx_capstoneArrive",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hook2} edges between the trees in the rain, looking down.",
+  "status": "draft"
+ },
+ "40b0c88157e25794": {
+  "effect": "villain_ulstryx_3_5_OldWorldsCollide_midMission",
+  "path": "/outcomes[1]/script[5]",
+  "caption": "{hook2} tilts their head back to look up at the stone godbeast. {volunteer3} and {volunteer2} stand close by.",
+  "status": "draft"
+ }
+}

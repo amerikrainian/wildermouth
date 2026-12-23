@@ -3,6 +3,11 @@ package wm.module.screens;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -13,7 +18,10 @@ import com.worldwalkergames.legacy.game.model.comics.ComicPanel;
 import com.worldwalkergames.legacy.ui.comics.ComicClickthrough;
 import com.worldwalkergames.legacy.ui.comics.PanelDisplayImpl;
 
+import wm.contracts.WmLog;
 import wm.core.buffers.EventLog;
+import wm.core.comics.Caption;
+import wm.core.comics.PanelKey;
 import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.ControlId;
 import wm.core.graph.ControlTypes;
@@ -134,8 +142,13 @@ final class Comics {
         return listed;
     }
 
-    /** "Speaker: words" for each of its boxes, a line each. */
+    /** "Speaker: words" for each of its boxes, a line each; what it shows, when it has no words. */
     static List<String> lines(ComicPanel panel, LegacyViewDependencies d) {
+        List<String> words = words(panel, d);
+        return words.isEmpty() ? new ArrayList<String>(Arrays.asList(shows(panel, d))) : words;
+    }
+
+    private static List<String> words(ComicPanel panel, LegacyViewDependencies d) {
         List<String> out = new ArrayList<String>();
         for (ComicPanel.TextBox box : boxes(panel)) {
             String text = box == null ? null : Actors.clean(box.text);
@@ -152,21 +165,78 @@ final class Comics {
         return out;
     }
 
-    /** One line; a panel without words names who it shows. */
+    /** One line; a panel without words is described. */
     static String line(ComicPanel panel, LegacyViewDependencies d) {
-        List<String> lines = lines(panel, d);
-        if (!lines.isEmpty()) {
-            return Actors.join(lines);
+        return Actors.join(lines(panel, d));
+    }
+
+    // A comic drawn anew each frame is asked for its key as often.
+    private static final Map<ComicPanel, String> KEYS = new WeakHashMap<ComicPanel, String>();
+    private static final Set<String> UNCAPTIONED = new HashSet<String>();
+
+    /** Its caption, with the heroes who play in it named; without one, who it shows and how they look. */
+    private static String shows(final ComicPanel panel, final LegacyViewDependencies d) {
+        String key = KEYS.get(panel);
+        if (key == null) {
+            try {
+                key = PanelKey.of(panel);
+            } catch (ReflectiveOperationException e) {
+                WmLog.error("comic panel has no key: the game's fields have changed", e);
+                key = "";
+            }
+            KEYS.put(panel, key);
         }
+        String template = Loc.getOrDefault("comics", key, null);
+        String caption = Caption.fill(template, new Function<String, String>() {
+            @Override
+            public String apply(String role) {
+                return playing(panel, role, d);
+            }
+        });
+        if (caption != null) {
+            return caption;
+        }
+        if (UNCAPTIONED.add(key)) {
+            WmLog.info(template == null ? "comic panel without a caption: " + key
+                    : "comic caption " + key + " speaks of someone not in this telling: " + template);
+        }
+        return faces(panel, d);
+    }
+
+    /** The name of who plays a role in the panel, "party.1" the second of several; null when it draws nobody for it. */
+    private static String playing(ComicPanel panel, String role, LegacyViewDependencies d) {
+        int dot = role.indexOf('.');
+        int index = dot < 0 ? 0 : Integer.parseInt(role.substring(dot + 1));
+        String wanted = dot < 0 ? role : role.substring(0, dot);
+        for (int i = 0; i < panel.actorSlots.size; i++) {
+            ComicPanel.ActorSlot slot = panel.actorSlots.get(i);
+            if (slot != null && slot.assetSpec == null && slot.role != null && slot.roleIndex == index
+                    && slot.role.name().equals(wanted) && slot.entityId != null) {
+                return name(slot, d);
+            }
+        }
+        return null;
+    }
+
+    private static String faces(ComicPanel panel, LegacyViewDependencies d) {
         List<String> who = new ArrayList<String>();
+        boolean plain = true;
         for (int i = 0; i < panel.actorSlots.size; i++) {
             ComicPanel.ActorSlot slot = panel.actorSlots.get(i);
             String name = slot == null ? null : name(slot, d);
-            if (name != null && !who.contains(name)) {
-                who.add(name);
+            if (name == null) {
+                continue;
+            }
+            String form = slot.overrideForm != null ? slot.overrideForm : slot.form;
+            String face = form == null || !form.startsWith("frame-") ? null
+                    : Loc.getOrDefault("ui", "comic.face." + form.substring("frame-".length()), null);
+            String shown = face == null ? name : Loc.get("ui", "comic.face", "who", name, "face", face);
+            if (!who.contains(shown)) {
+                who.add(shown);
+                plain &= face == null;
             }
         }
-        return who.isEmpty() ? Loc.get("ui", "comic.wordless")
+        return who.isEmpty() ? Loc.get("ui", "comic.wordless") : !plain ? Actors.join(who)
                 : Loc.get("ui", "comic.wordless_with", "who", Actors.join(who));
     }
 

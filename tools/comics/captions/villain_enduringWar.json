@@ -1,0 +1,766 @@
+{
+ "8dcf0ce0e4f64432": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/targets[7]/promptScript[1]",
+  "caption": "In a dark workshop, {npc} scowls over a cluttered table, lit by a glowing lamp on a mechanical arm.",
+  "status": "draft"
+ },
+ "9a0970a0bee29d4c": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/targets[7]/promptScript[16]",
+  "caption": "{warrior} and {mystic} stare, open-mouthed.",
+  "status": "draft"
+ },
+ "05eb07c1e261faa2": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/targets[7]/promptScript[19]",
+  "caption": "Some way off, a hulking Morthagi shakes, a dark shape in the smoke. {warrior} and {hunter} gape at it; {mystic} frowns.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the shake lines could mean it is falling or getting up"
+  }
+ },
+ "a2835837082e5947": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/outcomes[0]/then/outcomes[0]/script[0]",
+  "caption": "{warrior} bares their teeth, angry, at {hunter}, who scowls back.",
+  "status": "draft"
+ },
+ "e35bc2aebff756f4": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/outcomes[0]/then/outcomes[0]/script[1]",
+  "caption": "{hunter} gives a flat, unimpressed look to the side.",
+  "status": "draft"
+ },
+ "ecabc6db09409697": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/outcomes[1]/then/outcomes[0]/script[1]",
+  "caption": "{warrior} looks to the side.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "probably at {hunter}, who is out of view"
+  }
+ },
+ "49003cbd67173452": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/outcomes[2]/then/outcomes[0]/script[0]",
+  "caption": "{warrior} smiles at {hunter}, who scowls back.",
+  "status": "draft"
+ },
+ "9205c5b3ee7c9453": {
+  "effect": "villain_enduringWar_0_1_intro",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "A hulking Morthagi looms behind {warrior}, one long arm outstretched. Splinters fly through the dust as {hunter} and {mystic} gasp in alarm.",
+  "status": "draft"
+ },
+ "cf704aa54c5a8be1": {
+  "effect": "villain_enduringWar_0_2_introVictory",
+  "path": "/targets[13]/promptScript[3]/splitBranches[0][2]",
+  "caption": "{hunter} stares ahead, stern.",
+  "status": "draft"
+ },
+ "7f28b0e275185d39": {
+  "effect": "villain_enduringWar_0_2_introVictory",
+  "path": "/targets[13]/promptScript[3]/splitBranches[2][3]",
+  "caption": "{mystic} gazes off to the side, stern.",
+  "status": "draft"
+ },
+ "b7a7821817f4d81d": {
+  "effect": "villain_enduringWar_0_2_introVictory",
+  "path": "/targets[13]/promptScript[7]",
+  "caption": "{hunter} and {warrior} turn doubtful looks on {mystic}, who gazes back earnestly. Wreckage smokes behind them.",
+  "status": "draft"
+ },
+ "607c9f25e1860e45": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[0]",
+  "caption": "From behind a rocky slope, {leader} frowns. In the valley below, Morthagi stand all around a small domed forge.",
+  "status": "draft"
+ },
+ "29bb2ce7373736b5": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[6]/splitBranches[0][1]",
+  "caption": "{target} gives a doubtful, sidelong look.",
+  "status": "draft"
+ },
+ "6b94cf369314fe74": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[6]/splitBranches[0][3]",
+  "caption": "{goofball} and {target} grin at each other.",
+  "status": "draft"
+ },
+ "1e32359c7a26af83": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[6]/splitBranches[1][1]",
+  "caption": "{target} gives a doubtful, sidelong look.",
+  "status": "draft"
+ },
+ "3a9d9d491f439164": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[6]/splitBranches[1][3]",
+  "caption": "{goofball} and {target} grin at each other.",
+  "status": "draft"
+ },
+ "4ed5ade40ddbbf7b": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/targets[11]/promptScript[7]",
+  "caption": "The heroes peer over the top of the ridge. Below, at the foot of the slope, one of the Morthagi lurks behind the bushes.",
+  "status": "draft"
+ },
+ "569666de19b61ab8": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/outcomes[0]/then/outcomes[0]/script[1]",
+  "caption": "{target}, weapon in hand, looks down uneasily. {leader} stands ready beside them, glowering.",
+  "status": "draft"
+ },
+ "4a5910af7180bb35": {
+  "effect": "villain_enduringWar_1_1_capstoneArrive",
+  "path": "/outcomes[1]/then/outcomes[0]/script[2]",
+  "caption": "The heroes spread out along the ridge: {goofball} and {target3} head down one side, {target2} down the other. A huge Morthagi looms in the foreground, dripping something dark.",
+  "status": "draft"
+ },
+ "ae97305add54cd22": {
+  "effect": "villain_enduringWar_1_2_capstoneMid",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Inside the forge, a hulking Morthagi clashes with a fiery one in a burst of sparks. A third, with several skulls, stands between them and {npc}, who glares, ready to fight.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "which of the two machines strikes the other is not clear"
+  }
+ },
+ "9e4aade5fdb36499": {
+  "effect": "villain_enduringWar_1_2_capstoneMid",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{npc} stares in shock, mouth open.",
+  "status": "draft"
+ },
+ "9646c8431c4b1f1d": {
+  "effect": "villain_enduringWar_1_2_capstoneMid",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{npc} stares, baffled.",
+  "status": "draft"
+ },
+ "e30644970ee01ea2": {
+  "effect": "villain_enduringWar_1_3_capstoneVictory_noDeaths",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "In the forge, {npc} and {leader} stand over the smoking wreck of a hulking Morthagi. {leader} scowls.",
+  "status": "draft"
+ },
+ "f9c176ec5c0a3d1b": {
+  "effect": "villain_enduringWar_1_3_capstoneVictory_noDeaths",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{npc} and {leader} look down at the smoking wreck. {leader} scowls.",
+  "status": "draft"
+ },
+ "851e87935ae22254": {
+  "effect": "villain_enduringWar_1_3b_capstoneVictory_deaths",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "Standing over a wrecked Morthagi, {npc} looks away from {leader}, toward the furnace. {leader} watches them, frowning.",
+  "status": "draft"
+ },
+ "79d245d43bacd958": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[3]",
+  "caption": "{npc2} grimaces in fear.",
+  "status": "draft"
+ },
+ "d6cbe3bb513f130b": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[8]",
+  "caption": "{npc3} glowers.",
+  "status": "draft"
+ },
+ "b53547ff4e58e1a1": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[9]",
+  "caption": "{npc2} stands at the cluttered worktable, looking down at it unhappily. {npc3} comes up behind them, glowering.",
+  "status": "draft"
+ },
+ "c31e897b63e9ba6b": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[12]",
+  "caption": "{healer} walks through green hills in daylight.",
+  "status": "draft"
+ },
+ "dd9c6969fe373a9f": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[21]",
+  "caption": "{healer} glares across the table at the others gathered there. {bookish}, {goofball}, {romantic} and {hothead} look back, while {npc} stands behind {healer}.",
+  "status": "draft"
+ },
+ "5b731996646d4869": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[33]",
+  "caption": "In the forge, {healer} and {npc} look over the wrecked Morthagi, laid out on a table. {npc} frowns.",
+  "status": "draft"
+ },
+ "85b2575d67a10432": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[37]",
+  "caption": "Outside, {healer} and {goofball} head off into the hills. {npc} stands by the house, looking after them.",
+  "status": "draft"
+ },
+ "e5f316dae43a8ff3": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[38]",
+  "caption": "{npc} frowns, still gazing off toward the hills.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the frown could be worry or thought"
+  }
+ },
+ "66bf93e96e4f4a89": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[40]",
+  "caption": "{npc} looks the other way and gapes.",
+  "status": "draft"
+ },
+ "860ec25dc926eb3e": {
+  "effect": "villain_enduringWar_2_1_intro",
+  "path": "/outcomes[1]/script[43]",
+  "caption": "{npc} looks up uncertainly at the visitor: a tall skeleton of bone, gears and armor plate, with one glowing eye.",
+  "status": "draft"
+ },
+ "d83be3a071fd360b": {
+  "effect": "villain_enduringWar_2_2_capstoneArrive",
+  "path": "/outcomes[1]/script[5]",
+  "caption": "{npc} grins at {snark} and {greedy}, who look back doubtfully.",
+  "status": "draft"
+ },
+ "0405e4deeb81dc2f": {
+  "effect": "villain_enduringWar_2_2_capstoneArrive",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "In a room with an arched stone doorway, {npc} holds out a weapon with gears built into its blade. The heroes stare at it, {bookish} with mouth wide open.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "assumes the geared weapon is always the one drawn"
+  }
+ },
+ "f0f296eb0dc53fd4": {
+  "effect": "villain_enduringWar_2_2_capstoneArrive",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "The heroes file down stone steps into a mossy underground chamber strewn with Morthagi wreckage. {snark}, last on the steps, looks back toward the light.",
+  "status": "draft"
+ },
+ "52905ba01c994bfb": {
+  "effect": "villain_enduringWar_2_5_capstoneVictory",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]",
+  "caption": "In the room with the arched stone doorway, {hero} is bent low in the dust, grim-faced. {hero2} is just behind.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "they may be climbing out of the hole in the floor; the hole itself is not in view"
+  }
+ },
+ "746a08e7f81266a2": {
+  "effect": "villain_enduringWar_2_5_capstoneVictory",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][3]",
+  "caption": "{hero} looks down sadly.",
+  "status": "draft"
+ },
+ "83d19fc1bcfcda31": {
+  "effect": "villain_enduringWar_2_5_capstoneVictory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{npc} stands by the doorway, gazing off, solemn.",
+  "status": "draft"
+ },
+ "73539a4b4251e454": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[6]",
+  "caption": "In the dark workshop, {npc3} and {npc2} glare at each other. Morthagi loom behind them both.",
+  "status": "draft"
+ },
+ "5d3cdb5bf678b77d": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[11]",
+  "caption": "{npc3} walks away, scowling. Smoke swirls, and the workshop fades into a night forest, where the shape of an armored mechanical skeleton shows through.",
+  "status": "draft"
+ },
+ "a53238be75bfdf79": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[12]",
+  "caption": "A forest at night. The one-eyed mechanical skeleton stands in the moonlight, and {npc} faces it from the hollow of a huge stump.",
+  "status": "draft"
+ },
+ "bde69756f17d2bf5": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[16]",
+  "caption": "The mechanical skeleton gives a start.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the small burst marks over its head could be surprise or a sound"
+  }
+ },
+ "0c729015859d5824": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[17]",
+  "caption": "It stares, motionless.",
+  "status": "draft"
+ },
+ "2b978610f9979236": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[23]",
+  "caption": "The Enduring says nothing.",
+  "status": "draft"
+ },
+ "c335dfa2ae416ead": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[31]",
+  "caption": "Dim yellow light spreads behind the mountains.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "could be dawn or dusk; the panel before is night"
+  }
+ },
+ "4965d6528c9f926f": {
+  "effect": "villain_enduringWar_3_1_intro",
+  "path": "/outcomes[1]/script[33]",
+  "caption": "In the mountains by day, {leader} and {coward} face each other beside a fence, both looking serious.",
+  "status": "draft"
+ },
+ "7fdce45d80140d7e": {
+  "effect": "villain_enduringWar_3_2_capstoneReveal",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Beyond the hills, a column of bright green light rises into the sky. {hero}, {bookish} and {hothead} stand and stare.",
+  "status": "draft"
+ },
+ "fe0213c248a339d7": {
+  "effect": "villain_enduringWar_3_3_capstoneArrive",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{hero} looks out over the top of a dark ridge, uneasy.",
+  "status": "draft"
+ },
+ "1f5c2da0552224ec": {
+  "effect": "villain_enduringWar_3_3_capstoneArrive",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hero} and {healer} stand on the ridge at dusk. Below them, a column of green light pours from the chimney of a small domed forge.",
+  "status": "draft"
+ },
+ "c3b7329a79da5287": {
+  "effect": "villain_enduringWar_3_3_capstoneArrive",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{goofball} and {hero4} come up behind them. The green light has shrunk to a flicker above the chimney.",
+  "status": "draft"
+ },
+ "49d3480c9c519fe4": {
+  "effect": "villain_enduringWar_3_3_capstoneArrive",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "Inside, {hero} looks uneasily at a long table fitted with metal clasps. Green vapor drifts from it, and mechanical limbs and bones lie heaped below.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the clasps look like restraints for a body, but the table's use is not certain"
+  }
+ },
+ "af08a2daccbec719": {
+  "effect": "villain_enduringWar_3_4_capstoneVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "At a campfire under a darkening sky, {hero} and {hothead} face each other, grim. {hero3} stands apart, looking away.",
+  "status": "draft"
+ },
+ "47f5b527aa56a5f8": {
+  "effect": "villain_enduringWar_3_4_capstoneVictory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hothead} scowls down toward the fire.",
+  "status": "draft"
+ },
+ "790437f5a25b7aef": {
+  "effect": "villain_enduringWar_3_4_capstoneVictory",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hero} looks away from the fire, brows raised. Across from them, {hothead} still scowls.",
+  "status": "draft"
+ },
+ "3a555e67b422f4f7": {
+  "effect": "villain_enduringWar_3_4b_capstoneVictory_deaths",
+  "path": "/outcomes[0]/script[3]/splitBranches[0][2]",
+  "caption": "{hero} looks away, scowling.",
+  "status": "draft"
+ },
+ "f63547e6c8e43982": {
+  "effect": "villain_enduringWar_3_4b_capstoneVictory_deaths",
+  "path": "/outcomes[0]/script[3]/splitBranches[1][0]",
+  "caption": "{hero} glares off to the side.",
+  "status": "draft"
+ },
+ "a8020a21c3a032a6": {
+  "effect": "villain_enduringWar_4_1_intro",
+  "path": "/outcomes[1]/script[11]",
+  "caption": "{npc} storms away, furious, under the legs of a huge dark Morthagi. Smoke swirls up.",
+  "status": "draft"
+ },
+ "0c82beeb410a6cc8": {
+  "effect": "villain_enduringWar_4_1_intro",
+  "path": "/outcomes[1]/script[15]",
+  "caption": "Indoors, {coward} grimaces in fear.",
+  "status": "draft"
+ },
+ "558ea8f255e43e0b": {
+  "effect": "villain_enduringWar_4_1_intro",
+  "path": "/outcomes[1]/script[19]",
+  "caption": "{coward} looks doubtful.",
+  "status": "draft"
+ },
+ "fd919295dc1bcaa1": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{snark} slips into the dark gap in the split boulder, and {leader} follows. {poet} hangs back, looking up over their shoulder.",
+  "status": "draft"
+ },
+ "85abdb90d5d19494": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{snark} is gone from sight. {leader}, at the gap, looks back at {poet}, who is still gazing up at the sunlight.",
+  "status": "draft"
+ },
+ "4694b6811302134a": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "The heroes come down stone steps into a dark cave, {leader} in front, stern. {poet}, last in line, glances back toward the light.",
+  "status": "draft"
+ },
+ "c4b025aeb4da177d": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "In the dark, something mechanical with a glowing green eye peers over a rock.",
+  "status": "draft"
+ },
+ "ccb0daeff116c657": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{leader} snarls, ready to fight, and {poet} gapes. {snark} looks on from behind them.",
+  "status": "draft"
+ },
+ "2e96ac5802db195a": {
+  "effect": "villain_enduringWar_4_2_capstoneArrive",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "Two of the Enduring, one green-eyed and one blue-eyed, stand side by side before the heroes. {leader} glowers at them.",
+  "status": "draft"
+ },
+ "2c39bd977b2b2f55": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/targets[16]/promptScript[4]",
+  "caption": "{volunteer} gazes at a huge machine of bone, gears and skulls, built around a dark glass tank.",
+  "status": "draft"
+ },
+ "79c12e00d0dcf3f9": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[13]",
+  "caption": "Blinding green light bursts behind {hero}, who flinches, eyes screwed shut.",
+  "status": "draft"
+ },
+ "36333b746b6ea0ad": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[14]",
+  "caption": "The light has dimmed. {hero} looks toward it, open-mouthed with alarm.",
+  "status": "draft"
+ },
+ "cd9bdb8c244c210c": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[15]",
+  "caption": "A heavy wooden door in a stone arch, barred with iron and shut tight.",
+  "status": "draft"
+ },
+ "e1659d8eb1af8928": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[16]",
+  "caption": "{hero} looks out from behind a rock, uneasy. Across the cavern, {volunteer2}, {volunteer3} and one of the Enduring stand by a bone machine, its glass tank glowing green with ghostly shapes.",
+  "status": "draft"
+ },
+ "ef2aeec65334c942": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[18]",
+  "caption": "{hero} stands at the barred door, eyeing it with a frown.",
+  "status": "draft"
+ },
+ "1373fbbfca542c46": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[19]",
+  "caption": "The door stands open. Two hulking Morthagi with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer2} glowers.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
+  }
+ },
+ "1f5e2d51f8aa4bf8": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[21]",
+  "caption": "The Morthagi are out of the doorway now, standing between {hero} and {volunteer2}. {volunteer2} scowls back over them.",
+  "status": "draft"
+ },
+ "aaf9fbfb1b05a056": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[0]/then/outcomes[0]/script[22]",
+  "caption": "{hero} stands among the hulking Morthagi, looking uneasy.",
+  "status": "draft"
+ },
+ "2f6a77929303d927": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[1]/then/outcomes[0]/script[16]",
+  "caption": "{hero} looks out from behind a rock, uneasy. Across the cavern, {volunteer}, {volunteer3} and one of the Enduring stand by a bone machine, its glass tank glowing green with ghostly shapes.",
+  "status": "draft"
+ },
+ "0301161ca83c55bc": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[1]/then/outcomes[0]/script[19]",
+  "caption": "The door stands open. Two hulking Morthagi with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer} glowers.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
+  }
+ },
+ "38b4b1a5f6b463ee": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[1]/then/outcomes[0]/script[21]",
+  "caption": "The Morthagi are out of the doorway now, standing between {hero} and {volunteer}. {volunteer} scowls back over them.",
+  "status": "draft"
+ },
+ "a1a673344b772e00": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[2]/then/outcomes[0]/script[16]",
+  "caption": "{hero} looks out from behind a rock, uneasy. Across the cavern, {volunteer2}, {volunteer} and one of the Enduring stand by a bone machine, its glass tank glowing green with ghostly shapes.",
+  "status": "draft"
+ },
+ "0454d76c72dbe884": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[2]/then/outcomes[1]/script[0]",
+  "caption": "{hero} looks out from behind a rock, uneasy. Across the cavern, {volunteer2}, {volunteer} and one of the Enduring stand by a bone machine, its glass tank glowing green with ghostly shapes.",
+  "status": "draft"
+ },
+ "e9b6af77db2a702c": {
+  "effect": "villain_enduringWar_4_3_capstoneMid",
+  "path": "/outcomes[3]/then/outcomes[1]/script[0]",
+  "caption": "In a cavern, the heroes and two of the Enduring stand by a huge bone machine with a dark glass tank. {hero}, at the front, looks back at the others, scowling.",
+  "status": "draft"
+ },
+ "b959540457baec91": {
+  "effect": "villain_enduringWar_4_3b_capstoneMid_1hero",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{hero} stares up at a huge machine of bone and gears, built around a dark glass tank. Mist hangs at its base, and one of the Enduring stands behind {hero}.",
+  "status": "draft"
+ },
+ "16d1931c4b7defcd": {
+  "effect": "villain_enduringWar_4_3b_capstoneMid_1hero",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "{hero} stands on the far side of the dark machine, frowning back at two of the Enduring.",
+  "status": "draft"
+ },
+ "5536a9ab39e28dc8": {
+  "effect": "villain_enduringWar_5_1_intro_sacrifice",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "Smoke billows at the foot of a sheer mountain cliff.",
+  "status": "draft"
+ },
+ "b7e9c51081d49487": {
+  "effect": "villain_enduringWar_5_1_intro_sacrifice",
+  "path": "/outcomes[0]/script[19]",
+  "caption": "{coward} hangs their head, looking miserable. {ship} watches from across the room.",
+  "status": "draft"
+ },
+ "a9342e68d25b8bd9": {
+  "effect": "villain_enduringWar_5_1_intro_sacrifice",
+  "path": "/outcomes[0]/script[25]",
+  "caption": "{ship} walks off. {coward} looks after them, worried.",
+  "status": "draft"
+ },
+ "dd3046121d75d3b6": {
+  "effect": "villain_enduringWar_5_1_intro_sacrifice",
+  "path": "/outcomes[0]/script[26]",
+  "caption": "Outside, {ship} is alone in a shadowy forest.",
+  "status": "draft"
+ },
+ "d40106c528f53aac": {
+  "effect": "villain_enduringWar_5_1_intro_sacrifice",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "{coward} hurries through the forest the same way.",
+  "status": "draft"
+ },
+ "e3d9333dca3e4cae": {
+  "effect": "villain_enduringWar_5_1b_intro_noSacrifice",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{healer} looks doubtful and {hero4} worried, both gazing at someone out of view.",
+  "status": "draft"
+ },
+ "ced05df49d70ed1b": {
+  "effect": "villain_enduringWar_5_A3_capstoneEnduringArrive",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "In a forest, the heroes climb toward a dark cleft in a huge rock, marked with a ring-shaped symbol. {hothead} is in front, with {healer} close behind, both grim.",
+  "status": "draft"
+ },
+ "6a091940030c6d16": {
+  "effect": "villain_enduringWar_5_A3_capstoneEnduringArrive",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{hothead} slips into the cleft. {healer} hangs back outside, looking away with a troubled face, beside a scowling {hero3}.",
+  "status": "draft"
+ },
+ "279872d63e22d76d": {
+  "effect": "villain_enduringWar_5_A3_capstoneEnduringArrive",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Inside the cave, {healer} looks up ahead, mouth open in shock. {hothead} glowers beside them.",
+  "status": "draft"
+ },
+ "4c398ad7c04b77e5": {
+  "effect": "villain_enduringWar_5_A3_capstoneEnduringArrive",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "The giant Morthagi lights up, its fanged skull blazing green. {hothead} glares and {healer} stares, uneasy, as two of the Enduring stand beside it.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
+  }
+ },
+ "ec5e5eb1c28e179d": {
+  "effect": "villain_enduringWar_5_B3_capstoneMorthagiArrive",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "The heroes creep from daylight into a dark tunnel strewn with machine parts. {ship} leads, grim-faced. {hero3} and {hero4} look nervous.",
+  "status": "draft"
+ },
+ "22f103468a965259": {
+  "effect": "villain_enduringWar_5_B3_capstoneMorthagiArrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[10][1]",
+  "caption": "{hero3} listens, wide-eyed and worried.",
+  "status": "draft"
+ },
+ "bdbd38798a7a5d96": {
+  "effect": "villain_enduringWar_5_A4_capstoneEnduringMid",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Among the rocks, {hero} steps up to one of the Enduring and glares into its one glowing eye. {hero2} scowls behind them, and another of the Enduring stands by.",
+  "status": "draft"
+ },
+ "a3b60c6da9ef39b9": {
+  "effect": "villain_enduringWar_5_A4_capstoneEnduringMid",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "The Enduring faces them in silence, its one eye glowing green.",
+  "status": "draft"
+ },
+ "59a3be4e2e8dd132": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "In a dim forest, the heroes leave the cleft in the rock behind them. {hero4} looks wide-eyed.",
+  "status": "draft"
+ },
+ "ff56872a2576e7ce": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{ship} stops by a tree and gapes at something ahead. {hero} leans on a rock, turned toward {ship}.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "{hero} may be looking at {ship} or past them"
+  }
+ },
+ "2b0cbf8747199cfb": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "On the other side of the rocks is a Morthagi, glowing a sickly yellow-green, slime dripping from a fanged nozzle.",
+  "status": "draft"
+ },
+ "79ebbd1ad0902b27": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hero} and {ship} watch warily from behind the rock as the Morthagi moves out of sight, only a dripping nozzle still in view.",
+  "status": "draft"
+ },
+ "47094029c747317e": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "The Morthagi walks on past a waterfall, toward a second, clawed one. {ship}, {hero} and {hero3} watch from behind the rocks, unnoticed.",
+  "status": "draft"
+ },
+ "a4ca13e94c0056ca": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[17]",
+  "caption": "Under a sunset sky, two Morthagi stand on a ridge above a cottage with a broken roof.",
+  "status": "draft"
+ },
+ "85e4a27b5e0c25ac": {
+  "effect": "villain_enduringWar_5_A5_capstoneEnduringVictory",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "A straggling line of Morthagi crosses the foot of the mountains, by a jagged hole in the cliff.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "which way the machines are heading is not clear from the picture; the dialogue says back into the mountain"
+  }
+ },
+ "d124598f6865f43a": {
+  "effect": "villain_enduringWar_5_A5b_capstoneEnduringVictory_singleHero",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{hero} leaves the cleft in the rock behind and heads into the dim forest, alone, looking down with a furrowed brow.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "labelled sad, but the brow reads as angry"
+  }
+ },
+ "ed5f3ca6cda3a34b": {
+  "effect": "villain_enduringWar_5_A5b_capstoneEnduringVictory_singleHero",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hero} stops by a tree and gapes at something ahead.",
+  "status": "draft"
+ },
+ "a9940961479f9873": {
+  "effect": "villain_enduringWar_5_A5b_capstoneEnduringVictory_singleHero",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hero} watches warily from behind the rock as the Morthagi moves out of sight, only a dripping nozzle still in view.",
+  "status": "draft"
+ },
+ "dcb95a12583f19b1": {
+  "effect": "villain_enduringWar_5_A5b_capstoneEnduringVictory_singleHero",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "The Morthagi walks on past a waterfall, toward a second, clawed one. {hero} watches from behind the rocks, unnoticed.",
+  "status": "draft"
+ },
+ "c5ac569e97e143f9": {
+  "effect": "villain_enduringWar_5_B4_capstoneMorthagiMid_sacrifice",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{hero} looks uncertainly at the hulking, green-eyed Morthagi beside them.",
+  "status": "draft"
+ },
+ "521c842bc04f099d": {
+  "effect": "villain_enduringWar_5_B6_capstoneMorthagiVictory",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "In a bright forest, {hero}, {hero2} and {hero3} walk away from the cleft in the rock.",
+  "status": "draft"
+ },
+ "63d746eccb7c15a4": {
+  "effect": "villain_enduringWar_5_B6_capstoneMorthagiVictory",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "The heroes walk on among the trees. Behind {hero}, half hidden by leaves, stands a dark, lifeless Morthagi with moss growing on it.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "lifeless is read from the dark, mossy body and the unlit art"
+  }
+ },
+ "2715438f4b46a0c6": {
+  "effect": "villain_enduringWar_5_B6_capstoneMorthagiVictory",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{hero} has turned to look at the lifeless machine.",
+  "status": "draft"
+ },
+ "36c90bea78a155fe": {
+  "effect": "villain_enduringWar_5_B6_capstoneMorthagiVictory",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "{hero} gazes at it and holds out a hand toward it.",
+  "status": "draft"
+ },
+ "e08380b4c6d9fb6d": {
+  "effect": "villain_enduringWar_wrapupFinal",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "A full moon shines over quiet hills. Wrecked Morthagi lie scattered on a ridge above a cottage.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the machines on the ridge are read as wrecks, from the rubble art and limp claw"
+  }
+ }
+}

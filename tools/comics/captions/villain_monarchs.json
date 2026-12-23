@@ -1,0 +1,630 @@
+{
+ "3d54070d83395921": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/targets[9]/promptScript[17]",
+  "caption": "In the pouring rain, {volunteer2} glances back at two smiling townsfolk, who stand hand in hand.",
+  "status": "draft"
+ },
+ "b0e6d199f45af84a": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/targets[9]/promptScript[34]",
+  "caption": "In a room with rain at the window, {hook} and {npc} stand face to face. {hook} frowns, and {npc} looks back sadly.",
+  "status": "draft"
+ },
+ "4ecb7276eb0a4bc9": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/outcomes[5]/script[0]",
+  "caption": "Beside a chair in a room full of books, {npc} looks up in surprise. Rain falls outside the window.",
+  "status": "draft"
+ },
+ "e122737e69687690": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/outcomes[5]/script[1]",
+  "caption": "{hook} steps in through the doorway out of the rain, downcast. {volunteer} follows, stern-faced.",
+  "status": "draft"
+ },
+ "a33a06a36bb804c5": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{bookish} stands on a rock in front of tall waterfalls, with {hook} just behind. Both gaze out at the water.",
+  "status": "draft"
+ },
+ "45b2fab4885bc06b": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Nearer now, {hook} and {bookish} stand side by side, looking out toward the falls. {bookish} looks solemn.",
+  "status": "draft"
+ },
+ "a4621fdfe087e2d4": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hook} looks up warily at someone out of view.",
+  "status": "draft"
+ },
+ "bfe97bc7b3169f15": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "{hook} is alone now, behind the great mossy rocks by the falls. They frown at the ground.",
+  "status": "draft"
+ },
+ "14043ab976c7f572": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "{bookish} stands on a rock in front of tall waterfalls, with {hook} just behind. Both gaze out at the water.",
+  "status": "draft"
+ },
+ "5f8a99e24e8655f9": {
+  "effect": "plot_monarchs_2_1_omen",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{ship} looks back at the wreckage, sorrowful.",
+  "status": "draft"
+ },
+ "978e1a5f90d89fd9": {
+  "effect": "plot_monarchs_2_1_omen",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "{leader} and {loner} look across the room at someone out of view, their faces troubled.",
+  "status": "draft"
+ },
+ "ec48bbe86bf20ca8": {
+  "effect": "plot_monarchs_2_2_keystone_recruit",
+  "path": "/targets[8]/promptScript[21]",
+  "caption": "{volunteer} smiles at someone out of view.",
+  "status": "draft"
+ },
+ "7a139dbdc1cbc292": {
+  "effect": "plot_monarchs_2_2_keystone_recruit",
+  "path": "/outcomes[0]/then/outcomes[0]/script[0]",
+  "caption": "{aspect} bellows in fury at a pair of straw training dummies.",
+  "status": "draft"
+ },
+ "785810af65ed416b": {
+  "effect": "plot_monarchs_2_2_keystone_recruit",
+  "path": "/outcomes[1]/then/outcomes[0]/script[0]",
+  "caption": "{aspect2} peers out from behind a leafy bush in the forest, eyes narrowed.",
+  "status": "draft"
+ },
+ "a44cde41ddab34ba": {
+  "effect": "plot_monarchs_2_2_keystone_recruit",
+  "path": "/outcomes[2]/then/outcomes[0]/script[0]",
+  "caption": "In a magical workshop, {aspect3} leans over a stone table, looking at bottles that glow and sparkle.",
+  "status": "draft"
+ },
+ "58f05444fba752b0": {
+  "effect": "plot_monarchs_2_2_keystone_recruit",
+  "path": "/outcomes[4]/script[0]",
+  "caption": "In a farmyard, {leader} scowls at {ship}, who looks back doubtfully. {volunteer} watches them from beside a hay cart.",
+  "status": "draft"
+ },
+ "090a6ce236372108": {
+  "effect": "plot_monarchs_3_1_1_omen",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{healer} dashes out through the doorway, toward the burning town.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "only an arm shows; taken as {healer} from the position and motion lines"
+  }
+ },
+ "407dd4add1d9e0d9": {
+  "effect": "plot_monarchs_3_1_1_omen",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{loner} runs out through the doorway after them, toward the fires.",
+  "status": "draft"
+ },
+ "baf0a5d688348424": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "A gigantic horned Deepist with tusks and glowing eyes looms over smoky, rocky ground.",
+  "status": "draft"
+ },
+ "6884ca07c363440f": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "A masked, horned Deepist with a staff stands on top of a great rock, with other Deepists gathered below around a smoking campfire.",
+  "status": "draft"
+ },
+ "285fe67915a32325": {
+  "effect": "plot_monarchs_3_2_plot",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{npc} smiles to one side, next to the shaggy cow. On the cow's other side, {npc2} looks up with a start, beaming.",
+  "status": "draft"
+ },
+ "d436e13e4905aec1": {
+  "effect": "plot_monarchs_3_2_plot",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "Against the sunlit mountainside looms the black outline of a head with great curving horns.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the outline could be a living creature or, as the next lines suggest, only an old skull"
+  }
+ },
+ "d79aeff0c2df5b6f": {
+  "effect": "plot_monarchs_3_2_plot",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "By a campfire in the night forest, {healer} smiles warmly over the flames. {ship} looks across at them, eyebrows raised.",
+  "status": "draft"
+ },
+ "f15366ac0f9bf8c4": {
+  "effect": "plot_monarchs_3_2_plot",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "Night lies over the forest. The campfire is a glow among the dark trees.",
+  "status": "draft"
+ },
+ "de92e91c75ad6645": {
+  "effect": "plot_monarchs_3_2_plot",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "From farther still, the campfire is a tiny spark in the dark hills.",
+  "status": "draft"
+ },
+ "d5f1041893b01995": {
+  "effect": "plot_monarchs_4_1_omen",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{npc} hurries off past a mossy boulder. {hunter} stands by the water with the jug and stares after them.",
+  "status": "draft"
+ },
+ "6ec04a3499db695b": {
+  "effect": "plot_monarchs_4_1_omen",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{hunter} is left alone by the water. They look away, doubtful.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "eyes nearly shut; may be a sidelong look"
+  }
+ },
+ "e7e601120688b907": {
+  "effect": "plot_monarchs_4_1_omen",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "Among the trees, {npc} looks round at {hunter}, sad and worried.",
+  "status": "draft"
+ },
+ "4f7a3408038b85cc": {
+  "effect": "plot_monarchs_4_1_omen",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "A Deepist shrine stands in the forest, a skull glowing inside it.",
+  "status": "draft"
+ },
+ "d7ddd86860b16f1b": {
+  "effect": "plot_monarchs_4_2_messiah_arrive_branch",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "In a stone cavern, the heroes face a crowned Deepist in spiked armor. Behind, a gigantic bull-headed Deepist looms over a pale blue fire. {leader} and {loner} glare. {volunteer} scowls from beside the fire.",
+  "status": "draft"
+ },
+ "a4dc09e691730111": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[7]/splitBranches[0][0]/splitBranches[0][2]",
+  "caption": "{participant} stands by a fire, frowning. A gigantic Deepist looms beside them.",
+  "status": "draft"
+ },
+ "cf14a8a5c099087c": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[7]/splitBranches[0][0]/splitBranches[1][2]",
+  "caption": "{participant} stands by a fire, frowning. A gigantic Deepist looms beside them.",
+  "status": "draft"
+ },
+ "cf05436c8a68c5e0": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[7]/splitBranches[1][0]/splitBranches[0][2]",
+  "caption": "Two horned Deepists stand in cold blue light. One bares their teeth and holds up a loaded sling, and the other grips a staff.",
+  "status": "draft"
+ },
+ "50358f2314c99927": {
+  "effect": "plot_monarchs_5_1_1_failedFirstMission",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{romantic} leans over a stone coffin, scowling at something out of view. A painted banner hangs behind them. {volunteer} looks back the other way.",
+  "status": "draft"
+ },
+ "a55b76451467e2f3": {
+  "effect": "plot_monarchs_5_3_2_plot",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "From behind rocks, {loner} looks up at a huge castle in a dark cavern, its front carved like a face. Horned Deepists stand outside, and the Deepking is before the gate.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the Deepking is tiny and dark; named from the art list and the line before"
+  }
+ },
+ "48d8af80b12cbbd4": {
+  "effect": "plot_monarchs_5_6_1_midmission_withMole",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "Outside the Deepist castle, {participant} turns their face away, scowling. {leader} gazes upward with a frown. {volunteer} looks toward them, wide-eyed.",
+  "status": "draft"
+ },
+ "44e8d24b0da17ba0": {
+  "effect": "plot_monarchs_0_1_intro_arrive",
+  "path": "/targets[9]/promptScript[9]",
+  "caption": "Everything is black.",
+  "status": "draft"
+ },
+ "45b4f6ceb3461a63": {
+  "effect": "plot_monarchs_0_1_intro_arrive",
+  "path": "/outcomes[4]/script[0]",
+  "caption": "{volunteer} looks doubtfully at a blazing torch, in front of a wall painting of a horned figure. {volunteer2} glares up at something out of view.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the torch floats with no hand drawn"
+  }
+ },
+ "64bd4adb7a6614b9": {
+  "effect": "plot_monarchs_0_1_intro_midMission",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "In the dark hall, {volunteer} stares wide-eyed at someone out of view. {volunteer2} stares the same way.",
+  "status": "draft"
+ },
+ "43eab92a62cce075": {
+  "effect": "plot_monarchs_0_1_intro_midMission",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "{volunteer} looks across at {volunteer2}, doubtful. {volunteer2} looks back with one eyebrow raised.",
+  "status": "draft"
+ },
+ "f3396b994c71ea35": {
+  "effect": "plot_monarchs_2_3_capstone_arrive",
+  "path": "/outcomes[0]/script[4]/splitBranches[0][0]",
+  "caption": "{hook} looks across at {leader}, eyebrows raised. {leader} scowls ahead, the other way. {volunteer2} glances back at {hook}.",
+  "status": "draft"
+ },
+ "d54d4aa4835f255b": {
+  "effect": "plot_monarchs_2_3_capstone_arrive",
+  "path": "/outcomes[0]/script[4]/splitBranches[0][1]",
+  "caption": "{hook} hangs back, looking down sadly. {volunteer2} is already past the tree, looking ahead.",
+  "status": "draft"
+ },
+ "e382ce2490986ace": {
+  "effect": "plot_monarchs_2_3_capstone_arrive",
+  "path": "/outcomes[0]/script[4]/splitBranches[1][0]",
+  "caption": "{hook} looks away from the others, eyebrows raised. {leader} scowls ahead, the other way. {volunteer2} looks toward {leader}.",
+  "status": "draft"
+ },
+ "0930cce2334767a2": {
+  "effect": "plot_monarchs_2_3_capstone_arrive",
+  "path": "/outcomes[0]/script[4]/splitBranches[1][1]",
+  "caption": "{hook} hangs back, looking down with a frown. {volunteer2} is already past the tree, looking ahead.",
+  "status": "draft"
+ },
+ "8609be3a243000ad": {
+  "effect": "plot_monarchs_2_3_capstone_midMission",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "{leader}, {hook} and {romantic} hide behind rocks at a Deepist camp. A masked, horned Deepist with a staff stands on a great rock above the rest. {hook} gapes in alarm.",
+  "status": "draft"
+ },
+ "267366dba4c79823": {
+  "effect": "plot_monarchs_2_3_capstone_victory",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][1]",
+  "caption": "{hook} glowers, facing away from the others. {leader} and {romantic} look toward them, {romantic} with a doubtful tilt of the head.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "{romantic}'s mouth could also pass for a faint smile"
+  }
+ },
+ "27508d145b57a511": {
+  "effect": "plot_monarchs_2_3_capstone_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "Pale shafts of light break through the smoke over the camp. {leader} looks up toward them. {hook} stands apart from the others, frowning into the distance.",
+  "status": "draft"
+ },
+ "87a72d5a670698cc": {
+  "effect": "plot_monarchs_4_2_messiah_arrive",
+  "path": "/targets[12]/promptScript[17]",
+  "caption": "The Deepking stands before a blue fire, the giant, bull-headed Shadow Messiah looming behind him. {leader} stares at them. {loner} looks back over their shoulder, wide-eyed.",
+  "status": "draft"
+ },
+ "899e13e6e6a39412": {
+  "effect": "plot_monarchs_5_1_omen",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "In the dark of the tomb, a wisp of smoke rises from a brazier that has gone out, close by a sarcophagus.",
+  "status": "draft"
+ },
+ "5680f7f8cea95788": {
+  "effect": "plot_monarchs_5_1_omen",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "By lantern light, {romantic} and {bookish} look warily about the tomb, in opposite directions. {volunteer} peers into the dark, beside two statues and a carved stone.",
+  "status": "draft"
+ },
+ "8d74a46a9830e28c": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "A Deepist in a horned helmet stands in the shadows, head bowed.",
+  "status": "draft"
+ },
+ "3e3540025429d932": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "Another Deepist stands alone in the dark, clutching a staff, their eyes hidden under a horned headdress.",
+  "status": "draft"
+ },
+ "d70e45fd5db4b6a9": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "Flames rise around the shrouded bodies. {participant} watches them burn. {leader} frowns, their face turned away from the fire.",
+  "status": "draft"
+ },
+ "b4e933b8ee7cd52e": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][3]",
+  "caption": "{leader} and {participant} have turned from the statues, both grim, and face the other way.",
+  "status": "draft"
+ },
+ "3ecbf1a03132ce5b": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/targets[9]/promptScript[29]",
+  "caption": "In the dim tavern, {volunteer} faces {hook} across a table. {volunteer2} leans in from the bar, facing them both.",
+  "status": "draft"
+ },
+ "3a3b9bf0800a46f0": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/targets[9]/promptScript[30]",
+  "caption": "{hook} leans in over the table, one hand held out towards the others.",
+  "status": "draft"
+ },
+ "ba76b97b14a82c13": {
+  "effect": "plot_monarchs_0_2_intro_plotEvent",
+  "path": "/targets[9]/promptScript[32]",
+  "caption": "{volunteer} looks towards someone out of view. {volunteer2} leans in beside them, facing the same way.",
+  "status": "draft"
+ },
+ "7907b3d99b66b52f": {
+  "effect": "plot_monarchs_0_3_intro_wildernessScouting",
+  "path": "/outcomes[0]/script[19]",
+  "caption": "By a waterfall in the green hills, {hook} looks up at {bookish}, who stares back, lost for words. {volunteer} listens with a dark frown.",
+  "status": "draft"
+ },
+ "5e6956c21f9028fd": {
+  "effect": "plot_monarchs_1_2_plotEvent",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "The heroes reach an old windmill with tattered sails as a red sun sits on the horizon. {loner} and {hook} gaze off into the evening, while {leader} prowls by the far wall, frowning.",
+  "status": "draft"
+ },
+ "f5598d4ff533ccf9": {
+  "effect": "plot_monarchs_1_2_plotEvent",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{leader} leans into the dark inside of the mill, looking around.",
+  "status": "draft"
+ },
+ "524d8459a9d0e60c": {
+  "effect": "plot_monarchs_1_2_plotEvent",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "Inside the gloomy mill, {leader} looks intently at {hook}, who frowns back. {loner} watches them both.",
+  "status": "draft"
+ },
+ "a51174048ba6c32c": {
+  "effect": "plot_monarchs_2_1_omen",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Smoke hangs over a field of charred timbers and bones, an old sword left standing among them. {ship} bows their head, eyes shut in grief. {romantic} looks at them, grim-faced.",
+  "status": "draft"
+ },
+ "7ae284321e03de05": {
+  "effect": "plot_monarchs_2_1_omen",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "{ship} frowns at {romantic}, who looks back, wide-eyed. {loner} stands with eyes lowered, while {leader} looks on doubtfully.",
+  "status": "draft"
+ },
+ "38ddef5e93713657": {
+  "effect": "plot_monarchs_3_1_2_missionVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{healer} stares up, wide-eyed, through the smoke of the burning village. Further off, {loner} stands grimly before a smouldering house.",
+  "status": "draft"
+ },
+ "7f2b0e7f7a5e1764": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Beside the shrine's glowing lanterns, {leader} frowns, deep in thought. {healer} looks up at them in distress.",
+  "status": "draft"
+ },
+ "895069244138a308": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "The heroes stand around the shrine with angry, troubled faces. {volunteer2} just stares, wide-eyed.",
+  "status": "draft"
+ },
+ "67ae1be2d0c62810": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{healer} looks up, puzzled, while {leader} frowns at the ground. {volunteer} waits, looking at them both.",
+  "status": "draft"
+ },
+ "a6b42e71ce6a9a40": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "At the shrine, {leader} and {healer} frown at each other, and {loner} scowls beside them. {volunteer} glowers into the distance. {volunteer2} watches, uncertain.",
+  "status": "draft"
+ },
+ "98c92eeb5334fc81": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "{loner} stands beside the glowing shrine. {volunteer2} frowns at them, thinking it over.",
+  "status": "draft"
+ },
+ "20954b714b250a89": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{healer} looks up at {leader} with dawning interest, and {leader}'s frown has eased. {volunteer} still looks doubtful.",
+  "status": "draft"
+ },
+ "8256e8c5d1b52b6c": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{loner} starts to smile. Around the shrine, {leader} and {healer} still look stern. {volunteer} frowns into the distance.",
+  "status": "draft"
+ },
+ "f8308b2ff0823d06": {
+  "effect": "plot_monarchs_3_1_3_plot",
+  "path": "/outcomes[0]/script[15]/splitBranches[0][1]",
+  "caption": "The heroes stand gravely around the shrine, {loner} and {leader} with set, determined faces. {volunteer} fixes the others with a hard stare.",
+  "status": "draft"
+ },
+ "98c8d38cfeaac61c": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "In a firelit kitchen, {bookish} looks up from a steaming bowl, spoon in hand, as {ship} leans in past a shelf of animal skeletons, talking.",
+  "status": "draft"
+ },
+ "7dbcff5ad1a779f4": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{ship} frowns, in deadly earnest.",
+  "status": "draft"
+ },
+ "20b12ae90db05ce7": {
+  "effect": "plot_monarchs_4_3_plot",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{ship} has crossed to the hearth and talks facing away from {bookish}, who watches them over the steaming bowl.",
+  "status": "draft"
+ },
+ "2ef4b4da5e72a76d": {
+  "effect": "plot_monarchs_5_1_1_failedFirstMission",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Underground in the dark, {volunteer} stands by a broken wall and peers warily into the shadows.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "wary or merely attentive"
+  }
+ },
+ "97cc8f70e9522281": {
+  "effect": "plot_monarchs_5_1_1_failedFirstMission",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "By a stone coffin, {bookish} glares back into the dark, ready to fight. Behind them, past the statues of a smiling couple, {romantic} brings a lantern, scowling. {volunteer} keeps close.",
+  "status": "draft"
+ },
+ "5dbd40a1fb5e4649": {
+  "effect": "plot_monarchs_5_3_2_plot",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "In the dark tomb, {healer} holds a lantern low and frowns, brooding. {bookish} stares ahead, just as grim. Between them stand the statues of a smiling couple.",
+  "status": "draft"
+ },
+ "8fb06cf26c3db14e": {
+  "effect": "plot_monarchs_5_5_finalPreparations_withMole",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "In the dark forge, {participant} looks down, sombre, by the light of eerie blue candles. {ship} stands close by at the anvil. {volunteer2} stares off, tense.",
+  "status": "draft"
+ },
+ "fc0b3620f7ba9c71": {
+  "effect": "plot_monarchs_1_1_capstone_victory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Out of the mist, the heroes stand on a bare hillside under a low orange sun. {loner} scowls back the way they came, and {hook} looks at them. {leader} hangs back by a dead tree.",
+  "status": "draft"
+ },
+ "c2fd6193d7ef2dae": {
+  "effect": "plot_monarchs_1_1_capstone_victory",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{leader} speaks up, and {hook} looks back at them with a worried face.",
+  "status": "draft"
+ },
+ "fbe5b1e273ce5f7b": {
+  "effect": "plot_monarchs_1_1_capstone_victory",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{loner} frowns, weighing something up. On the ridge behind them stands a windmill.",
+  "status": "draft"
+ },
+ "5413012ecdbf0766": {
+  "effect": "plot_monarchs_2_3_capstone_arrive",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Among the bare trees, {romantic} gives {hook} a puzzled frown. {hook} looks uneasy.",
+  "status": "draft"
+ },
+ "eaac7498886357ca": {
+  "effect": "plot_monarchs_2_3_capstone_victory",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Under a sky black with smoke, {romantic} looks down at the ground, grim-faced. {volunteer} squints up at the smoke.",
+  "status": "draft"
+ },
+ "d85e66f130f95653": {
+  "effect": "plot_monarchs_2_3_capstone_victory",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][2]",
+  "caption": "{leader} and {romantic} face each other beneath the smoke. {volunteer2} and {volunteer} stand apart behind them, scowling.",
+  "status": "draft"
+ },
+ "6b547d75bdc2317c": {
+  "effect": "plot_monarchs_4_2_messiah_arrive",
+  "path": "/outcomes[2]/then/outcomes[1]/script[0]",
+  "caption": "The heroes creep into a stone cavern and stop short. By a blue fire stands a Deepist king with glowing eyes, armoured and crowned with horns, and over him looms a giant bull-headed Deepist with a bow.",
+  "status": "draft"
+ },
+ "a4fcd257322bbed4": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "In a dark cavern hung with an old banner, {leader} advances, scowling and ready to fight. {participant} and {bookish} are with them, {participant} grim-faced.",
+  "status": "draft"
+ },
+ "092def61b7fab728": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "In the warm light of a room full of books and scrolls, {leader} looks round with a scowl. {bookish} looks back doubtfully, and {participant} lowers their eyes.",
+  "status": "draft"
+ },
+ "1a2019efaec585aa": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{bookish} tilts their head at a great map hanging on the wall. {leader} and {participant} look ahead, stern, to where firelight glows beyond a stone arch.",
+  "status": "draft"
+ },
+ "cfd0d5761bf428fa": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "{participant} glares at the Deepking and the woman by the fire, who stare back coldly with glowing eyes. {bookish} looks on uneasily, and {leader} stands ready to fight.",
+  "status": "draft"
+ },
+ "a565913520011a03": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "{bookish}'s eyes widen, and {leader} frowns as if puzzling something out. {participant} glowers between them.",
+  "status": "draft"
+ },
+ "1772ee084452f2ea": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[20]/splitBranches[0][7]",
+  "caption": "{bookish} listens, wide-eyed, while {participant} looks down wearily. {hothead} and {leader} frown, unconvinced. {volunteer} glowers.",
+  "status": "draft"
+ },
+ "c454e6469f2eb9f0": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[20]/splitBranches[0][14]",
+  "caption": "{bookish} and {leader} look thoroughly unimpressed, eyes half shut. {participant} glares straight ahead. {hothead} waits beside them.",
+  "status": "draft"
+ },
+ "5a430f993ed81ef7": {
+  "effect": "plot_monarchs_5_6_2_midMission",
+  "path": "/outcomes[0]/script[20]/splitBranches[0][34]/splitBranches[0][0]",
+  "caption": "The heroes stand together, weapons ready, their faces hard. Only {bookish} looks more solemn than angry.",
+  "status": "draft"
+ },
+ "4f253fb34043e217": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "Back in the dark tomb, {participant} gazes up at the statues of the smiling couple. {leader} looks across at {participant}, frowning.",
+  "status": "draft"
+ },
+ "c98aa2e0836c922f": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][1]",
+  "caption": "{leader} speaks to {participant} across the statues. {participant} looks back, listening.",
+  "status": "draft"
+ },
+ "bd045b579eefaed4": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][2]",
+  "caption": "{leader} watches {participant} across the statues, waiting quietly.",
+  "status": "draft"
+ },
+ "b171303ce5048f13": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "Outside the tomb, {leader} gazes up at the sky, wondering. {participant} stands in the dark of the entrance, and {bookish} looks on, pensive. {volunteer2} leans out from behind a tree.",
+  "status": "draft"
+ },
+ "0eea16c24f88e7ee": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "On the hills at night, {participant} tilts their head towards the sky. {leader} looks out into the dark, and a first pale light falls across them.",
+  "status": "draft"
+ },
+ "936790c1f2b65522": {
+  "effect": "plot_monarchs_5_6_3_victory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "The sky pales, a few stars still showing. Light washes over {leader}, while {participant} remains in shadow.",
+  "status": "draft"
+ }
+}

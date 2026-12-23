@@ -4,6 +4,11 @@
 // gracefully when this jar is absent or the runtime is too old.
 dependencies {
     implementation project(':contracts')
+    // ComicRender draws with the game's own classes: the jars the module compiles against.
+    compileOnly files("${gameDir}/wildermyth.jar") + fileTree("${gameDir}/lib") {
+        include '*.jar'
+        exclude '*1.9.11*', '*3.2.3*', '*natives*', '*sources*', '*2.2.1*'
+    }
 }
 compileJava.options.release = 21
 compileJava.options.compilerArgs += ['--add-modules', 'jdk.jshell']

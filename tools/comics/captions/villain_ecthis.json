@@ -1,0 +1,878 @@
+{
+ "c39b34861b749c14": {
+  "effect": "villain_ecthis_3_1_moonlight_tidingOmen",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "Under the full moon, {hook}, a dark outline, stands at the edge of a wide black hole in the clouds, one hand held out.",
+  "status": "draft"
+ },
+ "381eb8a9a262986a": {
+  "effect": "villain_ecthis_3_1_moonlight_tidingOmen",
+  "path": "/outcomes[0]/script[41]",
+  "caption": "{npc} looks away with a worried face. Behind them, purple light bursts through the small window of a heavy door.",
+  "status": "draft"
+ },
+ "4ad0b461d9270330": {
+  "effect": "villain_ecthis_1_3_enchanted_missionVictory",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{mystic} stares, open-mouthed, at pairs of glowing Thrixl eyes in the dark. Beside the eyes hangs a skeleton wrapped in web.",
+  "status": "draft"
+ },
+ "c6ddfb1342e2355c": {
+  "effect": "villain_ecthis_1_3_enchanted_missionVictory",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "The glowing eyes are right behind {mystic}, who winces, eyes squeezed shut and teeth bared.",
+  "status": "draft"
+ },
+ "f4678f66254cb81a": {
+  "effect": "villain_ecthis_1_3_enchanted_missionVictory",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{mystic} is calm now, with a faint smile.",
+  "status": "draft"
+ },
+ "996b84a79b847114": {
+  "effect": "villain_ecthis_1_3_enchanted_missionVictory",
+  "path": "/outcomes[10]/script[0]",
+  "caption": "In a forest, a gaunt, pale-eyed stranger in a wide feathered hat holds out an open hand. {warrior} and {bookish} stare in surprise. {mystic} frowns.",
+  "status": "draft"
+ },
+ "bd9b40cbcd8c43b8": {
+  "effect": "villain_ecthis_1_4b_victory_catchingHeat",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][4]/splitBranches[0][9]/splitBranches[1][0]",
+  "caption": "{bookish} grins slyly at {warrior}, who scowls back. {mystic} looks down.",
+  "status": "draft"
+ },
+ "cf7f0cb2fb818ef1": {
+  "effect": "villain_ecthis_1_4b_victory_catchingHeat",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][4]/splitBranches[1][0]",
+  "caption": "{bookish} has stopped on the far side of a tree and scowls, facing away. {warrior} looks back toward them. {mystic} faces the other way.",
+  "status": "draft"
+ },
+ "ea29aa8b22e488d5": {
+  "effect": "villain_ecthis_1_4b_victory_catchingHeat",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][4]/splitBranches[1][3]",
+  "caption": "{warrior} looks aside, brows raised. {mystic} looks away too, a little further off.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "Warrior's gaze could be on Mystic"
+  }
+ },
+ "59ad9a7d3287810b": {
+  "effect": "villain_ecthis_1_4c_victory_catchingOn",
+  "path": "/outcomes[0]/script[6]/splitBranches[0][2]",
+  "caption": "{warrior} and {bookish} have moved on ahead. {mystic} stands apart, looking after them.",
+  "status": "draft"
+ },
+ "e1363581392f59ef": {
+  "effect": "villain_ecthis_1_6_Harvest_arriveAtSite",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "In the town, someone small and distant at a well looks toward the passing heroes, a question mark over their head.",
+  "status": "draft"
+ },
+ "5763f25ff2762adc": {
+  "effect": "villain_ecthis_1_7_someKindofError_missionDialogue",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{npc2} is down on the ground, gaping up at {npc} with one arm stretched out. {npc} stands over them, unimpressed.",
+  "status": "draft"
+ },
+ "52a1219d0b67cc98": {
+  "effect": "villain_ecthis_1_7_someKindofError_missionDialogue",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{npc2} sinks lower, eyes shut in misery. {npc} frowns down at them.",
+  "status": "draft"
+ },
+ "3c50824af3b411c6": {
+  "effect": "villain_ecthis_1_7_someKindofError_missionDialogue",
+  "path": "/outcomes[0]/script[11]/splitBranches[0][0]",
+  "caption": "In the town, {warrior} glowers at a person warped by the Thrixl, a human face under an insect's skull, one glowing eye showing.",
+  "status": "draft"
+ },
+ "53dd518d70b1f0e5": {
+  "effect": "villain_ecthis_1_7_someKindofError_missionDialogue",
+  "path": "/outcomes[0]/script[11]/splitBranches[1][0]",
+  "caption": "In the town, {warrior} glowers at a person warped by the Thrixl, a human face under an insect's skull, one glowing eye showing.",
+  "status": "draft"
+ },
+ "1e4cba3037d0bede": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{npc}'s hand is at the arm of {hook}, who looks down with a frown. Behind {hook}, a faint, see-through shadow of a person stands in the stone arch.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the shadow is npc2 blacked out; who or what it is stays unsaid"
+  }
+ },
+ "a632efd9a793b294": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "The same faint shadow of a person stands in the forest near the unlit campfire. No one else is there.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the shadow is npc2 blacked out; who or what it is stays unsaid"
+  }
+ },
+ "b1b0c11829bf0ff4": {
+  "effect": "villain_ecthis_3_3_princessofLight_capstone_arriveAtSite",
+  "path": "/outcomes[0]/script[46]",
+  "caption": "{hook} looks aside with one brow raised and a doubtful half-smile.",
+  "status": "draft"
+ },
+ "f1e9095609820c2c": {
+  "effect": "villain_ecthis_3_3_princessofLight_capstone_arriveAtSite",
+  "path": "/outcomes[0]/script[50]",
+  "caption": "{npc4} looks down, heavy-eyed and frowning.",
+  "status": "draft"
+ },
+ "615dd7fecc6915f4": {
+  "effect": "villain_ecthis_3_3_princessofLight_capstone_arriveAtSite",
+  "path": "/outcomes[0]/script[52]",
+  "caption": "{npc4} scowls at someone out of view as blue flecks scatter through the air.",
+  "status": "draft"
+ },
+ "3789ee83c1d1eff4": {
+  "effect": "villain_ecthis_3_3_princessofLight_capstone_arriveAtSite",
+  "path": "/outcomes[11]/script[0]",
+  "caption": "A stranger in a wide feathered hat holds up a blue orb that blazes with light. {hook} gapes behind them. Facing them stands a towering, white-eyed Thrixl crowned with wings.",
+  "status": "draft"
+ },
+ "2a2d9a8cf89950bd": {
+  "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "{hook} has walked off past a wooden post, eyes lowered. {ship} looks after them, brows raised.",
+  "status": "draft"
+ },
+ "db25ce410becabd0": {
+  "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "Pale figures in the clouds: the Mothman smiles, tipping his hat, and {npc} glowers at him.",
+  "status": "draft"
+ },
+ "06b027a2905bd312": {
+  "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "Ecthis fills a sky of pale, streaming light, her eyes blank white and her head crowned with wings. Her face is calm.",
+  "status": "draft"
+ },
+ "de063c08e178f8d0": {
+  "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Outside a cottage at night, {hook} looks away, frowning. {ship} looks toward them from the doorway. Between them, a child peeks out from behind a wheelbarrow.",
+  "status": "draft"
+ },
+ "95d2d4a3a50f1ad0": {
+  "effect": "villain_ecthis_4-5-interval_sisterlyLove_tiding",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "{child} holds out the torch and frowns into the dark.",
+  "status": "draft"
+ },
+ "99a89e9ddba5de5d": {
+  "effect": "villain_ecthis_4-5-interval_sisterlyLove_tiding",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "{child} lifts their chin and glares up into the dark.",
+  "status": "draft"
+ },
+ "6865cb5d4f04a5b1": {
+  "effect": "villain_ecthis_4-5-interval_sisterlyLove_tiding",
+  "path": "/outcomes[0]/script[26]",
+  "caption": "{child} has drawn the sword and stares grimly into the dark, torch in the other hand.",
+  "status": "draft"
+ },
+ "000279aee2faa10b": {
+  "effect": "villain_ecthis_4-5-interval_sisterlyLove_tiding",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "The sword is left standing in the cavern. {child} is almost out of the picture, only an arm still in view.",
+  "status": "draft"
+ },
+ "32f1140e101cbd23": {
+  "effect": "villain_ecthis_4-5-interval_sisterlyLove_tiding",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "The torchlight is gone. The sword stands alone in the dark.",
+  "status": "draft"
+ },
+ "05f306744a3f4de6": {
+  "effect": "villain_ecthis_4_1_signalsmoke_tidingOmen",
+  "path": "/targets[8]/promptScript[23]",
+  "caption": "{child} and {leader} look at each other across the room, {leader} with a worried frown. {hook} eyes {leader} doubtfully. {ship} looks toward {child}, brows raised.",
+  "status": "draft"
+ },
+ "1345954c3efb1b14": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "The map, held up against a dusk sky: a dotted trail winds past woods and hills to a towered castle with the Mothman's mark on it.",
+  "status": "draft"
+ },
+ "b4cebaab487995e0": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[12]/splitBranches[0][8]",
+  "caption": "The castle has vanished, leaving only an open golden field and a few rocks. {hook}, faint and see-through, gapes at the empty place.",
+  "status": "draft"
+ },
+ "e4d56cd84d6deb76": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "The Mothman, his hat torn ragged, stands among pale, strange peaks. His black shadow looms behind him.",
+  "status": "draft"
+ },
+ "3d14fb9e2611e3bc": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "{hook} gives the Mothman a doubtful sidelong look. {volunteer2} stares at him, one brow raised. {volunteer} frowns toward {volunteer2}.",
+  "status": "draft"
+ },
+ "694a997ab9741950": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "In a dusty stone chamber, {hook} frowns at a gaunt, green-faced stranger in a torn feathered hat, who holds a hand to their chest. {volunteer2} and {volunteer} stand in the shadows behind.",
+  "status": "draft"
+ },
+ "79e384844dec772a": {
+  "effect": "villain_ecthis_5_11_herooftheTower_missionDialogue",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "The heroes stand alone before the barred door, weapons put away, gazing all around. {hook} tips their head back to look up.",
+  "status": "draft"
+ },
+ "412397fc4640273a": {
+  "effect": "villain_ecthis_5_11_herooftheTower_missionDialogue",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "Now the heroes all look the same way, {hook} with a level gaze. {volunteer2} breaks into a smile. {volunteer3} still frowns.",
+  "status": "draft"
+ },
+ "2e466393f50c0004": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{hook} stands by a bare tree in the mist, gazing off to one side. {volunteer2} is closer, glowering the opposite way.",
+  "status": "draft"
+ },
+ "f9788b720953db48": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "Night. A full moon shines over the lonely tower, its door still barred.",
+  "status": "draft"
+ },
+ "a19b354871efe411": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][0]",
+  "caption": "Inside the tower, the hall is dark and empty, its heavy door shut.",
+  "status": "draft"
+ },
+ "dab3989061cb69ac": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][1]",
+  "caption": "An unlit candle, a shelf of scrolls and a globe stand in the dark.",
+  "status": "draft"
+ },
+ "8b8dc53674b4f40f": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][2]",
+  "caption": "More things sit untouched in the dark: a shelf of jars, an hourglass, a cold brazier.",
+  "status": "draft"
+ },
+ "013dd9ff5332cf6e": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][3]",
+  "caption": "A closed treasure chest and a loom, beside a banner of a great winged creature.",
+  "status": "draft"
+ },
+ "14a83ea24942f9e1": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][4]",
+  "caption": "The dark hall again, with its draped altar. Through an archway at the far end, a faint winged figure stands beside a pale glow.",
+  "status": "draft"
+ },
+ "cf96487620c70c8a": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][5]",
+  "caption": "Ecthis gazes down at a curl of glowing light, her face still.",
+  "status": "draft"
+ },
+ "d371a8de86a3fd2d": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][6]",
+  "caption": "In the glowing water, a picture: a happy child looks up at a laughing grown-up. Ecthis, a black outline, watches.",
+  "status": "draft"
+ },
+ "3ca12a4f98c7ea45": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][20]",
+  "caption": "Ecthis stands over the glowing basin, looking away from the Mothman. He watches her from beside the closed door.",
+  "status": "draft"
+ },
+ "5d14f023b2e03dd6": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][21]",
+  "caption": "Ecthis has turned her head to look at the Mothman. He chuckles, a hand to the brim of his hat.",
+  "status": "draft"
+ },
+ "d77fdd231634b47d": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][22]",
+  "caption": "A wide valley under stars and a crescent moon, with a waterfall between tall cliffs. {npc4} looks out over it with a slight smile.",
+  "status": "draft"
+ },
+ "77155a3c0ce68ab7": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][27]",
+  "caption": "{npc4} smirks at {subPlot3}, who looks back from the water, brows raised. Faint shadows hang behind them: Ecthis behind {npc4}, the Mothman behind {subPlot3}.",
+  "status": "draft"
+ },
+ "94c808df82f62564": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][33]",
+  "caption": "Night. A full moon shines over the lonely tower, its door still barred.",
+  "status": "draft"
+ },
+ "2561d4f5f6ecdf18": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][0]",
+  "caption": "Inside the tower, the door is shut. Ecthis and the Mothman face each other across the hall, pale and colorless in a fading haze of light.",
+  "status": "draft"
+ },
+ "75efcc0f77a48adb": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][5]",
+  "caption": "Ecthis looks down at the floor, arms at her sides. The Mothman has fallen: only the feather and brim of his hat and the edge of a wing can be seen.",
+  "status": "draft"
+ },
+ "329a5e9e7c606a3c": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][7]",
+  "caption": "From farther back, Ecthis stands over the Mothman in the dark hall. He lies on the floor, one arm limp across his wing.",
+  "status": "draft"
+ },
+ "431e71b2ea8d0a0f": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][9]",
+  "caption": "In the glowing water, a picture: two people laugh together, with {subPlot3}, much smaller, between them. Ecthis, a black outline, watches.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the small figure is drawn as an adult stand-in at half size; it may be meant as a child"
+  }
+ },
+ "ec5721adcb054820": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][23]",
+  "caption": "The Mothman looks at Ecthis in silence, his face still. She is mostly out of view.",
+  "status": "draft"
+ },
+ "b738c44c992d2d14": {
+  "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[1][30]",
+  "caption": "Ecthis and the Mothman look at each other in silence, the closed door between them.",
+  "status": "draft"
+ },
+ "bd364dae5e9badcb": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "In the dark library, {hook} stands at the head of a stair rail and peers down, uneasy.",
+  "status": "draft"
+ },
+ "762931dafbfc889b": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[44]",
+  "caption": "In a forest, the Mothman holds out a hand, puzzled. A stranger trembles, staring back in fear.",
+  "status": "draft"
+ },
+ "c9979c5e69505a59": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[45]",
+  "caption": "The stranger rushes at the Mothman, face twisted with rage. The Mothman stands still, a dark squiggle of annoyance over his hat.",
+  "status": "draft"
+ },
+ "e31f72c6f72ae12a": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[59]",
+  "caption": "The Mothman stares down into the dark, saying nothing.",
+  "status": "draft"
+ },
+ "f14ff3182680407a": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[62]",
+  "caption": "The Mothman stands alone in the torchlit cellar, facing away from the stairs.",
+  "status": "draft"
+ },
+ "f0986bf2a1ef315d": {
+  "effect": "villain_ecthis_5_1_ancientFoundations_tidingOmen",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{hunter} frowns at {warrior}, who looks back doubtfully.",
+  "status": "draft"
+ },
+ "ec529e440a13264f": {
+  "effect": "villain_ecthis_5_1_ancientFoundations_tidingOmen",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{bookish} leans in toward {warrior}, who has the open book, with {hunter} looking on from the table's end. {mystic}, {hook} and the Mothman stand behind.",
+  "status": "draft"
+ },
+ "51208a34cee70984": {
+  "effect": "villain_ecthis_5_2_towerofLocks_wildernessScouting",
+  "path": "/outcomes[0]/script[1]/splitBranches[0][0]",
+  "caption": "{bookish} scowls at the rocky mountainside.",
+  "status": "draft"
+ },
+ "0d31d2278f4ca33e": {
+  "effect": "villain_ecthis_5_3_1_arriveAtSite",
+  "path": "/targets[12]/promptScript[12]",
+  "caption": "{warrior} stares at the heavy wooden bar across the tower door, one hand held out toward it.",
+  "status": "draft"
+ },
+ "4bb7e56ae4fdac68": {
+  "effect": "villain_ecthis_5_3_1_arriveAtSite",
+  "path": "/targets[12]/promptScript[20]",
+  "caption": "{mystic} and {warrior} trade a doubtful look beside the barred door.",
+  "status": "draft"
+ },
+ "8535b814560dce24": {
+  "effect": "villain_ecthis_5_3_1_arriveAtSite",
+  "path": "/outcomes[0]/then/outcomes[0]/script[0]",
+  "caption": "The tower door stands open, darkness inside. The bar that held it lies on the ground.",
+  "status": "draft"
+ },
+ "15ad50eb9672a613": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[28]/splitBranches[0][0]/splitBranches[0][0]",
+  "caption": "{warrior} glowers into the hall, back turned to the Mothman, who stands at the open door, looking out.",
+  "status": "draft"
+ },
+ "9ad3f02c498646a8": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[29]",
+  "caption": "Outside, the heroes and the Mothman stand before the tower's open door. {hook} is in front, frowning up at the sky.",
+  "status": "draft"
+ },
+ "be056bf2e6cf15f5": {
+  "effect": "villain_ecthis_5_5_oneLastLookAround_job",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "By the glow of a brazier, {poet} and {healer} look up, brows raised, at something out of view.",
+  "status": "draft"
+ },
+ "a0aa877365957dc5": {
+  "effect": "villain_ecthis_5_5_oneLastLookAround_job",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "Night outside. {bookish} looks over a low wall at the tower, where light pours from the open door. High on its edge perches the small, dark shape of the Mothman.",
+  "status": "draft"
+ },
+ "4e78260a94262f37": {
+  "effect": "villain_ecthis_5_9_salutations_missionDialogue",
+  "path": "/targets[7]/promptScript[0]",
+  "caption": "Ecthis stands in the tower's open doorway, shining, ghostly copies of her at her side. The Mothman waits in the shadows across the hall, eyes glowing.",
+  "status": "draft"
+ },
+ "7a9c1ec3d1822854": {
+  "effect": "villain_ecthis_wrapupFinal",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{leader} and {bookish} look toward the tower, its door barred shut. Low sunlight streams out from behind it.",
+  "status": "draft"
+ },
+ "f57f1e3384525cb6": {
+  "effect": "villain_ecthis_1_1_checkedOut_introduction",
+  "path": "/targets[6]/promptScript[1]",
+  "caption": "A small bird lands on a fence post. Behind the fence, a lone dark figure stands among the autumn trees.",
+  "status": "draft"
+ },
+ "9ee775a4ad5b5b50": {
+  "effect": "villain_ecthis_1_2_theRuin_introduction",
+  "path": "/targets[7]/promptScript[35]",
+  "caption": "In the shadows beneath a ruined arch, two pairs of glowing eyes watch.",
+  "status": "draft"
+ },
+ "47b3cc00ab0ff306": {
+  "effect": "villain_ecthis_1_4_homeLittleBirds_plotEvent",
+  "path": "/targets[10]/promptScript[16]",
+  "caption": "{mystic} and {bookish} stare, mouths open, as something streaks past them.",
+  "status": "draft"
+ },
+ "ea6c02293f2143a1": {
+  "effect": "villain_ecthis_1_4_homeLittleBirds_plotEvent",
+  "path": "/targets[10]/promptScript[34]",
+  "caption": "In the dark woods, {mystic} looks at {bookish} with a worried frown. {bookish} looks back, scowling.",
+  "status": "draft"
+ },
+ "de45f41a0e0de646": {
+  "effect": "villain_ecthis_1_4_homeLittleBirds_plotEvent",
+  "path": "/targets[10]/promptScript[36]",
+  "caption": "The dark woods are almost empty. Only {mystic} is still in view, at the very edge, looking ahead.",
+  "status": "draft"
+ },
+ "a270b27c2ee17815": {
+  "effect": "villain_ecthis_1_5_ontheTrack_wildernessScouting",
+  "path": "/outcomes[0]/then/outcomes[0]/script[12]",
+  "caption": "{mystic} looks stricken. {bookish}, beside them, scowls the same way, at someone out of view.",
+  "status": "draft"
+ },
+ "f3bdbb9754c856a1": {
+  "effect": "villain_ecthis_1_5_ontheTrack_wildernessScouting",
+  "path": "/outcomes[1]/then/outcomes[0]/script[25]",
+  "caption": "On dark hills under the stars, {warrior} looks up, thoughtful, while {hunter} frowns straight ahead. {mystic} and {bookish} are small shapes farther on.",
+  "status": "draft"
+ },
+ "a859e03e7930741a": {
+  "effect": "villain_ecthis_1_5_ontheTrack_wildernessScouting",
+  "path": "/outcomes[1]/then/outcomes[0]/script[35]",
+  "caption": "{warrior} looks back the way they came, frowning. {hunter} is farther along, head bent and eyes down.",
+  "status": "draft"
+ },
+ "a8e937b34705f599": {
+  "effect": "villain_ecthis_2_2_withintheRift_capstone_arriveAtSite",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "In a misty swamp, the heroes stand among glowing Thrixl eggs and cocoons, by a huge hollow tree with a dark hole broken into it. {mystic} frowns toward it.",
+  "status": "draft"
+ },
+ "17286e1439df2ff0": {
+  "effect": "villain_ecthis_4_2_notHere_wildernessScouting",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Among the cliffs, {hook} and {warrior} trade a look, eyebrows raised.",
+  "status": "draft"
+ },
+ "1f5c9e046b1ce1af": {
+  "effect": "villain_ecthis_4_2_notHere_wildernessScouting",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{hook} and {warrior} frown at the Mothman's mark on the tree.",
+  "status": "draft"
+ },
+ "17ead7ec9a4bb119": {
+  "effect": "villain_ecthis_1_3_enchanted_missionVictory",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{mystic} gapes in fright, eyes wide.",
+  "status": "draft"
+ },
+ "8677c25b8ab44608": {
+  "effect": "villain_ecthis_1_4a_catchingUp",
+  "path": "/targets[11]/promptScript[18]",
+  "caption": "{warrior} looks at {mystic} and {bookish}, brow furrowed. {mystic} frowns off the other way.",
+  "status": "draft"
+ },
+ "bec2c1196e40e1af": {
+  "effect": "villain_ecthis_1_4c_victory_catchingOn",
+  "path": "/outcomes[0]/script[6]/splitBranches[0][0]",
+  "caption": "Out in the open hills, {warrior} looks back at {mystic}. {bookish} has come up between them.",
+  "status": "draft"
+ },
+ "c6b796a58a7031e8": {
+  "effect": "villain_ecthis_1_6_Harvest_arriveAtSite",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Under bare autumn trees, {warrior} and {bookish} look about warily. {mystic} glances back at them, uneasy. {hunter} stands a little apart.",
+  "status": "draft"
+ },
+ "a2460511c6e21932": {
+  "effect": "villain_ecthis_1_8_wakingtoaNightmare_missionVictory",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{warrior} and {mystic} stand grim-faced in the wrecked town. {hunter} bends over the rubble, scowling, and a few old townsfolk peer out from the ruins.",
+  "status": "draft"
+ },
+ "d8718227c5ddeca6": {
+  "effect": "villain_ecthis_1_8_wakingtoaNightmare_missionVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{warrior} stares ahead, downcast, in the wrecked town. {mystic} lifts their head to look around, and a few old townsfolk peer out from the ruins.",
+  "status": "draft"
+ },
+ "a882b6d6653cba63": {
+  "effect": "villain_ecthis_1_8_wakingtoaNightmare_missionVictory",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "By the hearth, {bookish} looks troubled and {hunter} scowls at the floor. The old townsfolk beside them look worried.",
+  "status": "draft"
+ },
+ "5f2b577c76146f77": {
+  "effect": "villain_ecthis_1_8_wakingtoaNightmare_missionVictory",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "Heroes and old townsfolk stand together around the hearth, a starry night at the window. {mystic} broods, head lowered, while the others look to one another.",
+  "status": "draft"
+ },
+ "211978b0eb7b613a": {
+  "effect": "villain_ecthis_2_1_noTimeforRiddles_tidingOmen",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "In the ruins, {hunter} and {warrior} stand close together, facing the Mothman.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the Mothman is out of view here, but is spoken to in the panels on both sides"
+  }
+ },
+ "9e13eba5b03cead7": {
+  "effect": "villain_ecthis_2_3_returntoLife_capstone_missionVictory",
+  "path": "/outcomes[0]/script[3]/splitBranches[0][0]",
+  "caption": "In the dark cavern, {warrior} faces the survivors, who huddle among the leaves, dazed and wretched. {mystic} keeps a stern watch.",
+  "status": "draft"
+ },
+ "890401aa5b450d94": {
+  "effect": "villain_ecthis_2_3_returntoLife_capstone_missionVictory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "In the dark, {bookish} looks back, grim.",
+  "status": "draft"
+ },
+ "e1b866593d23b0ec": {
+  "effect": "villain_ecthis_2_3_returntoLife_capstone_missionVictory",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "Out in the misty swamp, {bookish} leans down toward a child, who looks up at them, straight-faced. {mystic} watches the two of them.",
+  "status": "draft"
+ },
+ "ac5fe1538a50bdaa": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "In the autumn woods, {hunter} stoops beside a stack of unburned firewood.",
+  "status": "draft"
+ },
+ "33ea99a569dd7c52": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{hunter} frowns off into the trees. {ship} looks over, eyebrows raised.",
+  "status": "draft"
+ },
+ "98a35a094b6024fa": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hunter} frowns up at {ship} across the campsite.",
+  "status": "draft"
+ },
+ "dc53ec9a8028006b": {
+  "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{ship} stares off into the woods, brow heavy. Behind them, {hunter} looks doubtful.",
+  "status": "draft"
+ },
+ "dc47700a01cac313": {
+  "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "By the glow of the hearth, {ship} leans toward {hook}, and the two look at each other in silence.",
+  "status": "draft"
+ },
+ "3ed43f20483846d6": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{hunter} looks back over their shoulder among the ruined walls.",
+  "status": "draft"
+ },
+ "02f59af643410e01": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{healer} stands looking over the ruins. Behind them, {hook} has a doubtful half-smile.",
+  "status": "draft"
+ },
+ "366a58fb333054ee": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hunter} gazes out over the misty ruins.",
+  "status": "draft"
+ },
+ "ed276dfdec59b6c5": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{healer} looks back at {hook}, frowning, from further into the ruins.",
+  "status": "draft"
+ },
+ "6cdb92c7a439382b": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "The heroes search the ruins. {volunteer2} bends to look at something on the ground. {volunteer} looks up from behind the rocks, one eyebrow raised.",
+  "status": "draft"
+ },
+ "d6d4ddf8af4c4fdc": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "{healer} looks over the ruins, wistful, while {hunter} tips their head back, unimpressed. {volunteer} glances round. {volunteer2} gazes off into the distance.",
+  "status": "draft"
+ },
+ "5b18e3898c147c6f": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hook} looks wryly at an old stone fireplace, still standing in the ruins. The Mothman's mark is carved above the hearth, and a shovel stands in a heap of dirt.",
+  "status": "draft"
+ },
+ "26a3e8136bf58e2f": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{hook} reaches toward the dirt heaped in the fireplace, a shovel stuck in it. {healer} and {hunter} watch from across the ruins. {volunteer} eyes it doubtfully.",
+  "status": "draft"
+ },
+ "b6c32232b6050d29": {
+  "effect": "villain_ecthis_4_4_strungAlong_escape",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "At dusk the heroes are camped around a fire. {hook} holds the map, {healer} stares grimly at the flames, and {hunter} scowls into the dark.",
+  "status": "draft"
+ },
+ "1d982df73bde376c": {
+  "effect": "villain_ecthis_4_4_strungAlong_missionVictory",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{healer} looks back at {hunter}, frowning, from further into the ruins.",
+  "status": "draft"
+ },
+ "f9a4883f53cee4ab": {
+  "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "The Mothman's mark is drawn on a castle on the map. {hunter} crouches behind a boulder, looking back, while Thrixl prowl around that same ruined castle in the distance.",
+  "status": "draft"
+ },
+ "afa3ed46d62bc3f0": {
+  "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Behind the boulder, {hunter} looks back at {hook} and {healer}. All three are grim.",
+  "status": "draft"
+ },
+ "30e6deb175c9e0d8": {
+  "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{healer} looks up at {hook}, frowning. {hook} raises an eyebrow, unconvinced.",
+  "status": "draft"
+ },
+ "6988d6e830661da1": {
+  "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hunter} peers around the boulder, puzzled, at the Thrixl gathered outside the castle.",
+  "status": "draft"
+ },
+ "90da0e3c36687866": {
+  "effect": "villain_ecthis_4_5_anotherCastle_wildernessScouting",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{hunter} and {hook} wait behind the boulder, grim. Around the castle, the Thrixl still prowl.",
+  "status": "draft"
+ },
+ "fe63239b7082c384": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[12]/splitBranches[0][1]",
+  "caption": "{hook} looks down with a raised eyebrow and a crooked half-smile.",
+  "status": "draft"
+ },
+ "2826a6212128778a": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[34]",
+  "caption": "By the fire at night, the Mothman stands among the heroes, head bowed. {hook} looks at him doubtfully. {volunteer2} stares, wide-eyed. {volunteer} frowns.",
+  "status": "draft"
+ },
+ "9888f4b175a380ae": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[46]",
+  "caption": "The Mothman's face is in deep shadow, one eye glowing. From beside the fire, {hook}, {volunteer2} and {volunteer} frown at his back.",
+  "status": "draft"
+ },
+ "092418741bc92625": {
+  "effect": "villain_ecthis_4_7_aBigStoneCloset_missionVictory",
+  "path": "/outcomes[0]/script[48]",
+  "caption": "The Mothman is gone. {hook} looks up, frowning, lost in thought. {volunteer2} leans in by the fire, one eyebrow raised.",
+  "status": "draft"
+ },
+ "a6b6c7033df97012": {
+  "effect": "villain_ecthis_5_10_anUnforeseenImpediment_missionDialogue",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Ecthis and the Mothman stand opposite each other, ghostly in a storm of color. {hook} is at the edge of it. {volunteer} shouts in fury.",
+  "status": "draft"
+ },
+ "5c2850eb1b64847c": {
+  "effect": "villain_ecthis_5_10_anUnforeseenImpediment_missionDialogue",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Ecthis blazes with light, arms spread, and the Mothman is only a faint ghost. {hook} flinches in pain by the open door. {volunteer} winces, teeth bared.",
+  "status": "draft"
+ },
+ "298e825bcfa2671f": {
+  "effect": "villain_ecthis_5_11_herooftheTower_missionDialogue",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "The heroes stand guard before the barred tower door, dark shapes of Thrixl looming on both sides. {hook} looks out grimly. {volunteer} glares, ready to fight.",
+  "status": "draft"
+ },
+ "a9c63936b6810596": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{volunteer2} stands outside a house, brow furrowed.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the wall with the saws could be inside or outside"
+  }
+ },
+ "93e52b183c1775a1": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{hook} waits outside, frowning, as {bookish} looks out from the dark doorway.",
+  "status": "draft"
+ },
+ "6f7c55bcd8a68ea9": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[56]",
+  "caption": "In the torchlit cellar, {hook} looks at the Mothman, who gazes away into the dark.",
+  "status": "draft"
+ },
+ "28b42ec2becc6476": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[58]",
+  "caption": "{hook} looks at the Mothman, stern.",
+  "status": "draft"
+ },
+ "b435a7994f36bb99": {
+  "effect": "villain_ecthis_5_1_3_missionVictory",
+  "path": "/outcomes[0]/script[64]/splitBranches[0][0]",
+  "caption": "In the library, {hook} comes out of a dark doorway, looking shaken. {bookish} looks round from an open book. {volunteer2} is bent over it, worried.",
+  "status": "draft"
+ },
+ "a155b8bd4f57782e": {
+  "effect": "villain_ecthis_5_2_towerofLocks_wildernessScouting",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{bookish} and {leader} stop at the edge of the field, staring at the tower.",
+  "status": "draft"
+ },
+ "ea5a5cc2bb1aa781": {
+  "effect": "villain_ecthis_5_2_towerofLocks_wildernessScouting",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{leader} faces the tower, jaw set. {bookish} looks at {leader}, worried, and the Mothman stands close by.",
+  "status": "draft"
+ },
+ "48f02576c8f20a0c": {
+  "effect": "villain_ecthis_5_3_1_arriveAtSite",
+  "path": "/targets[12]/promptScript[15]",
+  "caption": "The bar still lies across the tower door, with {warrior} beside it. {hunter} scowls at it, and the other heroes stand around, uneasy.",
+  "status": "draft"
+ },
+ "41e832c226726658": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Inside the dark tower, a pool gives off a curl of glowing light. {mystic} and {hook} frown across it at each other, while {warrior} watches uneasily.",
+  "status": "draft"
+ },
+ "125b428e6199b3bc": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{hook}, {mystic} and {warrior} stand around the glowing pool, wide-eyed and uneasy.",
+  "status": "draft"
+ },
+ "6e1e49a5ecc67322": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{warrior} looks up, one eyebrow raised. {mystic} and {hook} stand together across the glowing pool.",
+  "status": "draft"
+ },
+ "1a5a19e555c92fec": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "The Mothman stands in the shadows, eyes glowing. {warrior} looks over at him, and {mystic} and {hook} watch from beside the pool.",
+  "status": "draft"
+ },
+ "db208529ea272d0b": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "{mystic} looks worried. {warrior} glances at them sidelong, frowning.",
+  "status": "draft"
+ },
+ "e07d979cbf8b7d08": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[19]/splitBranches[0][0]",
+  "caption": "In the tower's hall, {warrior} and {mystic} look over at {hunter}, who frowns back. {volunteer} stands by quietly.",
+  "status": "draft"
+ },
+ "69e4b911d92b5847": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "The heroes gather around the Mothman, just inside the open tower door. He looks down, and {hook} watches him grimly from outside.",
+  "status": "draft"
+ },
+ "ade9160dc6fd3406": {
+  "effect": "villain_ecthis_5_3_2_withintheTower_missionVictory",
+  "path": "/outcomes[0]/script[25]",
+  "caption": "{mystic} looks up at the Mothman, stern. {hunter} stands at his side, thoughtful, and {warrior} looks away. {volunteer} frowns.",
+  "status": "draft"
+ },
+ "39d98635a894655c": {
+  "effect": "villain_ecthis_1_2_theRuin_introduction",
+  "path": "/targets[7]/promptScript[6]",
+  "caption": "{mystic} and {bookish} look at each other across the campfire. {mystic} seems uneasy, and {bookish} frowns, puzzled.",
+  "status": "draft"
+ }
+}

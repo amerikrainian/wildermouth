@@ -1,0 +1,368 @@
+{
+ "3078680d6bd23d80": {
+  "effect": "plot_villain_cvawn_2_1_timedEvent",
+  "path": "/targets[4]/promptScript[31]",
+  "caption": "Thuvayn and a small feathered Drauven, a bird on their shoulder, look across at another Drauven, who gazes back calmly.",
+  "status": "draft"
+ },
+ "06d28b5a86189e6f": {
+  "effect": "plot_villain_cvawn_2_1_timedEvent",
+  "path": "/outcomes[0]/then/outcomes[0]/script[8]",
+  "caption": "Pyarc stands alone by the lanterns, watching Vrsawl, who faces away at the edge of the scene with the bird on their shoulder.",
+  "status": "draft"
+ },
+ "6551efe0ce20c20d": {
+  "effect": "plot_villain_cvawn_0_0_intro_arrive",
+  "path": "/targets[10]/promptScript[6]",
+  "caption": "Night. A fox sits on a rock under a full moon, looking up at a bird flying past.",
+  "status": "draft"
+ },
+ "3e2eea51fc559acb": {
+  "effect": "plot_villain_cvawn_0_0_intro_arrive",
+  "path": "/targets[10]/promptScript[7]",
+  "caption": "The sky is paler now. The bird flies on over the treetops, and far off a lone figure crosses a hilltop.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the tiny figure is {mystic} in the data, but cannot be recognised"
+  }
+ },
+ "3800a96851a57e02": {
+  "effect": "plot_villain_cvawn_0_1_intro_arrive",
+  "path": "/outcomes[7]/script[0]",
+  "caption": "In a burning fairground arena, {hunter}, {hero3} and {mystic} scowl, braced to fight. {hero2} glances round, wide-eyed. Behind them, armed Drauven stand in silhouette among the flames.",
+  "status": "draft"
+ },
+ "f68914687643cd93": {
+  "effect": "plot_villain_cvawn_3_1a_omenVictory",
+  "path": "/outcomes[0]/script[17]/splitBranches[0][5]",
+  "caption": "Vrsawl stands alone in slanting shafts of light, gazing ahead in silence.",
+  "status": "draft"
+ },
+ "297dffa0b2e260d1": {
+  "effect": "plot_villain_cvawn_3_1a_omenVictory",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "Vrsawl, the bird at their shoulder, stands over the dragon egg in its nest and looks toward Pyarc, who is almost out of view.",
+  "status": "draft"
+ },
+ "5aa4fe37a99f9e1d": {
+  "effect": "plot_villain_cvawn_5_2a_keystone_victory",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][4]",
+  "caption": "Pyarc stares ahead in silence, stony-faced.",
+  "status": "draft"
+ },
+ "b8d6fea22784bffb": {
+  "effect": "plot_villain_cvawn_5_3_capstone_midMissionA",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "A Drauven in spiked armor glowers from beneath a huge, dark wing.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the dark shape overhead could be a wing or another part of the dragon"
+  }
+ },
+ "f7fed5a67cd6913d": {
+  "effect": "plot_villain_cvawn_5_3_capstone_midMissionA",
+  "path": "/outcomes[2]/script[1]",
+  "caption": "An enormous dragon roars, fangs bared, and rock bursts from the ground. {hero} gapes up at it, {hero2} and {hero3} grimace, and {hero4} and {hero5} stand farther back.",
+  "status": "draft"
+ },
+ "3ce210860c98a9c6": {
+  "effect": "plot_villain_cvawn_0_1_intro_victory",
+  "path": "/targets[16]/promptScript[4]/splitBranches[1][5]/splitBranches[0][0]",
+  "caption": "Among the pines, {hero2} looks back over their shoulder, brow raised in concern. A cow stands behind them.",
+  "status": "draft"
+ },
+ "6097f6fbabde6b2c": {
+  "effect": "plot_villain_cvawn_0_1_intro_victory",
+  "path": "/targets[16]/promptScript[4]/splitBranches[1][5]/splitBranches[1][0]",
+  "caption": "Among the pines, {hero2} looks ahead, brow raised in concern. A cow stands behind them.",
+  "status": "draft"
+ },
+ "b0035b57d319721d": {
+  "effect": "plot_villain_cvawn_0_1_intro_victory",
+  "path": "/targets[16]/promptScript[22]",
+  "caption": "Over the steaming cookpot, {hunter} and {hero2} frown across at {hero3}, who gives them a doubtful look back. {mystic} glances at {hero3} too, book in hand.",
+  "status": "draft"
+ },
+ "bd6c177d0144085d": {
+  "effect": "plot_villain_cvawn_1_1a_victory",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "In an open field, {hero2} and {hero3} scowl in opposite directions.",
+  "status": "draft"
+ },
+ "c2a64b99977d423e": {
+  "effect": "plot_villain_cvawn_1_1b_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Around the campfire at night, {hero3} and {mystic} look at each other uneasily. {hero2} and {hunter} frown toward {hero3}.",
+  "status": "draft"
+ },
+ "39150bf7b7029c88": {
+  "effect": "plot_villain_cvawn_1_1c_victory",
+  "path": "/targets[16]/promptScript[2]",
+  "caption": "{hero2}, {hunter} and {mystic} all frown toward {hero3}, who glowers back.",
+  "status": "draft"
+ },
+ "0a8f906ac8a408bd": {
+  "effect": "plot_villain_cvawn_1_1c_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[3]",
+  "caption": "Vrsawl stares, tight-lipped, at the big Drauven with the sword.",
+  "status": "draft"
+ },
+ "fc9f33cb6dd32009": {
+  "effect": "plot_villain_cvawn_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Pale light falls on a stream winding between the hills.",
+  "status": "draft"
+ },
+ "4481e6f44216312e": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][0]",
+  "caption": "Only a puff of dust and a few drifting feathers are left where Vrsawl's bird sat. {hunter} looks away from it, scowling, {mystic} glares the same way, and {hook} stares after the bird.",
+  "status": "draft"
+ },
+ "ceb606c34dbef6bc": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][0]",
+  "caption": "Only a puff of dust and a few drifting feathers are left where Vrsawl's bird sat. {hunter} looks away from it, wide-eyed, {mystic} glares the same way, and {hook} stares after the bird.",
+  "status": "draft"
+ },
+ "d6be363b2d24d26a": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "A big Drauven slumps low against a blood-smeared wall, teeth clenched. A huge sword stands out of reach.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "slumped or just low in the frame"
+  }
+ },
+ "ca326b0431151ae5": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "In a candlelit cave, a dragon hatchling lifts its head toward two Drauven, who gaze back at it over a heap of bones and offerings.",
+  "status": "draft"
+ },
+ "11552571d8514d5d": {
+  "effect": "plot_villain_cvawn_4_1_omen",
+  "path": "/targets[8]/promptScript[4]",
+  "caption": "Pyarc looks ahead in silence, stern.",
+  "status": "draft"
+ },
+ "2b7865afcffa0609": {
+  "effect": "plot_villain_cvawn_4_1_omen",
+  "path": "/targets[8]/promptScript[5]",
+  "caption": "Cvawn, the dragon, towers beside Pyarc. Neither looks at the other.",
+  "status": "draft"
+ },
+ "434f84c41a9201ba": {
+  "effect": "plot_villain_cvawn_4_1_omen",
+  "path": "/outcomes[1]/then/outcomes[0]/script[1]",
+  "caption": "By firelight, Vrsawl and Pyarc look toward Cvawn, whose huge head looms beside them, unsmiling.",
+  "status": "draft"
+ },
+ "0f37e0aaa9b20684": {
+  "effect": "plot_villain_cvawn_4_2_capstone_midMission",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "Everything goes black.",
+  "status": "draft"
+ },
+ "07dbc5715bd04ae3": {
+  "effect": "plot_villain_cvawn_4_2_capstone_midMission",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Treasure chests stand heaped among scrolls and cloth in a canyon. A robed Drauven is just in view beside them.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "only the shoulder and arm of the Drauven show"
+  }
+ },
+ "6a346bc742b60983": {
+  "effect": "plot_villain_cvawn_4_2_capstone_midMission",
+  "path": "/outcomes[1]/script[1]",
+  "caption": "The robed Drauven's hand blazes with magic, their beak open in a snarl. Beyond the glare, {hero3} and {hero2} glower, braced to fight.",
+  "status": "draft"
+ },
+ "9bcd71918c236a69": {
+  "effect": "plot_villain_cvawn_4_2_capstone_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Cvawn stands alone on a clifftop, head low and wings raised. Below lie boulders and the wreck of a Drauven totem.",
+  "status": "draft"
+ },
+ "fd7caa7115b8a602": {
+  "effect": "plot_villain_cvawn_5_1_omen",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "Elsewhere, a volcano looms against a fiery orange sky.",
+  "status": "draft"
+ },
+ "83ce6b73478b5751": {
+  "effect": "plot_villain_cvawn_5_3_capstone_arrive",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "Pyarc stares back, grim, at Cvawn, whose dark muzzle hangs huge in the foreground.",
+  "status": "draft"
+ },
+ "62cd2c3a211b6e2a": {
+  "effect": "villain_cvawn_wrapupFinal",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Morning at a fairground. A patchwork wooden dragon stands among the tents, jaws open, and in the sky behind it hangs the faint shape of a real dragon, wings spread.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "the faint dragon in the sky could be a spirit, a memory or a living dragon"
+  }
+ },
+ "079dcb1a12501f48": {
+  "effect": "plot_villain_cvawn_5_2a_keystone_arrive",
+  "path": "/outcomes[0]/script[31]",
+  "caption": "{hero} glowers at the floor, turned away from the others and the great vessel. {hero2} watches {hero} quietly. {hero5} frowns their way.",
+  "status": "draft"
+ },
+ "0ffaafd8ca57a90e": {
+  "effect": "plot_villain_cvawn_5_2a_keystone_victory",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]",
+  "caption": "In a torchlit stone hall hung with banners, {hero2} frowns back at {hero}. {hero4} scowls off into the dark ahead. {hero3} glares back the other way.",
+  "status": "draft"
+ },
+ "d149cb77df8e2b59": {
+  "effect": "plot_villain_cvawn_5_2a_keystone_victory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hero} stands by the great vessel, the spear still upright in it, and faces {hero2}. {hero3} watches, wide-eyed.",
+  "status": "draft"
+ },
+ "e4ede7cbc34cd11d": {
+  "effect": "plot_villain_cvawn_5_2a_keystone_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{hero} looks gravely across the chamber at the others. {hero2} answers with a small smile. {hero3} gazes back intently.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "{hero3}'s lowered brows could be read as a glare; the label is default"
+  }
+ },
+ "e73abb4b0963b4ce": {
+  "effect": "plot_villain_cvawn_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][5]",
+  "caption": "{child} gives {mystic} a hard look, and {mystic} frowns back. {hunter} eyes them warily. {hero2} watches from the far side of the glowing shrine.",
+  "status": "draft"
+ },
+ "cdedbb3397ca576b": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[0][8]/splitBranches[0][4]",
+  "caption": "{mystic}, {child} and {hunter} look grimly down the table at {hero2}, who frowns back.",
+  "status": "draft"
+ },
+ "b136b14e0c4716dd": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[0][8]/splitBranches[0][9]",
+  "caption": "By the fire, {hero2} and {mystic} exchange a grim look.",
+  "status": "draft"
+ },
+ "75ca6b63d356b947": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[0][8]/splitBranches[1][0]/splitBranches[1][5]",
+  "caption": "{mystic}, {child} and {hunter} look grimly down the table at {hero2}, who frowns back.",
+  "status": "draft"
+ },
+ "7a5ccf3b931c2308": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[1][5]/splitBranches[0][3]",
+  "caption": "{hunter} and {mystic} trade a grim look across the table, and {hero2} frowns. {hero3} glances at {hero2}, wide-eyed.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "{hunter} may be looking past {mystic} at {hero2}"
+  }
+ },
+ "e2bd7c04d23eac32": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[1][5]/splitBranches[0][8]",
+  "caption": "By the fire, {hero2} and {mystic} exchange a grim look.",
+  "status": "draft"
+ },
+ "9ac36b343d22389d": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[1][5]/splitBranches[1][0]/splitBranches[1][4]",
+  "caption": "{hunter} and {mystic} trade a grim look across the table, and {hero2} frowns. {hero3} glances at {hero2}, wide-eyed.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "{hunter} may be looking past {mystic} at {hero2}"
+  }
+ },
+ "2a243aef45721d1b": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]/splitBranches[1][5]/splitBranches[1][0]/splitBranches[1][9]",
+  "caption": "By the fire, {hero2} and {mystic} exchange a grim look. {npc3} watches uneasily.",
+  "status": "draft"
+ },
+ "5890e9e8e238f2b1": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[0][2]",
+  "caption": "By the fire, {npc3} and {hero2} look grimly at {hero3}, who frowns back.",
+  "status": "draft"
+ },
+ "901f80e13b8f240d": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[0][4]",
+  "caption": "{volunteer} and {hunter} look grimly down the table at {hero2}, who frowns back. {hero3} glances at {hero2}, wide-eyed.",
+  "status": "draft"
+ },
+ "c438114d9eac76cf": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[0][9]",
+  "caption": "By the fire, {hero2} and {volunteer} exchange a grim look. {npc3} watches uneasily.",
+  "status": "draft"
+ },
+ "2ecb54d48c5bddd3": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[1][0]/splitBranches[0][1]",
+  "caption": "By the fire, {lover} and {hero3} listen with hard, grim faces.",
+  "status": "draft"
+ },
+ "1053162404089f6b": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[1][0]/splitBranches[1][1]",
+  "caption": "By the fire, {hero2} and {hero3} listen with hard, grim faces.",
+  "status": "draft"
+ },
+ "c0aa6c059f4860f4": {
+  "effect": "plot_villain_cvawn_2_1_omen",
+  "path": "/outcomes[0]/script[5]/splitBranches[1][5]/splitBranches[1][0]/splitBranches[1][8]",
+  "caption": "By the fire, {hero2} and {volunteer} exchange a grim look.",
+  "status": "draft"
+ },
+ "76ab340acb232260": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "In the misty ruins, the black outline of a huge sword looms close. {hunter} glares toward it, and {mystic} snarls in fury. {hook} shrinks behind a rock, terrified. A crested bird perches nearby.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "a second black shape at the right edge could be a rock or part of the sword's owner"
+  }
+ },
+ "c05b91e994dd2be6": {
+  "effect": "plot_villain_cvawn_3_2_capstone_victory",
+  "path": "/outcomes[0]/script[22]/splitBranches[1][0]",
+  "caption": "In the dark, {hero2} gazes calmly at something out of view. {hero3} looks the same way, scowling.",
+  "status": "draft"
+ },
+ "4aba6536bf6d6a28": {
+  "effect": "plot_villain_cvawn_4_2_capstone_victory",
+  "path": "/outcomes[0]/script[17]",
+  "caption": "{hero} stares down at the rubble, brow heavy. Flies hang in the air over the rocks.",
+  "status": "draft"
+ },
+ "69442d32d129c750": {
+  "effect": "plot_villain_cvawn_5_1_omen",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "{hero2} looks up at the others, troubled. {hero4} wears a fierce half-smile. {hero5} looks worried.",
+  "status": "draft"
+ },
+ "ec951a5eb893f6f5": {
+  "effect": "plot_villain_cvawn_5_3_capstone_victory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "The heroes cross the volcano's dark ridge, the dead dragon's great wings looming behind them. {hero} is grim. {hero2} trudges ahead, weary. {hero3} glances back.",
+  "status": "draft"
+ }
+}
