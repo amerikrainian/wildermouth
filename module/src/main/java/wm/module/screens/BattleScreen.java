@@ -310,6 +310,12 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         public List<String> kinds(String category, Board.Spot at) {
             return Board.of(mission()).kinds(Board.Interest.valueOf(category), at);
         }
+
+        @Override
+        public List<String> names(String category, Board.Spot at) {
+            Entity hero = category.equals(Board.Interest.heroes.name()) ? Board.of(mission()).unit(at.x, at.y) : null;
+            return hero == null ? kinds(category, at) : Arrays.asList(Units.name(mission(), hero));
+        }
     };
     private final Scanner<Board.Spot> points;
 

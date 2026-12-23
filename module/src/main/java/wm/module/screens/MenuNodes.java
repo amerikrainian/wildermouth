@@ -46,6 +46,14 @@ final class MenuNodes {
         add(id, vt);
     }
 
+    void field(ControlId id, String label, com.badlogic.gdx.scenes.scene2d.ui.TextField f) {
+        NodeVtable vt = new NodeVtable();
+        Supplier<String> value = ActorNodes.field(vt, f);
+        vt.announcements = Arrays.asList(NodeAnnouncement.kinded(text(label), AnnouncementKinds.LABEL),
+                NodeAnnouncement.kinded(value, AnnouncementKinds.VALUE));
+        add(id, vt);
+    }
+
     void add(ControlId id, NodeVtable vt) {
         vt.onSecondary = back;
         b.addItem(id, vt);

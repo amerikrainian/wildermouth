@@ -459,6 +459,9 @@ public final class Actors {
 
     /** The text field taking the keyboard, or null. */
     public static TextField focusedField() {
+        if (MenuField.focused() != null) {
+            return MenuField.focused();
+        }
         LegacyViewDependencies d = Game.root();
         if (d == null || d.popUpManager == null) {
             return null;

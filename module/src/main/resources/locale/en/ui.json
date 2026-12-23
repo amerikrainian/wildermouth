@@ -715,5 +715,10 @@
   "lists.deleted": "{list} deleted",
   "lists.reset": "Reset quick lists",
   "lists.reset_ask": "Put the quick lists and their keys back to the defaults?",
-  "lists.reset_done": "quick lists reset"
+  "lists.reset_done": "quick lists reset",
+  "lists.name": "Name",
+  "lists.words": "Keywords",
+  "lists.add_word": "Add a keyword, Enter adds it",
+  "lists.word_added": "{word} added",
+  "lists.word_there": "{word} is there already"
 }

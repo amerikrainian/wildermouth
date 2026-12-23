@@ -146,6 +146,16 @@ public abstract class Scanner<P> {
                     out.addAll(source.points(category));
                 }
             }
+            for (String category : list.words().isEmpty() ? Collections.<String>emptyList() : known) {
+                for (P point : source.points(category)) {
+                    for (String name : out.contains(point) ? Collections.<String>emptyList()
+                            : source.names(category, point)) {
+                        if (list.wants(name)) {
+                            out.add(point);
+                        }
+                    }
+                }
+            }
         }
         return new ArrayList<P>(out);
     }

@@ -33,6 +33,11 @@ public final class PointCycle<P> {
         default List<String> kinds(String category, P point) {
             return Collections.emptyList();
         }
+
+        /** Every name a point of a category goes by, for a keyword to find it. */
+        default List<String> names(String category, P point) {
+            return kinds(category, point);
+        }
     }
 
     private final Source<P> source;

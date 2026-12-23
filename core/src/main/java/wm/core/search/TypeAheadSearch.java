@@ -219,6 +219,13 @@ public final class TypeAheadSearch {
         return s.substring(0, end);
     }
 
+    /** Whether a name answers to what is typed by its words: "old wa" is Old Stone Wall, "all" is not. */
+    public static boolean matchesWords(String name, String typed) {
+        String wanted = typed.trim().toLowerCase();
+        int tier = wanted.isEmpty() ? -1 : matchTier(name.toLowerCase(), wanted, new int[1]);
+        return tier >= 0 && tier != 4;
+    }
+
     /**
      * Match tier for a prefix against a name (both lowercase), or -1. 0 =
      * start whole word, 1 = start prefix, 2 = mid whole word, 3 = mid word

@@ -520,6 +520,12 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         public boolean ordered(String category) {
             return Lands.Interest.incursions.name().equals(category);
         }
+
+        /** By all that is said of it: its name, its sites, its foes and heroes, what it is like. */
+        @Override
+        public List<String> names(String category, EID land) {
+            return Arrays.asList(Lands.line(campaign(), land));
+        }
     };
     private final Scanner<EID> points;
     // The land a point key came to, read with where it lies from where the player set out.

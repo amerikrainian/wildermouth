@@ -682,7 +682,7 @@ final class ActorNodes {
         return f.isPasswordMode() ? f.getText().replaceAll("(?s).", "*") : f.getText();
     }
 
-    private static Supplier<String> field(NodeVtable vt, final TextField f) {
+    static Supplier<String> field(NodeVtable vt, final TextField f) {
         vt.controlType = ControlTypes.TEXT_FIELD;
         vt.textField = new wm.core.text.TextField() {
             @Override

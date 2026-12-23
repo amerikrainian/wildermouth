@@ -59,4 +59,25 @@ class QuickListsTest {
         again.load(lists.save());
         assertTrue(again.all().isEmpty());
     }
+
+    @Test
+    void namesAndKeywordsComeBackWhateverIsTyped() {
+        QuickLists lists = new QuickLists(DEFAULTS);
+        QuickLists.Entry mine = lists.add();
+        lists.rename(mine, " A; b=c, d+e % \u00e9 ");
+        assertTrue(lists.addWord(mine, "stone lamp, lit"));
+        assertTrue(lists.addWord(mine, " Barrel "));
+        assertFalse(lists.addWord(mine, "barrel"));
+        assertFalse(lists.addWord(mine, "  "));
+
+        QuickLists again = new QuickLists(DEFAULTS);
+        again.load(lists.save());
+        QuickLists.Entry back = again.find(mine.id);
+        assertEquals("A; b=c, d+e % \u00e9", back.name());
+        assertEquals(java.util.Arrays.asList("stone lamp, lit", "Barrel"), back.words());
+        assertTrue(back.wants("Old Barrel"));
+        assertFalse(back.wants("Lamp"));
+        again.removeWord(back, "Barrel");
+        assertFalse(back.wants("Old Barrel"));
+    }
 }

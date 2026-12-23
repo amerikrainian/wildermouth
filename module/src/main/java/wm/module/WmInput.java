@@ -14,6 +14,7 @@ import wm.core.text.TextEcho;
 import wm.core.text.CaretMove;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.KeysScreen;
+import wm.module.screens.MenuField;
 
 /**
  * The mod's InputProcessor, kept at the HEAD of the game's InputMultiplexer
@@ -90,8 +91,12 @@ final class WmInput implements InputProcessor {
         // everything else is the field's.
         boolean leaves = keycode == 19 || keycode == 20 || keycode == 61 || keycode == 111;
         if (focusedField() != null && nav.focusedTextField()) {
+            boolean own = MenuField.owns(focusedField());
             if (keycode == 66 || keycode == 160) {
-                return false; // the game's: many dialogs confirm on it
+                if (own) {
+                    MenuField.enter(focusedField());
+                }
+                return own; // else the game's: many dialogs confirm on it
             }
             if (!leaves) {
                 nav.caretKey(caretMove(keycode, ctrl));
@@ -99,7 +104,10 @@ final class WmInput implements InputProcessor {
                     toNextWord((TextField) focusedField(), shift);
                     return true;
                 }
-                return false;
+                if (own) {
+                    MenuField.keyDown(keycode);
+                }
+                return own;
             }
         }
         // Where the screen has type-ahead a letter is the search's while there is one, then its own action's, then
@@ -219,6 +227,10 @@ final class WmInput implements InputProcessor {
         Object field = focusedField();
         if (field != null && nav.focusedTextField()) {
             // Typed into the field, unless the press that opened it typed it.
+            if (field == fieldAtPress && MenuField.owns(focusedField())) {
+                MenuField.keyTyped(character);
+                return true;
+            }
             return field != fieldAtPress;
         }
         if (screens.holding()) {
@@ -236,6 +248,9 @@ final class WmInput implements InputProcessor {
     public boolean keyUp(int keycode) {
         if (keycode == taken) {
             taken = -1;
+        }
+        if (MenuField.owns(focusedField())) {
+            MenuField.keyUp(keycode); // else a held arrow goes on
         }
         return false;
     }

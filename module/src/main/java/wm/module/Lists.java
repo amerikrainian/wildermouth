@@ -88,8 +88,13 @@ public final class Lists {
 
     // ---- names ----
 
-    /** By what it holds, where the player is or, in the menus, anywhere: "Goals, Doors", "Goals, Rewards and 3 more". */
+    /**
+     * The name the player gave it, else what it holds, where the player is or, in the menus, anywhere: "Goals, Doors", "Goals, Rewards and 3 more".
+     */
     public String name(QuickLists.Entry e) {
+        if (!e.name().isEmpty()) {
+            return e.name();
+        }
         Object screen = nav.screen();
         Set<String> names = new LinkedHashSet<String>();
         for (String place : Arrays.asList(MISSION, MAP)) {
@@ -100,6 +105,7 @@ public final class Lists {
                 }
             }
         }
+        names.addAll(e.words());
         return names.isEmpty() ? Loc.get("ui", "lists.empty") : shortened(names);
     }
 
@@ -135,6 +141,23 @@ public final class Lists {
 
     public void toggle(QuickLists.Entry e, String place, String category) {
         lists.toggle(e, place, category);
+        save();
+    }
+
+    public void rename(QuickLists.Entry e, String name) {
+        lists.rename(e, name);
+        save();
+    }
+
+    /** False: it is blank, or the list has it. */
+    public boolean addWord(QuickLists.Entry e, String word) {
+        boolean added = lists.addWord(e, word);
+        save();
+        return added;
+    }
+
+    public void removeWord(QuickLists.Entry e, String word) {
+        lists.removeWord(e, word);
         save();
     }
 

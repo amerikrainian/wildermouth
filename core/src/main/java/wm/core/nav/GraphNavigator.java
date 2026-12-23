@@ -344,6 +344,11 @@ public final class GraphNavigator {
         caretMove = move;
     }
 
+    /** The focused field's text was changed for the player, not by them: what it holds now is taken in unsaid. */
+    public void settleField() {
+        textEcho.reset();
+    }
+
     private void watchText(GraphNode node) {
         CaretMove move = caretMove;
         caretMove = CaretMove.NONE;

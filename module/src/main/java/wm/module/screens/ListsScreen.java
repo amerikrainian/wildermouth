@@ -1,6 +1,9 @@
 package wm.module.screens;
 
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 
 import wm.contracts.HostServices;
 import wm.core.graph.CompositeKey;
@@ -15,8 +18,9 @@ import wm.module.Lists;
 
 /**
  * The quick lists, to change: each with its keys, and on a page of its own the
- * keys and the categories it holds in a mission and on the map. Escape or
- * Backspace goes back a page.
+ * name, the keys, the categories it holds in a mission and on the map, and the
+ * keywords that bring in whatever has such a name. Escape or Backspace goes
+ * back a page.
  */
 public final class ListsScreen extends AccessScreen {
     private final HostServices host;
@@ -26,6 +30,8 @@ public final class ListsScreen extends AccessScreen {
 
     private boolean open;
     private QuickLists.Entry list; // null: all of them
+    private TextField name;
+    private TextField word;
 
     public ListsScreen(HostServices host, GraphNavigator nav, KeysScreen keys, Lists lists) {
         this.host = host;
@@ -76,8 +82,13 @@ public final class ListsScreen extends AccessScreen {
             return;
         }
         QuickLists.Entry left = list;
-        list = null;
+        leave();
         nav.focusNode(listId(left), true, true);
+    }
+
+    private void leave() {
+        list = null;
+        MenuField.clear();
     }
 
     private static ControlId listId(QuickLists.Entry e) {
@@ -141,12 +152,40 @@ public final class ListsScreen extends AccessScreen {
         }
     }
 
-    private void show(QuickLists.Entry e) {
+    private void show(final QuickLists.Entry e) {
         list = e;
-        nav.focusNode(id("key", 1), true, true);
+        name = MenuField.make(e.name(), new Consumer<String>() {
+            @Override
+            public void accept(String typed) {
+                lists.rename(e, typed);
+            }
+        }, null);
+        word = MenuField.make("", new Consumer<String>() {
+            @Override
+            public void accept(String typed) {
+            }
+        }, new Runnable() {
+            @Override
+            public void run() {
+                addWord();
+            }
+        });
+        nav.focusNode(id("name"), true, true);
+    }
+
+    private void addWord() {
+        String typed = word.getText().trim();
+        if (typed.isEmpty()) {
+            return;
+        }
+        boolean added = lists.addWord(list, typed);
+        word.setText("");
+        nav.settleField();
+        host.speech().speak(Loc.get("ui", added ? "lists.word_added" : "lists.word_there", "word", typed), true);
     }
 
     private void page(GraphBuilder b, MenuNodes menu) {
+        menu.field(id("name"), Loc.get("ui", "lists.name"), name);
         for (final int step : new int[] {1, -1}) {
             final InputAction action = lists.action(list, step);
             menu.button(id("key", step), Loc.get("ui", step > 0 ? "lists.key_next" : "lists.key_prev", "keys",
@@ -174,13 +213,26 @@ public final class ListsScreen extends AccessScreen {
             }
             b.popContext();
         }
+        b.pushContext(Loc.get("ui", "lists.words"));
+        for (final String has : list.words()) {
+            menu.button(id("word", has), Loc.get("ui", "keys.remove", "key", has), new Runnable() {
+                @Override
+                public void run() {
+                    lists.removeWord(list, has);
+                    host.speech().speak(Loc.get("ui", "keys.removed", "key", has), true);
+                    nav.focusNode(id("word"), true);
+                }
+            });
+        }
+        menu.field(id("word"), Loc.get("ui", "lists.add_word"), word);
+        b.popContext();
         menu.button(id("delete"), Loc.get("ui", "lists.delete"), new Runnable() {
             @Override
             public void run() {
-                String name = lists.name(list);
+                String gone = lists.name(list);
                 lists.delete(list);
-                list = null;
-                host.speech().speak(Loc.get("ui", "lists.deleted", "list", name), true);
+                leave();
+                host.speech().speak(Loc.get("ui", "lists.deleted", "list", gone), true);
                 nav.focusNode(id("add"), true);
             }
         });

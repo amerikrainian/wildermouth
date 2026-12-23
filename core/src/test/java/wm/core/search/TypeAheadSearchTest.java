@@ -114,4 +114,12 @@ class TypeAheadSearchTest {
         assertEquals("", s.buffer());
         assertEquals(0, s.resultCount());
     }
+
+    @Test
+    void wordsMatchFromTheirStartOnly() {
+        org.junit.jupiter.api.Assertions.assertTrue(TypeAheadSearch.matchesWords("Old Stone Wall", "stone"));
+        org.junit.jupiter.api.Assertions.assertTrue(TypeAheadSearch.matchesWords("Old Stone Wall", " Old wa "));
+        org.junit.jupiter.api.Assertions.assertFalse(TypeAheadSearch.matchesWords("Old Stone Wall", "all"));
+        org.junit.jupiter.api.Assertions.assertFalse(TypeAheadSearch.matchesWords("Old Stone Wall", " "));
+    }
 }
