@@ -1,0 +1,2180 @@
+{
+ "21ee42fe7b963c1f": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/targets[13]/promptScript[14]",
+  "caption": "{hero} stands before the open Umbral Door, {hero:face}, looking toward Elthiar, a small, faint figure in its light.",
+  "status": "draft"
+ },
+ "bbb03501747816dc": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/targets[13]/promptScript[22]",
+  "caption": "{hero2} stands with the door's light behind them, looking off to one side, {hero2:face}.",
+  "status": "draft"
+ },
+ "56c0c6969194b541": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/targets[13]/promptScript[30]",
+  "caption": "{hero2} looks toward the dark cave mouth. Arnon and Velda are gone.",
+  "status": "draft"
+ },
+ "3238bb75d5e73b43": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/targets[13]/promptScript[37]",
+  "caption": "Elthiar waits with folded arms, her eyes on {hero}, who looks back at her, {hero:face}.",
+  "status": "draft"
+ },
+ "b1737621ef1ef1e6": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[14]",
+  "caption": "{hero} faces Elthiar, who stands in the light of the doorway. {hero2} glances back uneasily. On both sides, Gworls raise their clawed hands.",
+  "status": "draft"
+ },
+ "428393da3a732dfc": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[18]",
+  "caption": "Elthiar and {hero} are fading into the light. {hero2} lingers behind, looking after them with a worried face.",
+  "status": "draft"
+ },
+ "e27b3e280c2899be": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[19]",
+  "caption": "{hero2} sets their jaw and leans into the light, following the fading shapes of {hero} and Elthiar.",
+  "status": "draft"
+ },
+ "265113e140c7965d": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[22]",
+  "caption": "The Umbral Door is shut again. The cavern is dim and empty, with only the red gem in the door and a few fires still glowing.",
+  "status": "draft"
+ },
+ "316db1d22c5c9aec": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[23]",
+  "caption": "The cavern fades almost to black. The red gem still glows.",
+  "status": "draft"
+ },
+ "fb01942567d506cb": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[24]",
+  "caption": "{hero2} scowls toward Elthiar, who stands in the light of the doorway. {hero} glances back uneasily. On both sides, Gworls raise their clawed hands.",
+  "status": "draft"
+ },
+ "78248dc148c0af65": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[28]",
+  "caption": "Elthiar and {hero2} are fading into the light. {hero} lingers behind, looking after them.",
+  "status": "draft"
+ },
+ "0bc6d120dfa4506b": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[29]",
+  "caption": "{hero} sets their jaw and leans into the light, following the fading shapes of {hero2} and Elthiar.",
+  "status": "draft"
+ },
+ "c7d1bd3f212ae945": {
+  "effect": "plot_villain_glyffrix_0_1_intro_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[33]",
+  "caption": "The cavern fades almost to black. The red gem still glows.",
+  "status": "draft"
+ },
+ "acc7c17cba0df30b": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "Deep underground, {hero2} stands in the mouth of a dark cave, looking about. Something with claws waits at the edge of view.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the clawed thing is probably a Gworl, not yet named"
+  }
+ },
+ "a2de2f575bbc9453": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hero2} comes into clearer view, gazing upward. On their other side, a clawed hand holds up a curved blade.",
+  "status": "draft"
+ },
+ "997f3bc2784056ea": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hero} stands in the cave mouth, gaping up at the cavern.",
+  "status": "draft"
+ },
+ "bebc7f06dec35823": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "{hero2} and {hero} watch from among the rocks. {hero2} looks unsure.",
+  "status": "draft"
+ },
+ "5b3fce3801b6f370": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[36]",
+  "caption": "{hero} looks away, off to one side, {hero:face}.",
+  "status": "draft"
+ },
+ "73ab1ab0579b3878": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[46]",
+  "caption": "{hero2} tilts their head and gazes upward, puzzled.",
+  "status": "draft"
+ },
+ "51d2993337df0802": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[67]",
+  "caption": "{hero2} frowns down at the invitation. {hero} looks across at {hero2}.",
+  "status": "draft"
+ },
+ "8c6d01ca54c23e96": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[69]",
+  "caption": "The Umbral Door towers in the cavern between two banners, shut tight, a red gem glowing at its heart. {hero} and {hero2} stand before it, with Arnon, Velda and a Gworl close by.",
+  "status": "draft"
+ },
+ "bf0f3eb75be8ab30": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[105]/splitBranches[0][0]",
+  "caption": "A little creature of blue crystal starts in surprise. It stands at {subPlot}'s feet.",
+  "status": "draft"
+ },
+ "9cbba23fe0ef1f68": {
+  "effect": "plot_villain_glyffrix_0_1_intro_arrive",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "A hooded figure appears in a great doorway filled with light. {hero} and {hero2} stand before it, and two Deepists watch from either side.",
+  "status": "draft"
+ },
+ "b2c1c27cd277f61c": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[7]",
+  "caption": "{hero2} stands in pale mist, looking back over their shoulder.",
+  "status": "draft"
+ },
+ "41660d7284fdc781": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[0][6]",
+  "caption": "Elthiar stands with folded arms and a faint smile. Behind her, {hero2} eyes her doubtfully.",
+  "status": "draft"
+ },
+ "56f2c74390e93bf1": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[0][7]",
+  "caption": "{hero2} has gone past Elthiar into the dark, and looks back at her warily. Her smile is gone.",
+  "status": "draft"
+ },
+ "79b621fec10db8f6": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[1][2]",
+  "caption": "Across a brazier of green fire, {hero2} looks at {hero}. {hero} looks back at them, {hero:face}.",
+  "status": "draft"
+ },
+ "3a8b795e12ed8e3b": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[1][7]",
+  "caption": "{hero} hangs back by the bright doorway, scowling off to one side. Elthiar waits with folded arms as {hero2} walks on ahead.",
+  "status": "draft"
+ },
+ "06e462956a86e977": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[1][12]",
+  "caption": "{hero} has gone past Elthiar into the dark, looking ahead, {hero:face}. She watches them go.",
+  "status": "draft"
+ },
+ "da5f9cbdb7266b8f": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[11]/splitBranches[1][13]",
+  "caption": "Left behind, Elthiar looks back the other way with a faint smile.",
+  "status": "draft"
+ },
+ "0e77d2cb6df54936": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[12]/splitBranches[0][0]",
+  "caption": "Elthiar stands alone near the light of the doorway, arms at her sides, still smiling faintly.",
+  "status": "draft"
+ },
+ "b1941a0b0aca4d3a": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[12]/splitBranches[0][2]",
+  "caption": "Elthiar's smile is gone. She stands very still, frowning.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "frowning or only attentive"
+  }
+ },
+ "3ded41a261af49cf": {
+  "effect": "villain_glyffrix_0_1_intro_victoryTransition",
+  "path": "/targets[7]/promptScript[12]/splitBranches[0][5]",
+  "caption": "Elthiar folds her arms and lowers her eyes. The little creature of blue crystal peeks out from behind a rock.",
+  "status": "draft"
+ },
+ "6636db0b48bdff0f": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Elthiar frowns, looking out over a strange land of orange trees and pale cliffs. Enormous chains hang across the sky.",
+  "status": "draft"
+ },
+ "5450b7f7c1fd9799": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[24]",
+  "caption": "{hero} looks off to one side, {hero:face}, dark woods behind them.",
+  "status": "draft"
+ },
+ "fb908135d7a6ae93": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[41]/splitBranches[0][0]",
+  "caption": "Elthiar stands with folded arms by a tree that glows with crystals. The little blue crystal creature sits beneath it, facing her.",
+  "status": "draft"
+ },
+ "232008134b27e437": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[51]",
+  "caption": "{hero} and {hero2} look at each other across the glowing branches. {hero2} is frowning. {hero} looks {hero:face}.",
+  "status": "draft"
+ },
+ "55be8a782b92b19f": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[53]/splitBranches[0][4]",
+  "caption": "By a campfire, {hero2} scowls across the flames toward Elthiar, and {hero} gives {hero2} a worried look. Elthiar watches them both, arms folded.",
+  "status": "draft"
+ },
+ "85dc2ef37848726b": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[53]/splitBranches[1][3]",
+  "caption": "By a campfire, {hero} turns a worried look on Elthiar, who watches with folded arms. {hero2} looks at her too, straight-faced.",
+  "status": "draft"
+ },
+ "51688be02de4e448": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[62]",
+  "caption": "Elthiar jerks round in the darkness. Pale, curling webs show at its edge.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "small arc lines by her arm; a sudden turn or a gesture"
+  }
+ },
+ "0b3b163c504168fc": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[65]/splitBranches[0][5]",
+  "caption": "{hero2} frowns, looking hard at someone out of view.",
+  "status": "draft"
+ },
+ "90348c7a10a0d263": {
+  "effect": "villain_glyffrix_1_1_arrive",
+  "path": "/outcomes[0]/script[75]",
+  "caption": "In the darkness between {hero} and {hero2}, a vision burns: a wooden fort in flames, with Drauven at its gate. {hero} looks anxious, {hero2} grim.",
+  "status": "draft"
+ },
+ "3dd1b373df667fc2": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "In the wilds of Netherflare, {hero2} leans forward, {hero2:face}, looking down at someone out of view.",
+  "status": "draft"
+ },
+ "764642cb1c5a0642": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "A vast antlered dragon with burning eyes looms over a mountain, the sky red around it. Far below, near a Drauven gate, {npc3} reels back in terror.",
+  "status": "draft"
+ },
+ "e1742fd4fa1ea493": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[0][1]",
+  "caption": "{hero} stares off into the distance, their face blank.",
+  "status": "draft"
+ },
+ "8f983d2ba0d49248": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[0][18]",
+  "caption": "{hero2} looks back at {legend}, who meets their eyes with a grim face. {hero} is already walking ahead.",
+  "status": "draft"
+ },
+ "2460ba3c7c753a08": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[0][21]",
+  "caption": "{hero2} looks ahead, where the others have gone on.",
+  "status": "draft"
+ },
+ "e3defb64226f1441": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[1][10]",
+  "caption": "{hero} frowns at someone out of view.",
+  "status": "draft"
+ },
+ "a80b926f347a2a23": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[1][14]",
+  "caption": "{legend} waits by the campfire, looking up toward the others.",
+  "status": "draft"
+ },
+ "e60a8d21914e6ef0": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[1][19]",
+  "caption": "{hero} frowns at {legend}, who looks back at them over one shoulder.",
+  "status": "draft"
+ },
+ "6384fbc75d95da98": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[0]/script[50]/splitBranches[1][22]",
+  "caption": "{hero} stands alone, looking quietly after the others.",
+  "status": "draft"
+ },
+ "f2a3ed43d1ed9a04": {
+  "effect": "villain_glyffrix_1_1_victory",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "In a wooden fort lit by fire, {hero2} and {hero} gape up at the sky. {legend} stands by, grim. The black shape of a Drauven looms close at one side.",
+  "status": "draft"
+ },
+ "4ec640c2a80f5e0f": {
+  "effect": "villain_glyffrix_1_2_arrive",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "Elthiar stands with folded arms in a dim, murky land, staring ahead and saying nothing.",
+  "status": "draft"
+ },
+ "37c0af4030ed270e": {
+  "effect": "villain_glyffrix_1_2_arrive",
+  "path": "/outcomes[0]/script[22]/splitBranches[0][4]",
+  "caption": "{hero2} leans on a boulder, smiling up at the pale, ghostly steam that rises over it.",
+  "status": "draft"
+ },
+ "04632bed7bd6ea63": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "Elthiar stands with folded arms at the edge of a dark forest, silent.",
+  "status": "draft"
+ },
+ "383cfc45dcac2bdd": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[30]",
+  "caption": "Elthiar scowls, arms folded. Near her, spindly Thrixl legs stick out from behind a leafy mound.",
+  "status": "draft"
+ },
+ "2b8687a369f9e53a": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[0][28]",
+  "caption": "{hero2} looks gently toward someone out of view. {hero3} scowls the same way.",
+  "status": "draft"
+ },
+ "917efd8fb456b762": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[0][32]",
+  "caption": "In a stone hall, before an archway and a bowl of glowing light, {npc2} scowls at {npc}, who looks back nervously.",
+  "status": "draft"
+ },
+ "7eb23e9aa2705298": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[0][54]",
+  "caption": "{hero} stands in front of the archway, looking anxiously at someone out of view. {hero2} and {hero3} are behind, by the glowing bowl, looking the same way. {hero2} is frowning.",
+  "status": "draft"
+ },
+ "e863125b9bf25abb": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[0][59]",
+  "caption": "{hero3} stands under the archway, giving a doubtful, sidelong look.",
+  "status": "draft"
+ },
+ "55f189d88c1d9614": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][10]",
+  "caption": "In a misty hollow, {hero2} and {hero3} look at each other, thoughtful.",
+  "status": "draft"
+ },
+ "fe27b6c0fe8248f9": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][17]",
+  "caption": "On the dark hillside, {hero} looks with concern toward someone out of view. {hero3} looks the same way.",
+  "status": "draft"
+ },
+ "83288af27af20cb4": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][26]",
+  "caption": "The heroes make their way down through a dim cave, away from the daylight. {hero2} is in front, then {hero3}, then {hero}.",
+  "status": "draft"
+ },
+ "003769c6025e0d53": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][31]",
+  "caption": "Deeper in the cave, {hero2} has gone ahead into the dark. {hero} looks up and around.",
+  "status": "draft"
+ },
+ "d4a2c7ce0678e17b": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][39]",
+  "caption": "Past a moonlit pool, a door of bones and brass gears stands shut in a high stone wall: Morthagi work.",
+  "status": "draft"
+ },
+ "a043c5d3b146e246": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][42]",
+  "caption": "Light falls on {hero2}, who stands gazing into it. {hero} watches from the dark, uneasy. {hero3} is behind them.",
+  "status": "draft"
+ },
+ "a621cdfe563eff86": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][44]",
+  "caption": "The Morthagi door stands open, spilling green mist, and ghostly chains hang across it. {hero2} and {hero} have come out by the pool, looking around. {hero3} is still in the mist.",
+  "status": "draft"
+ },
+ "3528024a671e3714": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][50]",
+  "caption": "Hidden among the leaves, {npc4} leans forward with a delighted smile.",
+  "status": "draft"
+ },
+ "a9760514d7b0559a": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][61]",
+  "caption": "Among the leaves, {npc4} looks down at {npc3}, who scowls back.",
+  "status": "draft"
+ },
+ "d7f0e59b130f5dca": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[0]/script[32]/splitBranches[1][92]",
+  "caption": "The heroes are left alone on either side of the open Morthagi door. {hero} scowls into the green mist.",
+  "status": "draft"
+ },
+ "c2425d5318e12677": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[1]/then/outcomes[0]/script[0]",
+  "caption": "{hero}, {hero2} and {hero3} come through a stone archway out of a blaze of light. On one side {npc2} stands armed and scowling; on the other, {npc} gapes at them.",
+  "status": "draft"
+ },
+ "5a4018faa76bd9ab": {
+  "effect": "villain_glyffrix_1_3_arrive",
+  "path": "/outcomes[1]/otherwise/outcomes[0]/script[0]",
+  "caption": "By an open Morthagi door spilling green mist, {npc4} beams with delight, while {npc3} glowers. {hero} looks on, worried. {hero2} frowns. {hero3} watches from the far side of the door.",
+  "status": "draft"
+ },
+ "837cb9343c72ffa6": {
+  "effect": "villain_glyffrix_1_3_kyor_npcRetreat",
+  "path": "/outcomes[0]/outcomes[0]/script[0]/splitBranches[0][0]",
+  "caption": "In a dark stone chamber, beside a shrouded tomb, {hero} winces in pain.",
+  "status": "draft"
+ },
+ "a5c5416135a29dc7": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaA",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{target2} crouches by a glowing green Morthagi pillar, and glances aside at someone out of view.",
+  "status": "draft"
+ },
+ "25efe55f83f85386": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaA",
+  "path": "/outcomes[0]/script[30]",
+  "caption": "By a closed door, {target} glowers at {hero}, who looks back with concern.",
+  "status": "draft"
+ },
+ "4ce15fb050c7aa4e": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/targets[16]/promptScript[3]",
+  "caption": "{target2} looks up with a start beside a great lock built of gears and bones. {target} watches, wide-eyed.",
+  "status": "draft"
+ },
+ "8aa326f5a20fc21d": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[0]/then/outcomes[0]/script[2]",
+  "caption": "{hero} glances aside, brows raised in worry.",
+  "status": "draft"
+ },
+ "8ff0830d1bd9aee1": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[0]/then/outcomes[0]/script[12]",
+  "caption": "{hero} scowls at {target2}, who smiles faintly back.",
+  "status": "draft"
+ },
+ "bbac08c2101c9e35": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[0]/then/outcomes[0]/script[14]",
+  "caption": "{hero} turns away, scowling. {target2} watches from beside the pull-cord.",
+  "status": "draft"
+ },
+ "a8da9f09fa955fec": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[0]/then/outcomes[0]/script[23]",
+  "caption": "{target2} reels, dazed, as streaks of light and dark burst around them.",
+  "status": "draft"
+ },
+ "0c922f18b185433d": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[1]/then/outcomes[0]/script[4]",
+  "caption": "{target2} frowns, eyes narrowed, at someone out of view.",
+  "status": "draft"
+ },
+ "3650499f1158ea6d": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[1]/then/outcomes[0]/script[9]",
+  "caption": "{target2} and {target} share a look beside the lock. {hero} frowns at them both.",
+  "status": "draft"
+ },
+ "9cfc55dc0a85c065": {
+  "effect": "villain_glyffrix_1_3_midmission_pethozyaB",
+  "path": "/outcomes[1]/then/outcomes[0]/script[24]",
+  "caption": "{target} reels, dazed, as streaks of light and dark burst around them.",
+  "status": "draft"
+ },
+ "c067db5dff552aed": {
+  "effect": "villain_glyffrix_1_3_victory_kyorA",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "The heroes are suddenly in the open, among jagged rocks under a dark violet sky. {hero4} looks back at the others, uneasy.",
+  "status": "draft"
+ },
+ "bd04d99f116de32a": {
+  "effect": "villain_glyffrix_1_3_victory_kyorB",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "Alone in the dark, {npc} looks up, wide-eyed.",
+  "status": "draft"
+ },
+ "8fa5dc39700daae7": {
+  "effect": "villain_glyffrix_1_3_victory_kyorB",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{npc} looks the other way, searching the empty dark.",
+  "status": "draft"
+ },
+ "4e53dfefb8065655": {
+  "effect": "villain_glyffrix_1_3_victory_kyorB",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "{npc} gasps.",
+  "status": "draft"
+ },
+ "12a3172065649f9e": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "In a dark chamber, {hero4} bends to look, troubled, at a horned Morthagi lying still on the floor.",
+  "status": "draft"
+ },
+ "cbdc07d30ffba354": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "The heroes stand around Leegan's body in the dark chamber. {hero3}, {hero4} and {hero2} are grim-faced.",
+  "status": "draft"
+ },
+ "104c86e55ac387cb": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[35]",
+  "caption": "{hero4} looks down, troubled, at the great lock of gears and bones.",
+  "status": "draft"
+ },
+ "54ac3895c63b30b5": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[36]",
+  "caption": "{hero4} turns from the lock and stares off the other way.",
+  "status": "draft"
+ },
+ "26fd5be9e4d21927": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[37]",
+  "caption": "{npc} pops up beside the lock, grinning. Behind them, {hero4} gapes.",
+  "status": "draft"
+ },
+ "9b08bddec4982222": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[63]",
+  "caption": "{hero3} walks on ahead, frowning. {hero4} and {hero} look after them.",
+  "status": "draft"
+ },
+ "660c4d36b2534137": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaA",
+  "path": "/outcomes[0]/script[70]",
+  "caption": "{hero4} strides on past. {hero3} and {hero} look after them, uncertain.",
+  "status": "draft"
+ },
+ "5a1df0b28fd711b0": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{hero4} frowns into the dark of the chamber.",
+  "status": "draft"
+ },
+ "208612868b867a8f": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "The Morthagi lamp blazes to life, flooding the room with green light. {hero} stares up at it, and a ghostly violet chain hangs in the air.",
+  "status": "draft"
+ },
+ "fa9e07f3082ad61b": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "{hero} and {hero4} face each other by the glowing pool, {hero} looking uneasy. {hero2} watches grimly from behind.",
+  "status": "draft"
+ },
+ "26c8d0ec6d3f063d": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[40]",
+  "caption": "{hero4} faces {npc} across Leegan's body. {npc} looks back, uneasy.",
+  "status": "draft"
+ },
+ "f895ab8d4182d92b": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[56]",
+  "caption": "Around the violet flame, {hero} looks down, frowning. {hero2} and {hero3} are just as glum. {hero4} calmly watches {hero}.",
+  "status": "draft"
+ },
+ "61a8f31866b4e9d7": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[61]",
+  "caption": "{hero4} smiles at {hero}, who gives them a wary, sidelong look.",
+  "status": "draft"
+ },
+ "f9fcf0d7cb63f55e": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[69]",
+  "caption": "{hero} frowns after {hero3}, who has gone on ahead. {hero4} watches with a slight smile.",
+  "status": "draft"
+ },
+ "503669bfea77c469": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[73]",
+  "caption": "{hero} looks back at {hero4}, who calmly meets their eyes.",
+  "status": "draft"
+ },
+ "e2fbe1f74db90a10": {
+  "effect": "villain_glyffrix_1_3_victory_pethozyaB",
+  "path": "/outcomes[0]/script[76]",
+  "caption": "{hero4} walks on ahead, laughing. {hero} looks after them.",
+  "status": "draft"
+ },
+ "535abf7ad1a431a6": {
+  "effect": "villain_glyffrix_2_0_elthiarLike",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "The heroes march on past glowing pink and orange trees. {hero4} is near the front. {hero2} and {hero3} are farther back.",
+  "status": "draft"
+ },
+ "9fca9fefd9161104": {
+  "effect": "villain_glyffrix_2_0_elthiarLike",
+  "path": "/outcomes[0]/script[10]/splitBranches[0][0]",
+  "caption": "{hero} looks away, uncertain.",
+  "status": "draft"
+ },
+ "40a808564c16cac7": {
+  "effect": "villain_glyffrix_2_0_elthiarLike",
+  "path": "/outcomes[0]/script[10]/splitBranches[1][0]",
+  "caption": "{hero} looks away, {hero:face}.",
+  "status": "draft"
+ },
+ "0ffba0ef68e995c3": {
+  "effect": "villain_glyffrix_2_0_elthiarLike",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "In a green gloom, two long, thin Thrixl legs reach down. Elthiar stands at the edge, seen only in part.",
+  "status": "draft"
+ },
+ "79d4d864c0e17ab0": {
+  "effect": "villain_glyffrix_2_0_elthiarLike",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "Elthiar stands in the gloom, grave and still, her eyes blank and pale.",
+  "status": "draft"
+ },
+ "1271c9fec1d5d725": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/targets[9]/promptScript[1]/splitBranches[0][0]",
+  "caption": "{hero4} looks back over their shoulder, brows raised. Behind them, {hero3} scowls.",
+  "status": "draft"
+ },
+ "2b3c1b033bb07f99": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/targets[9]/promptScript[6]",
+  "caption": "By the campfire, before a great sealed door in the rock, {hero} scowls at the ground. {hero2} looks away toward the door.",
+  "status": "draft"
+ },
+ "d4172cb6042b986e": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[0]/then/outcomes[0]/script[1]",
+  "caption": "By the fire, {hero} and {hero2} look toward someone out of view. {hero} is sullen.",
+  "status": "draft"
+ },
+ "81602ad3099cc6f8": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[0]/then/outcomes[0]/script[4]/splitBranches[0][3]",
+  "caption": "By the fire, {hero} looks up and gapes at something out of view. {subPlot} and {hero3} stare the same way. The starguide, a little creature of blue crystal, sits beside them.",
+  "status": "draft"
+ },
+ "4d774c2de64f8a2c": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[0]/then/outcomes[0]/script[4]/splitBranches[1][2]",
+  "caption": "By the fire, {hero} looks up and gapes at something out of view. {hero2} and {hero3} stare the same way.",
+  "status": "draft"
+ },
+ "683ccb1f4a429eb1": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[0]/then/outcomes[0]/script[15]",
+  "caption": "{hero2} frowns doubtfully at {hero3} beside the dying fire. {hero3} frowns back.",
+  "status": "draft"
+ },
+ "489d8f036191c193": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[1]/splitBranches[0][0]",
+  "caption": "{hero2} scowls over the fire. Behind them sits the starguide, a little creature of blue crystal, looking puzzled.",
+  "status": "draft"
+ },
+ "c4c88bda3781b108": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[1]/splitBranches[1][0]",
+  "caption": "{subPlot} scowls over the fire.",
+  "status": "draft"
+ },
+ "67497b30fc514d10": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[7]",
+  "caption": "{hero} leans on a rock in the gloom, staring glumly at the ground.",
+  "status": "draft"
+ },
+ "8cc72eb9e16849bf": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[11]/splitBranches[0][3]",
+  "caption": "Elthiar stands there, hooded, arms folded, looking down.",
+  "status": "draft"
+ },
+ "3fa5c14ae25af4c5": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[11]/splitBranches[0][5]",
+  "caption": "{hero} looks up.",
+  "status": "draft"
+ },
+ "eff4bf98b3ff8acd": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[11]/splitBranches[0][6]",
+  "caption": "{hero} gapes at Elthiar, who stands over the starguide with her arms folded, looking back.",
+  "status": "draft"
+ },
+ "5546de329d6ee108": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[11]/splitBranches[1][2]",
+  "caption": "Elthiar stands there, hooded, gazing at someone out of view.",
+  "status": "draft"
+ },
+ "e5ba01f480bb8db0": {
+  "effect": "villain_glyffrix_2_0_notElthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[11]/splitBranches[1][3]",
+  "caption": "{hero} whips their head around to look.",
+  "status": "draft"
+ },
+ "0c37b412987af74a": {
+  "effect": "villain_glyffrix_2_1_crafting_elthiarLike",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "{hero3} and {subPlot} look gravely at each other across the campfire.",
+  "status": "draft"
+ },
+ "64414fae3f4c2ecb": {
+  "effect": "villain_glyffrix_2_1_crafting_elthiarLike",
+  "path": "/outcomes[0]/script[48]",
+  "caption": "By the campfire, {hero3} glowers. {hero2} looks at them, frowning, and {hero4} looks their way too.",
+  "status": "draft"
+ },
+ "b8cb2f156b37081a": {
+  "effect": "villain_glyffrix_2_1_crafting_elthiarLike",
+  "path": "/outcomes[0]/script[67]",
+  "caption": "{hero2} looks up at {hero4} with a doubtful frown. {hero4} looks {hero4:face}. Across the campfire, {hero} watches them.",
+  "status": "draft"
+ },
+ "bf0373ca63d05128": {
+  "effect": "villain_glyffrix_2_1_crafting_elthiarLike",
+  "path": "/outcomes[0]/script[93]",
+  "caption": "{hero2} looks warily at a forge, with its great anvil and rack of tongs. The smith stands at the edge of view.",
+  "status": "draft"
+ },
+ "bdfc8d59f5c736c8": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "In a green gloom, two long, thin Thrixl legs reach down. Elthiar stands at the edge, seen only in part.",
+  "status": "draft"
+ },
+ "1d97660ab7014814": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "{hero}, {hero:face}, watches Elthiar, who stands with her arms folded, gazing away into the distance.",
+  "status": "draft"
+ },
+ "bdf4da3900dfacff": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[31]",
+  "caption": "Elthiar gazes ahead with the faintest of smiles. Behind her, {hero} frowns into the distance.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "Elthiar's smile is very slight"
+  }
+ },
+ "dc5c5875aa4d9f0b": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[46]",
+  "caption": "In the dark, {hero} looks back over their shoulder, uneasy.",
+  "status": "draft"
+ },
+ "2369e4c265f148ca": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[48]",
+  "caption": "{hero} peers past Elthiar into the distance, uneasy. Elthiar stands with her arms folded.",
+  "status": "draft"
+ },
+ "37ce491d67a35c23": {
+  "effect": "villain_glyffrix_2_1_crafting_notElthiarLike",
+  "path": "/outcomes[0]/script[49]",
+  "caption": "Elthiar, arms folded, turns her pale eyes on {hero2}, who eyes her doubtfully. {hero} looks on from behind her. {hero3} peers out from the undergrowth.",
+  "status": "draft"
+ },
+ "bb496a4a60c22ec2": {
+  "effect": "villain_glyffrix_2_2_afterCrafting_elthiarLike",
+  "path": "/targets[8]/promptScript[26]",
+  "caption": "{hero3} scowls, staring off into the dark.",
+  "status": "draft"
+ },
+ "2b06769f547a64b9": {
+  "effect": "villain_glyffrix_2_2_afterCrafting_elthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[7]",
+  "caption": "{hero} lingers alone by the dead campfire, scowling toward someone out of view.",
+  "status": "draft"
+ },
+ "e82065298ade08cf": {
+  "effect": "villain_glyffrix_2_2_afterCrafting_elthiarLike",
+  "path": "/outcomes[1]/then/outcomes[0]/script[8]",
+  "caption": "{hero} heads off, scowling. Behind them, faint among the trees, looms something huge.",
+  "status": "draft"
+ },
+ "66b88e2935e18686": {
+  "effect": "villain_glyffrix_2_2_afterCrafting_notElthiarLike",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "{hero3} lingers alone by the dead campfire, frowning. Faint among the trees behind them looms something huge.",
+  "status": "draft"
+ },
+ "a892d853f01ec3c3": {
+  "effect": "villain_glyffrix_2_2_afterCrafting_notElthiarLike",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "{hero3} heads off, frowning. The huge, faint shape still looms among the trees behind.",
+  "status": "draft"
+ },
+ "1c11aad88fba8202": {
+  "effect": "villain_glyffrix_2_3_victory",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "Beneath violet flames, Elthiar stands with her arms folded, watching. {hero2} looks toward {hero4}, who looks back, {hero4:face}. {hero} stands behind them.",
+  "status": "draft"
+ },
+ "4946d26707d19a48": {
+  "effect": "villain_glyffrix_2_3_victory",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hero3} glowers across the group toward Elthiar, whose eyes are lowered. {hero2} looks toward {hero4}, who looks back. {hero} frowns.",
+  "status": "draft"
+ },
+ "3b3f21abbfc6841f": {
+  "effect": "villain_glyffrix_2_4_arrive",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hero} looks up over the rocks at someone out of view, {hero:face}.",
+  "status": "draft"
+ },
+ "2d737ae83527cd74": {
+  "effect": "villain_glyffrix_2_4_arrive",
+  "path": "/outcomes[0]/script[35]",
+  "caption": "In the dark of the cave, Elthiar stands with her arms folded, staring ahead.",
+  "status": "draft"
+ },
+ "b73963ab51c344d2": {
+  "effect": "villain_glyffrix_2_4_midmissionA",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "The cave opens on a misty green land, full of light. {hero2} looks up, {hero2:face}. Elthiar, arms folded, gazes the other way.",
+  "status": "draft"
+ },
+ "8c84121ea8f4364d": {
+  "effect": "villain_glyffrix_2_4_midmissionA",
+  "path": "/outcomes[0]/script[9]/splitBranches[1][0]",
+  "caption": "{hero2} frowns at {hero4}, who looks back with a slight smile.",
+  "status": "draft"
+ },
+ "91277fa9bd6dea6b": {
+  "effect": "villain_glyffrix_2_4_midmissionA",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "{hero2} stares at someone out of view, {hero2:face}.",
+  "status": "draft"
+ },
+ "8408b033ba5efe91": {
+  "effect": "villain_glyffrix_2_4_midmissionA",
+  "path": "/outcomes[0]/script[25]",
+  "caption": "Out in the misty green land stands {legend}, braced to fight, scowling at something out of view.",
+  "status": "draft"
+ },
+ "1a44aed05e2395f2": {
+  "effect": "villain_glyffrix_2_4_midmissionB",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{legend} looks around in surprise at {hero2}, who has come up through the mist. {hero3} and {hero4} follow.",
+  "status": "draft"
+ },
+ "ebaa29f507b824f7": {
+  "effect": "villain_glyffrix_2_4_midmissionB",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{legend} turns away, scowling into the mist. {hero2} frowns at them. {hero3} waits farther back.",
+  "status": "draft"
+ },
+ "87732d781c98c94e": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/targets[12]/promptScript[3]",
+  "caption": "Thick mist closes over the heroes and hides the waterfalls. Behind them looms the faint shape of Thuuedra, the Gorgon queen.",
+  "status": "draft"
+ },
+ "6a7df7118b630e32": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/targets[12]/promptScript[21]",
+  "caption": "Elthiar stands with folded arms, her eyes lowered. {hero2} frowns, looking away from her at someone out of view.",
+  "status": "draft"
+ },
+ "af0352ad2596961b": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[6]/splitBranches[0][0]",
+  "caption": "{hero3} scowls and looks away. {hero4} watches them from a little way ahead.",
+  "status": "draft"
+ },
+ "e045cfad0de9951d": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[9]",
+  "caption": "{hero3} and {hero4} walk on together through the mist. {hero3} looks {hero3:face}. {hero4} looks {hero4:face}.",
+  "status": "draft"
+ },
+ "9162d45848fec944": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[6]/splitBranches[0][0]",
+  "caption": "{hero3} hangs their head, downcast. {hero4} watches them from a little way ahead.",
+  "status": "draft"
+ },
+ "b6175a7279dedfa5": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[1]/then/outcomes[0]/script[7]",
+  "caption": "{hero3} scowls. {hero4} looks back at them from a little way ahead. {hero2} is already moving on, looking doubtful.",
+  "status": "draft"
+ },
+ "ad7c3ab4711ac82d": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[2]/then/outcomes[0]/script[5]",
+  "caption": "{hero3} trails behind the others, downcast. {hero4} looks ahead. Further on, {hero2} looks doubtfully at {hero}.",
+  "status": "draft"
+ },
+ "127e12ee0d4a1789": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[2]/then/outcomes[0]/script[6]",
+  "caption": "{hero3} scowls at the back of the group. {hero4} is just ahead. {hero2} and {hero} are already moving on ahead.",
+  "status": "draft"
+ },
+ "c8a53c9a3f06a532": {
+  "effect": "villain_glyffrix_2_4_victory",
+  "path": "/outcomes[3]/script[0]",
+  "caption": "The heroes hurry out of a glowing mist into barren hills, behind a hooded figure with folded arms. Chains hang from the sky. A small creature peers over a far ridge, puzzled.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the creature is small and half hidden"
+  }
+ },
+ "7b0390e6e2d72ceb": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[12]",
+  "caption": "In a dark forest of stone, Elthiar stands with folded arms, facing away from a flowering mound. Thin Thrixl legs reach out from behind it.",
+  "status": "draft"
+ },
+ "17272ffaf1e2b00d": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[25]",
+  "caption": "The heroes are gathered with Elthiar around a caged fire, among red trees and dark crags. {hero3} stands well apart, scowling up at the sky.",
+  "status": "draft"
+ },
+ "cc0593c7103d870e": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[34]",
+  "caption": "Elthiar stands by the fire with folded arms, looking gravely across it. {hero4} is on the other side, looking away with a slight smile.",
+  "status": "draft"
+ },
+ "66bb897978d8ef25": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[35]",
+  "caption": "{hero3} scowls and looks away, up into the dark. {hero} frowns towards the fire. {hero2} looks the same way.",
+  "status": "draft"
+ },
+ "0b0a9826144bbded": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[37]",
+  "caption": "Elthiar stands by the fire with folded arms, looking gravely across it. {hero4} is on the other side, looking away with a slight smile.",
+  "status": "draft"
+ },
+ "a7112bd9bb858096": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[47]",
+  "caption": "Elthiar lowers her eyes, her arms folded. {hero3} glowers at her across the fire. {hero2} glowers too. {hero} watches her closely.",
+  "status": "draft"
+ },
+ "deb6bd2f2ceb630f": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[54]",
+  "caption": "The pale, faceless shape of a child stands in a dark bedroom, turned towards the bed, where something lies under a shroud. Daylight shows in the window.",
+  "status": "draft"
+ },
+ "ab7a4dab5db94c26": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[55]",
+  "caption": "Elthiar stands in the same dark room, scowling, her arms folded. Behind her, a shape lies under a shroud on the bed.",
+  "status": "draft"
+ },
+ "74b6ae3cce3643a6": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[61]",
+  "caption": "By the fire again, Elthiar has let her arms fall to her sides. {hero} frowns at her. {hero3} looks on doubtfully from the edge of the group.",
+  "status": "draft"
+ },
+ "d9b250f4842ca007": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/targets[17]/promptScript[69]",
+  "caption": "{hero2} and {hero3} glower towards the fire. {hero} gives them a doubtful, sidelong frown. {hero4} stands nearest the fire.",
+  "status": "draft"
+ },
+ "fb5e501119218d1c": {
+  "effect": "villain_glyffrix_2_5_victory",
+  "path": "/outcomes[0]/then/outcomes[0]/script[4]",
+  "caption": "{hero3} scowls at someone out of view.",
+  "status": "draft"
+ },
+ "06d57c2202e8f14c": {
+  "effect": "villain_glyffrix_3_0_elthiarLove",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{hero4} leans forward in the gloom, {hero4:face}, looking at something out of view.",
+  "status": "draft"
+ },
+ "d7c0afbb175946df": {
+  "effect": "villain_glyffrix_3_0_elthiarLove",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "{hero} stands in the gloom, {hero:face}, looking at something out of view.",
+  "status": "draft"
+ },
+ "faaf8d9765f35c72": {
+  "effect": "villain_glyffrix_3_0_elthiarLove",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hero} gazes ahead, wide-eyed. Beside them, Elthiar lowers her eyes, her arms folded.",
+  "status": "draft"
+ },
+ "2d8dbb24ebbe723f": {
+  "effect": "villain_glyffrix_3_0_elthiarLove",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "Elthiar stands among the heroes with a faint smile. {hero2} looks uneasy. {hero3} frowns towards her.",
+  "status": "draft"
+ },
+ "33133da61aee90b1": {
+  "effect": "villain_glyffrix_3_0_notElthiarLove",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hero4} leans forward in the gloom, {hero4:face}, looking at something out of view.",
+  "status": "draft"
+ },
+ "10b535e9cee835e5": {
+  "effect": "villain_glyffrix_3_0_notElthiarLove",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "Elthiar stands among the heroes with a faint smile. {hero} looks uneasy. {hero3} frowns towards her.",
+  "status": "draft"
+ },
+ "602597eb45bd7c3b": {
+  "effect": "villain_glyffrix_3_1_arrive",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[0][0]",
+  "caption": "In a dim, hazy place, Elthiar stands smiling faintly. {hero4} watches her from behind, washed in pale blue light.",
+  "status": "draft"
+ },
+ "bc7ce626cea5fbec": {
+  "effect": "villain_glyffrix_3_1_arrive",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[1][0]",
+  "caption": "In a dim, hazy place, Elthiar stands smirking. {hero4} watches her from behind, washed in pale blue light.",
+  "status": "draft"
+ },
+ "2e83046ea74ec2fb": {
+  "effect": "villain_glyffrix_3_1_arrive",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[2][0]",
+  "caption": "In a dim, hazy place, Elthiar stands looking calm. {hero4} watches her from behind, washed in pale blue light.",
+  "status": "draft"
+ },
+ "16e539c0090819f2": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{legend} looks up, troubled, in a dim stone hall.",
+  "status": "draft"
+ },
+ "9b8c23af6742ece6": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "{legend} looks away, troubled. Behind them stands Eylas, crowned with antlers and holding a glowing staff, watching.",
+  "status": "draft"
+ },
+ "412c88f2f06fc577": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "In a dark cavern stands a Deepist castle, a huge stern face carved in the stone above its pointed doorways.",
+  "status": "draft"
+ },
+ "df8fe01b3a8b5d36": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "{legend} looks back over their shoulder, {legend:face}, into the dark of the cave.",
+  "status": "draft"
+ },
+ "368c8f06fea7eeed": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[29]",
+  "caption": "Elthiar stands alone among dark spires and red-treed hills, under a night sky.",
+  "status": "draft"
+ },
+ "7f88611f5ce5720a": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[30]/splitBranches[0][1]",
+  "caption": "Elthiar looks off into the distance. Behind her, faint in the haze, {hero} comes out from behind a rock.",
+  "status": "draft"
+ },
+ "ce011782c2ae9ac0": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[30]/splitBranches[1][1]",
+  "caption": "Elthiar looks off into the distance. Behind her, faint in the haze, {hero} is just in sight behind a rock.",
+  "status": "draft"
+ },
+ "7557531456d52f4f": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[30]/splitBranches[1][3]",
+  "caption": "In the dark forest of stone, Elthiar stands with folded arms, looking down towards a flowering mound. Thin Thrixl legs reach out from behind it.",
+  "status": "draft"
+ },
+ "7cedb457e62bae52": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[34]/splitBranches[0][0]",
+  "caption": "Elthiar scowls, her arms folded, apart from the others. {hero} looks towards her from beyond a dark spire. {hero2} frowns behind them.",
+  "status": "draft"
+ },
+ "1eb1cdf6f4b57390": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[34]/splitBranches[1][0]",
+  "caption": "{hero} and {hero2} trade a doubtful frown. Elthiar stands apart with folded arms, looking the other way.",
+  "status": "draft"
+ },
+ "462b93253897d7b2": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[37]/splitBranches[0][2]",
+  "caption": "{hero3} frowns at someone out of view.",
+  "status": "draft"
+ },
+ "f83b2fe50a3be963": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[38]/splitBranches[0][0]",
+  "caption": "{hero4} looks at {hero3}, who looks back, {hero3:face}.",
+  "status": "draft"
+ },
+ "70ea14f9cb73c470": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[38]/splitBranches[2][0]",
+  "caption": "{hero4} looks earnestly at someone out of view.",
+  "status": "draft"
+ },
+ "d6bbd05280370474": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[38]/splitBranches[2][1]",
+  "caption": "In a dark workshop, {npc5} scowls and reaches out a hand, and {npc6} looks up, worried. A horned Morthagi lies still beside them, and a symbol on the wall is scratched out.",
+  "status": "draft"
+ },
+ "b06832bbea1e4aa8": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[38]/splitBranches[3][0]",
+  "caption": "{hero4} looks wide-eyed at {hero3}, who looks back, {hero3:face}.",
+  "status": "draft"
+ },
+ "b798978e28336b8a": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[41]/splitBranches[1][0]",
+  "caption": "{hero4} looks earnestly at {hero3}, who looks down and away.",
+  "status": "draft"
+ },
+ "d9c0225353622ec2": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[45]",
+  "caption": "{hero3} gazes ahead. {hero4} watches them from behind.",
+  "status": "draft"
+ },
+ "0703182e163bdff7": {
+  "effect": "villain_glyffrix_3_1_victory",
+  "path": "/outcomes[0]/script[48]",
+  "caption": "Further on, {hero} makes their way among dark, jagged crags.",
+  "status": "draft"
+ },
+ "241fd37de8a9f508": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "At the edge of a village, {npc2} stands looking at something out of view, a townsperson behind.",
+  "status": "draft"
+ },
+ "ac26943a940778a3": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{npc2}'s frown deepens, eyes lowered.",
+  "status": "draft"
+ },
+ "d23605eb0b4c9933": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{npc} looks at {npc2}, who gazes off the other way. Around them, other villagers go about.",
+  "status": "draft"
+ },
+ "2a167ddeb30004e6": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[6]/splitBranches[0][0]",
+  "caption": "{hero2} gazes out from a slope among the volcanic peaks of Netherflare. Elthiar stands below, in the mist. {hero} is beside her.",
+  "status": "draft"
+ },
+ "bb96f8447ea20e25": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[6]/splitBranches[1][0]",
+  "caption": "{hero2} gazes out from a slope among the volcanic peaks of Netherflare. Elthiar stands below, in the mist.",
+  "status": "draft"
+ },
+ "ba0800a5518e9dfb": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][0]/splitBranches[1][1]",
+  "caption": "{hero} stands apart behind a rocky rise, looking up and away with a slight frown.",
+  "status": "draft"
+ },
+ "a2e86dc1f5c25ad6": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][7]",
+  "caption": "Elthiar stands alone against the mist, solemn, her eyes lowered.",
+  "status": "draft"
+ },
+ "b411d2a7ceaff492": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[9]/splitBranches[0][9]",
+  "caption": "Elthiar folds her arms, and she and {hero2} look at each other. {hero2} looks {hero2:face}.",
+  "status": "draft"
+ },
+ "d4cc3868c1661c43": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[13]/splitBranches[0][0]",
+  "caption": "Elthiar stands under trees lit by glowing crystals, gazing ahead, her face calm.",
+  "status": "draft"
+ },
+ "af79f1a540429c78": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[13]/splitBranches[1][0]",
+  "caption": "Elthiar stands under trees lit by glowing crystals, arms folded, eyes lowered. {hero3} is beside her, gazing ahead with interest.",
+  "status": "draft"
+ },
+ "876411f81ecd4706": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[29]",
+  "caption": "A child's dark outline stands among tall flames.",
+  "status": "draft"
+ },
+ "a4192f6abbb553cc": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[34]/splitBranches[0][2]",
+  "caption": "By the waterfall, {npc3} frowns at Elthiar, who looks back with folded arms. {hero3} watches, wide-eyed.",
+  "status": "draft"
+ },
+ "e30f485ab5e49bfb": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[34]/splitBranches[1][1]",
+  "caption": "Elthiar stands with folded arms by the waterfall. {hero2} stares down, scowling. {npc3} frowns at her.",
+  "status": "draft"
+ },
+ "5774d2bb0d22cdf9": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[40]",
+  "caption": "A comet streaks across a sky full of stars. At the edge, a child's faint outline.",
+  "status": "draft"
+ },
+ "ed424de171624132": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[41]",
+  "caption": "The child stands on the ridge, face lifted toward the comet.",
+  "status": "draft"
+ },
+ "0573945928916a75": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[42]",
+  "caption": "A white glow spreads up from the horizon. The child leans toward it, a black outline on the ridge.",
+  "status": "draft"
+ },
+ "ae50b81fb6a0162d": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[43]",
+  "caption": "Daylight. A wooden house stands among hills and bare trees; far beyond it, a tiny figure is on the ridge.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the tiny figure on the ridge is a speck, taken for the child"
+  }
+ },
+ "a70c09f9695603c5": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[44]",
+  "caption": "The child makes their way through a dark, rocky valley, toward light in the distance.",
+  "status": "draft"
+ },
+ "f2854696ee050d3b": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[45]",
+  "caption": "The child comes to a pond among the rocks, its water glittering with points of light.",
+  "status": "draft"
+ },
+ "13209acdc87dd137": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[46]",
+  "caption": "A dark rock sits in the glittering water.",
+  "status": "draft"
+ },
+ "23fd0d5a5be3e954": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[47]",
+  "caption": "The rock has cracked open, and jagged blue crystal glows inside it, quivering.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "whether the rock has cracked open or is still opening"
+  }
+ },
+ "85aecebed885490b": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[49]/splitBranches[0][1]",
+  "caption": "Back by the waterfall, {npc9} reaches down to a small crystal creature with shining eyes. Elthiar watches, arms folded.",
+  "status": "draft"
+ },
+ "d412d647e6cacba6": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[60]",
+  "caption": "At the mouth of a cave, with a bright green valley beyond, Elthiar gives {subPlot} a grim look. {subPlot} looks back at her, {subPlot:face}.",
+  "status": "draft"
+ },
+ "c5e89904bb5b7451": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[63]/splitBranches[0][0]",
+  "caption": "Back by the waterfall, {hero} looks toward someone out of view. {hero3} stares the same way, wide-eyed.",
+  "status": "draft"
+ },
+ "c2477187d59ea883": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[65]/splitBranches[0][0]",
+  "caption": "Elthiar smiles faintly at {hero}, who gazes back at her.",
+  "status": "draft"
+ },
+ "97bb981fb8bd2f6e": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[65]/splitBranches[0][3]/splitBranches[0][0]",
+  "caption": "{hero3} scowls. {hero} turns a frown on them. {hero4} looks up and away. Elthiar stands by with folded arms.",
+  "status": "draft"
+ },
+ "3e23bc602f3b885d": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[65]/splitBranches[0][3]/splitBranches[2][0]",
+  "caption": "{hero3} scowls. {hero} turns a frown on them. {hero4} is beside them. Elthiar watches them with a sly smile, arms folded.",
+  "status": "draft"
+ },
+ "50f245fcbdd43a59": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[72]/splitBranches[0][0]",
+  "caption": "By the waterfall, Elthiar stands with folded arms, eyes lowered. {hero} gives her a doubtful look. {hero2} frowns. {hero3} scowls. {hero4} listens.",
+  "status": "draft"
+ },
+ "0cb9987580dc50b9": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[72]/splitBranches[1][0]",
+  "caption": "By the waterfall, Elthiar stands with folded arms, eyes lowered. {hero} looks upward, doubtful. {hero2} frowns. {hero3} scowls. {hero4} listens.",
+  "status": "draft"
+ },
+ "6141b180a4af887a": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[94]",
+  "caption": "The eyes of the stone bird in the shrine glow violet. {legend} stares at it, wide-eyed.",
+  "status": "draft"
+ },
+ "ad9ed6d8950b4d64": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[134]",
+  "caption": "{subPlot3} looks across at {legend}, wide-eyed. {legend} frowns back.",
+  "status": "draft"
+ },
+ "498a7e075da6709c": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[145]",
+  "caption": "Back by the waterfall, Elthiar stands with folded arms, eyes lowered. {hero2} scowls. {hero3} scowls too. {hero} and {hero4} look toward her.",
+  "status": "draft"
+ },
+ "247d1fd7d0750335": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[162]/splitBranches[0][3]",
+  "caption": "{hero} and Elthiar look at each other in front of the waterfall, her arms folded. {hero} looks {hero:face}.",
+  "status": "draft"
+ },
+ "4b4908af0fa610d0": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[169]",
+  "caption": "Elthiar stands among dark crags, looking solemn.",
+  "status": "draft"
+ },
+ "2218713119a2c98d": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[178]",
+  "caption": "In the gloom under a great slanting rock, {legend} looks up, wide-eyed.",
+  "status": "draft"
+ },
+ "5ea3c6e66d163b26": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[183]",
+  "caption": "In a dark room, a shape lies under a shroud on a bed.",
+  "status": "draft",
+  "doubt": {
+   "kind": "story",
+   "why": "a shroud for certain; whose body is not said, probably a parent's"
+  }
+ },
+ "0e61f042498f12d7": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[185]",
+  "caption": "The night sky, full of stars, over the empty ridge.",
+  "status": "draft"
+ },
+ "8064acb3e4574e23": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[187]",
+  "caption": "Out of dark mist looms the goddess Oruwe, vast and owl-faced, with blazing white eyes and long talons.",
+  "status": "draft"
+ },
+ "b44da9940f9b3a22": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[190]",
+  "caption": "By the waterfall, Elthiar looks away into the distance, solemn. {hero} is behind her, looking her way, {hero:face}.",
+  "status": "draft"
+ },
+ "f86e5da76da6462b": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[198]",
+  "caption": "Elthiar stands with folded arms by the waterfall. {hero2} scowls. {hero} frowns doubtfully. {hero3} and {hero4} look at each other.",
+  "status": "draft"
+ },
+ "8692be5b1eea14f7": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[199]/splitBranches[0][1]",
+  "caption": "{hero2} frowns doubtfully at someone out of view.",
+  "status": "draft"
+ },
+ "169a79ad86edd49f": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[199]/splitBranches[0][23]",
+  "caption": "Alone together by the pool, {hero3} and {hero4} look at each other. {hero4} looks {hero4:face}.",
+  "status": "draft"
+ },
+ "a074f891fcafa8f9": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[199]/splitBranches[0][29]",
+  "caption": "{hero3} looks out over the water. {hero4} watches them, {hero4:face}.",
+  "status": "draft"
+ },
+ "e4df60c3740a483d": {
+  "effect": "villain_glyffrix_3_2_healing",
+  "path": "/outcomes[0]/script[200]",
+  "caption": "The glowing glade, with the pool between them: {hero2} on one side, looking away. {hero3} and {hero4} stand on the other, each gazing a different way.",
+  "status": "draft"
+ },
+ "06d6e51ab1e800c6": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][7]",
+  "caption": "Elthiar stands on a misty hillside with folded arms, looking ahead. {hero4} is a little behind, looking toward her, {hero4:face}.",
+  "status": "draft"
+ },
+ "5ffe3b7a961af961": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][8]",
+  "caption": "Elthiar still looks ahead, arms folded. {hero4} looks the other way, {hero4:face}.",
+  "status": "draft"
+ },
+ "dcabca5ee854e17e": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][12]",
+  "caption": "{hero4}, {hero4:face}, looks up and away from Elthiar.",
+  "status": "draft"
+ },
+ "ebec3803ac10e7d0": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][15]/splitBranches[0][1]",
+  "caption": "Elthiar frowns, looking ahead. {hero4} eyes her from beside. Farther on, a lamp glows orange among the rocks.",
+  "status": "draft"
+ },
+ "deb2d7d32d76f095": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][19]",
+  "caption": "{hero4} and Elthiar stand together near the glowing lamp, her arms folded, her eyes lowered. {hero} watches from farther back on the slope.",
+  "status": "draft"
+ },
+ "d4f6a04f8f5e25cc": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][24]",
+  "caption": "Darkness, almost complete.",
+  "status": "draft"
+ },
+ "17fb752ee8212fb8": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][1]",
+  "caption": "Below pale, broken towers and stairs, Elthiar stands with folded arms. {hero} looks her way. {hero4} is farther back in the mist.",
+  "status": "draft"
+ },
+ "83978dae357c5b49": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][14]",
+  "caption": "On the misty hillside, {hero} stares down with a grim face. Elthiar is beside them, arms folded, looking the other way.",
+  "status": "draft"
+ },
+ "b2e3bb2151c12f9d": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[0][0]",
+  "caption": "Elthiar looks at {hero} with a soft smile. {hero} eyes her doubtfully.",
+  "status": "draft"
+ },
+ "e485e3bb62bc0fd2": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[0][1]",
+  "caption": "{hero}, {hero:face}, looks away from Elthiar, who keeps a gentle gaze on them.",
+  "status": "draft"
+ },
+ "abacb0e98b11af87": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[0][2]",
+  "caption": "{hero} looks toward Elthiar again, and she looks back. Beyond them, a lamp glows orange among the rocks.",
+  "status": "draft"
+ },
+ "8b0f81518f419a8e": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[0][3]",
+  "caption": "{hero} eyes Elthiar doubtfully, and she looks back with a soft smile. {hero4} watches from farther back on the slope.",
+  "status": "draft"
+ },
+ "5f71b6d14ff8c59a": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[0][4]",
+  "caption": "Elthiar turns toward the glowing lamp, one hand held out, lips parted. {hero} looks her way, {hero:face}.",
+  "status": "draft"
+ },
+ "1a161e7bee42981b": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[1][0]",
+  "caption": "Elthiar looks at {hero} with a sly smile. {hero} eyes her doubtfully.",
+  "status": "draft"
+ },
+ "9e75278151bbb805": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[1][1]",
+  "caption": "{hero}, {hero:face}, lowers their head toward Elthiar, who looks back at them.",
+  "status": "draft"
+ },
+ "f57284128531d8d6": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[1][3]",
+  "caption": "{hero} looks away from Elthiar. She watches them, arms folded, in the light of a glowing lamp.",
+  "status": "draft"
+ },
+ "82ed3040adf44fa4": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[1][4]",
+  "caption": "{hero} looks toward Elthiar, doubtful. She stands with folded arms, eyes lowered. {hero4} watches from farther back on the slope.",
+  "status": "draft"
+ },
+ "3fc068475635a694": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][16]/splitBranches[1][5]",
+  "caption": "Elthiar looks away toward the glowing lamp, arms folded. {hero} watches her, {hero:face}.",
+  "status": "draft"
+ },
+ "a6af5513bd6bef6d": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][17]",
+  "caption": "The light dims. {hero} and Elthiar stand together near the lamp. {hero4} is behind them, looking their way. {hero2} frowns. {hero3} looks off the other way, frowning.",
+  "status": "draft"
+ },
+ "bccf9e4e52544423": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "Three blurred lights shimmer in the darkness.",
+  "status": "draft"
+ },
+ "5d1ca2b7bba9ae61": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "Elthiar stands in the dark, gazing ahead, solemn.",
+  "status": "draft"
+ },
+ "ed64b9830fcbade6": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "Three bright stars shine in the night sky. {hero} stares up at them. {hero2} stares up too. {hero4} looks off to one side.",
+  "status": "draft"
+ },
+ "09537898fca1992c": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "A figure in a crow-like mask stands in the dark in a whirl of black feathers, eyes glowing blue.",
+  "status": "draft"
+ },
+ "7d3246fdf0790cfc": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[21]/splitBranches[0][0]",
+  "caption": "Among autumn trees at night, {hero} looks at Elthiar, who gazes back calmly.",
+  "status": "draft"
+ },
+ "f0a1c445152660c5": {
+  "effect": "villain_glyffrix_3_3_arrive",
+  "path": "/outcomes[0]/script[21]/splitBranches[1][0]",
+  "caption": "Among autumn trees at night, Elthiar stands with folded arms, eyes lowered. {hero} looks down and away from her.",
+  "status": "draft"
+ },
+ "a737d402715c6d04": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][11]",
+  "caption": "{npc3} looks down at Elsee, frowning sadly. Elsee hangs her head, eyes closed.",
+  "status": "draft"
+ },
+ "4ad20a6a931130ef": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][13]",
+  "caption": "{hero5} and Elthiar look at each other, she solemn, with folded arms. {hero5} looks {hero5:face}.",
+  "status": "draft"
+ },
+ "57b403e40d2a8832": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][11]",
+  "caption": "{npc3} looks down at Elsee, frowning sadly. Elsee hangs her head, eyes closed.",
+  "status": "draft"
+ },
+ "b0987162b96e8891": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][13]",
+  "caption": "{hero5} and Elthiar look at each other, she solemn, with folded arms. {hero5} looks {hero5:face}.",
+  "status": "draft"
+ },
+ "98158e58cb752e97": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[2][3]",
+  "caption": "In the barn, {npc3} faces them, frightened but ready to fight. Elthiar stands stern, arms folded. {hero5} is behind her.",
+  "status": "draft"
+ },
+ "f9809e395ed6f118": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[2][11]",
+  "caption": "{npc3} looks down at Elsee, frowning sadly. Elsee hangs her head, eyes closed.",
+  "status": "draft"
+ },
+ "daa53e415a923832": {
+  "effect": "villain_glyffrix_3_3_midmissionC_right",
+  "path": "/outcomes[0]/script[0]/splitBranches[2][13]",
+  "caption": "{hero5} and Elthiar look at each other, she solemn. {hero5} looks {hero5:face}.",
+  "status": "draft"
+ },
+ "4b2171dddaab561f": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{npc3} looks up, eyebrows raised.",
+  "status": "draft"
+ },
+ "6dfa5c080676b63a": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "{hero} gives Elthiar a doubtful sidelong look. She stands with arms folded, grave.",
+  "status": "draft"
+ },
+ "e1a8e3648946cb12": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[24]",
+  "caption": "{npc3} frowns after Elsee, whose back is turned.",
+  "status": "draft"
+ },
+ "afa9d47102e4d942": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[34]/splitBranches[0][0]",
+  "caption": "{hero} looks at Elthiar, who stands with her arms folded, eyes lowered.",
+  "status": "draft"
+ },
+ "17b8f082bbfe11bd": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[35]",
+  "caption": "Elthiar gazes ahead, arms folded, with the heroes gathered around her under the autumn trees. {hero4} watches her, eyebrows raised. {hero3} frowns.",
+  "status": "draft"
+ },
+ "5e759b1ef22d3f6e": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][4]",
+  "caption": "Elthiar stands under a sky full of stars, arms folded, solemn.",
+  "status": "draft"
+ },
+ "0658e6b1e47e281a": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][12]",
+  "caption": "{hero} frowns up at Elthiar, who gazes ahead, solemn, the stars bright above them.",
+  "status": "draft"
+ },
+ "2c661738801d6b2d": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][14]",
+  "caption": "{hero} looks away, the stars behind them.",
+  "status": "draft"
+ },
+ "af0de7da221e23c1": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][20]",
+  "caption": "Elthiar watches gravely, her arms folded.",
+  "status": "draft"
+ },
+ "c25c1ae348dba610": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][23]",
+  "caption": "{hero} and Elthiar stand together on the dark hillside, small under the wide field of stars.",
+  "status": "draft"
+ },
+ "274d9486e2357962": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][24]",
+  "caption": "{hero} faces Elthiar, {hero:face}. She looks back at them, her face softer, the stars still bright overhead.",
+  "status": "draft"
+ },
+ "6debe6006cfaf446": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[0][25]",
+  "caption": "The night sky is gone. Huge chains hang across a murky red and violet sky, over jagged rocks and red plants.",
+  "status": "draft"
+ },
+ "2dfca806d275a4e6": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[36]/splitBranches[1][4]",
+  "caption": "Elthiar stands alone among dark bushes, small under the wide field of stars.",
+  "status": "draft"
+ },
+ "fe0b93a7933a6395": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[44]",
+  "caption": "Around a campfire, {hero2} looks up across the flames. {hero4} looks down. {hero3} gazes off to one side.",
+  "status": "draft"
+ },
+ "ed06ca45b352a78a": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[45]",
+  "caption": "{hero} looks down. Elthiar stands next to them, calm.",
+  "status": "draft"
+ },
+ "802efd9675a8aca5": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[0]/script[47]",
+  "caption": "{hero} frowns by the fire, and Elthiar lowers her eyes, arms folded. {hero3} looks away, frowning too.",
+  "status": "draft"
+ },
+ "1b658d57715c8307": {
+  "effect": "villain_glyffrix_3_3_victory",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "At night, by a woodland fence, a small girl stares wide-eyed at a tall, ghostly woman in a crow mask. {npc3} frowns behind her. The heroes look on with a hooded, white-eyed woman, {hero} startled.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the girl's exact gaze; she may be looking past the crow-masked woman"
+  }
+ },
+ "28951768909dd435": {
+  "effect": "villain_glyffrix_3_5_afterCrafting",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "Elthiar stands by the forge cart with her arms folded, looking back at someone out of view.",
+  "status": "draft"
+ },
+ "b163c4900b0bbf47": {
+  "effect": "villain_glyffrix_3_5_afterCrafting",
+  "path": "/outcomes[0]/script[13]/splitBranches[0][14]",
+  "caption": "Elthiar smiles slyly, arms folded, looking toward {hero4}. {hero} stands farther ahead, facing away.",
+  "status": "draft"
+ },
+ "cd5b01850c845159": {
+  "effect": "villain_glyffrix_3_5_afterCrafting",
+  "path": "/outcomes[0]/script[13]/splitBranches[1][6]",
+  "caption": "Elthiar, arms folded, watches {hero3}, who stands ahead of her, facing away.",
+  "status": "draft"
+ },
+ "c23590d2ac468fe7": {
+  "effect": "villain_glyffrix_3_5_afterCrafting",
+  "path": "/outcomes[0]/script[13]/splitBranches[1][14]",
+  "caption": "Elthiar smiles slyly, looking toward {hero4}. {hero3} stands farther ahead, facing away.",
+  "status": "draft"
+ },
+ "2332d9593523df15": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "In a dark forest, Elthiar folds her arms and frowns. Ahead of her, the long, jointed legs of a Thrixl jut up from behind a leafy mound.",
+  "status": "draft"
+ },
+ "31e50c2c710fdbb9": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "Elthiar turns her face away, thoughtful, her arms folded.",
+  "status": "draft"
+ },
+ "8e388f2065c49bea": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "The Thrixl's thin legs stay hunched behind the leafy mound, the rest of its body hidden.",
+  "status": "draft"
+ },
+ "384ec02ce2fb6893": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[32]",
+  "caption": "Elthiar lowers her eyes, arms folded, across from the Thrixl's hunched legs.",
+  "status": "draft"
+ },
+ "6780886d1e7049ce": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[42]",
+  "caption": "Elthiar looks away and down, sombre, her arms folded.",
+  "status": "draft"
+ },
+ "3b94768e01660cda": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[49]",
+  "caption": "Elsewhere, among dim rocks lit by a warm glow, Elthiar stands with her arms folded, solemn.",
+  "status": "draft"
+ },
+ "8a67c2eaa5050898": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[54]",
+  "caption": "A squat, horned creature, armoured like a turtle, crouches with its head low. Glowing, diamond-shaped growths rise behind it.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the glowing growths may be part of a plant behind the creature"
+  }
+ },
+ "0663e4777400562d": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[64]",
+  "caption": "{hero2} glances silently to the side, {hero2:face}.",
+  "status": "draft"
+ },
+ "5699069e8d803315": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[67]",
+  "caption": "Everyone is quiet around the campfire, under looming rocks. Elthiar's eyes are lowered. {hero4} looks across the flames.",
+  "status": "draft"
+ },
+ "ca430701477d5e91": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[73]/splitBranches[0][0]",
+  "caption": "Elthiar looks across the campfire, waiting. {hero3} stares down into the flames.",
+  "status": "draft"
+ },
+ "fb059523cc7300c2": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[79]",
+  "caption": "Elthiar looks on by the fire, unsmiling, her arms at her sides. {hero3} sits close beside her, {hero3:face}.",
+  "status": "draft"
+ },
+ "e0ce349a84465036": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[85]",
+  "caption": "The heroes and Elthiar are gathered close around the campfire. {hero} smiles warmly across the flames.",
+  "status": "draft"
+ },
+ "95e32252b90d5932": {
+  "effect": "villain_glyffrix_3_6_healing",
+  "path": "/outcomes[0]/script[87]",
+  "caption": "The campfire is a small bright spot under great dark rocks and ruins. Glowing chains cross the night sky above.",
+  "status": "draft"
+ },
+ "27e0c568a570d245": {
+  "effect": "villain_glyffrix_3_6_healingTransition",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{hero} leans past feathery leaves toward a tall, curling plant studded with glowing crystals, under dark cliffs veined with light.",
+  "status": "draft"
+ },
+ "552c0c9a1bbe7d51": {
+  "effect": "villain_glyffrix_3_6_healingTransition",
+  "path": "/outcomes[0]/script[4]/splitBranches[1][2]",
+  "caption": "Elthiar turns to look ahead, fading images of her trailing behind.",
+  "status": "draft"
+ },
+ "3fc31e6d34a1ea94": {
+  "effect": "villain_glyffrix_3_6_healingTransition",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{hero3} looks up, eyebrows raised, a little uneasy.",
+  "status": "draft"
+ },
+ "4577f9cb4191822f": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/targets[13]/promptScript[0]",
+  "caption": "A misty city of dark, ornate towers and spires. On a high balcony stands a small, horned, tailed creature with a spear.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "tiny and far off; the art list suggests a Gworl, not yet named in the dialogue"
+  }
+ },
+ "72dc1fa58926b301": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/targets[13]/promptScript[1]/splitBranches[0][63]",
+  "caption": "Before a tall, ornate door with a great ring for a handle, {hero} and Elthiar face each other. She smiles gently. {hero} looks {hero:face}.",
+  "status": "draft"
+ },
+ "cd60c9175be2fcf3": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/targets[13]/promptScript[1]/splitBranches[1][60]",
+  "caption": "Elthiar watches from beside the great door, arms folded, her look soft.",
+  "status": "draft"
+ },
+ "26f9ea87a4733864": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[0]/splitBranches[1][2]",
+  "caption": "Elthiar lowers her eyes, arms folded, beside the great door.",
+  "status": "draft"
+ },
+ "ab1f3d1909193896": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[0]/splitBranches[1][5]",
+  "caption": "{hero2} and Elthiar look at each other across the great door. Elthiar smiles gently.",
+  "status": "draft"
+ },
+ "1a4b94da6f12a310": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[0]/splitBranches[1][7]",
+  "caption": "{hero2} looks up at the great door, with Elthiar smiling slyly beside it. Stone dragons flank the steps, where {hero}, {hero4} and {hero3} wait.",
+  "status": "draft"
+ },
+ "7e3e274a28af17b1": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[11]",
+  "caption": "Glyffrix, a huge horned dragon, lounges on a high dais, eyes half shut, head turned back toward {hero3}, who scowls.",
+  "status": "draft"
+ },
+ "ea5a365f42eb0e56": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[17]",
+  "caption": "Glyffrix gazes down, bright-eyed and silent. {hero3} scowls below.",
+  "status": "draft"
+ },
+ "0a6c5e1c25c32541": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[27]",
+  "caption": "Elthiar stands apart by a pillar, arms folded, glancing over.",
+  "status": "draft"
+ },
+ "870f3d3c6e468ca6": {
+  "effect": "villain_glyffrix_3_7_arrive",
+  "path": "/outcomes[5]/script[41]",
+  "caption": "Theevaleen, a huge Thrixl, looms in pale pink mist, body in shadow, clutching a staff in two bony hands.",
+  "status": "draft"
+ },
+ "d227cd10c4c558bc": {
+  "effect": "villain_glyffrix_3_7_midmission_theevaleenFinalDeath",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "The ballroom has gone dark. Only a dim purple blur can be seen.",
+  "status": "draft"
+ },
+ "54347dafec84c0c6": {
+  "effect": "villain_glyffrix_3_7_victory",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "The ballroom lies wrecked. Smoke drifts over torn banners, broken furniture and scattered books, and the floor is all but empty.",
+  "status": "draft"
+ },
+ "0933f27ddc18bebc": {
+  "effect": "villain_glyffrix_3_7_victory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "{hero2} scowls down at {hero3}, who frowns back, doubtful.",
+  "status": "draft"
+ },
+ "626d21071898ba6d": {
+  "effect": "villain_glyffrix_3_7_victory",
+  "path": "/outcomes[0]/script[17]",
+  "caption": "{hero2}'s scowl eases. {hero3} looks up at them, eyebrows raised.",
+  "status": "draft"
+ },
+ "9ec0d6ceb3f26ead": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[2]/splitBranches[0][0]",
+  "caption": "{hero2} and {hero} stand on either side of a great open doorway. Beyond it is only pale mist, with a tiny green glow far off.",
+  "status": "draft"
+ },
+ "a4735065748cff1b": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[22]",
+  "caption": "Elthiar, arms folded, frowns beside Glyffrix, who lies on the dais with head lowered toward her. {hero2} and {hero} watch from a distance, {hero} glowering.",
+  "status": "draft"
+ },
+ "be2325f910eef396": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[26]/splitBranches[1][0]",
+  "caption": "{hero2} looks on wryly, and {hero} seems uneasy. {hero4} looks at someone out of view. {hero3} gives {hero4} a doubtful look.",
+  "status": "draft"
+ },
+ "254f352dad9baada": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[31]",
+  "caption": "Back at the misty doorway, {hero2} and {hero} look over at {hero4}, who raises their eyebrows.",
+  "status": "draft"
+ },
+ "0f5d1b36cd9074a9": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[53]",
+  "caption": "{hero2} glances back, uneasy, at {hero}, who glares ahead. {hero3} looks downcast.",
+  "status": "draft"
+ },
+ "14f1db0c037e884e": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[69]",
+  "caption": "The heroes stand on either side of the misty doorway, silent. {hero} lowers their eyes.",
+  "status": "draft"
+ },
+ "2388a60a92de82ac": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[0][22]",
+  "caption": "{hero} and Elthiar stand together on the dark hillside, under the stars.",
+  "status": "draft"
+ },
+ "d6b2f10a88569e93": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[0][27]",
+  "caption": "{hero2} looks across the misty doorway. {hero3} stands behind them.",
+  "status": "draft"
+ },
+ "aaa7a7b2f920112b": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[0][33]",
+  "caption": "{hero2} looks back from the misty doorway, eyebrows raised. {hero3} stands behind them. {hero4} looks over from the far side, worried.",
+  "status": "draft"
+ },
+ "2c0f2ad5628ddd28": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[0][49]",
+  "caption": "In a lamplit study, Elthiar folds her arms and frowns. {subPlot} glowers back at her.",
+  "status": "draft"
+ },
+ "54c9d8d4e1ea237c": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[0][70]/splitBranches[0][1]",
+  "caption": "By a violet brazier, {friend} looks down at a small creature of blue crystal at their feet.",
+  "status": "draft"
+ },
+ "0500b31e1a08f5fa": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[1][17]/splitBranches[0][0]",
+  "caption": "Elthiar, arms folded, smiles slyly by a violet brazier. The heroes face away from her.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "whether the heroes are leaving or only looking away"
+  }
+ },
+ "9bf0ce33c4e98d15": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/targets[18]/promptScript[75]/splitBranches[1][17]/splitBranches[0][1]",
+  "caption": "By a violet brazier, {friend} looks down at a small creature of blue crystal at their feet.",
+  "status": "draft"
+ },
+ "00f08384f3781000": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[0]/then/outcomes[0]/script[12]",
+  "caption": "Sunlight pours over green hills. A golden tree stands by mossy rocks and a small shrine in a hollow stump.",
+  "status": "draft"
+ },
+ "a661029871cf8fe3": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[0]/then/outcomes[0]/script[21]",
+  "caption": "A single violet flame glows on a wall in the dark.",
+  "status": "draft"
+ },
+ "add02342cedc6fc4": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[0]/then/outcomes[0]/script[34]",
+  "caption": "{subPlot} looks away, eyes wide, lips parted.",
+  "status": "draft"
+ },
+ "e7eb18686f93be55": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[0]/then/outcomes[0]/script[35]",
+  "caption": "{subPlot} looks at Elthiar now, and she smiles gently back.",
+  "status": "draft"
+ },
+ "a715233ae6e40f9c": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[1]/then/outcomes[0]/script[40]",
+  "caption": "In the dark by the doorway, {hero} frowns at Elthiar, who looks back at them. {hero2} waits out in the pale mist, with {hero3} and {hero4}.",
+  "status": "draft"
+ },
+ "9818725d56993752": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[1]/then/outcomes[0]/script[54]/splitBranches[1][0]",
+  "caption": "A clear night sky, full of stars.",
+  "status": "draft"
+ },
+ "4b560ebdc79b46f1": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[1]/then/outcomes[0]/script[55]",
+  "caption": "Elthiar stands under the stars, above dark treetops, gazing out.",
+  "status": "draft"
+ },
+ "6bf0e91482248ec0": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[5]/splitBranches[0][0]",
+  "caption": "{hero} is a small figure far out in the mist, near a tiny green archway. In the doorway, {hero2} turns to look. {hero3} turns too. {hero4} looks solemn.",
+  "status": "draft"
+ },
+ "538375614725ec2f": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[5]/splitBranches[1][0]",
+  "caption": "{hero} is a small figure far out in the mist, near a tiny green archway. {hero2} stands in the doorway, with {hero3} and {hero4}.",
+  "status": "draft"
+ },
+ "2871a57fa9247b10": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[7]",
+  "caption": "{hero2} and {hero} stand on either side of a leafy archway in the mist. A stone path leads through it, to sunny green hills. {hero3} stands nearby.",
+  "status": "draft"
+ },
+ "99325a420234b243": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[8]",
+  "caption": "{hero4} stands a little apart in the pale mist, looking over, {hero4:face}.",
+  "status": "draft"
+ },
+ "04b8dd602f59d3ce": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[19]",
+  "caption": "A quiet study at night, with a dim hanging lamp, a shelf of books and drifting sparks of light.",
+  "status": "draft"
+ },
+ "6dd5fa0bdc6aa1a0": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[2]/then/outcomes[0]/script[24]",
+  "caption": "{subPlot}, {subPlot:face}, looks out at the night sky, full of stars above dark treetops.",
+  "status": "draft"
+ },
+ "838c1572b62b301d": {
+  "effect": "villain_glyffrix_3_8_final",
+  "path": "/outcomes[3]/then/outcomes[0]/script[30]",
+  "caption": "Glyffrix watches Elthiar from the dais, eyes narrowed. She looks ahead with a faint smile.",
+  "status": "draft"
+ },
+ "57499dc836860338": {
+  "effect": "villain_glyffrix_4_wrapups_final",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]",
+  "caption": "{hero} gapes up at a distant village shining in a burst of light. Behind them, a huge horned dragon lies on a stone dais, and a hooded figure stands by it, arms crossed, smiling.",
+  "status": "draft"
+ },
+ "bf9248f4560b212c": {
+  "effect": "villain_glyffrix_4_wrapups_final",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[0][0]",
+  "caption": "A distant village shines in a burst of light. Facing it, a huge horned dragon lies on a stone dais, and a small, pale creature with antlers stands by it.",
+  "status": "draft"
+ },
+ "b95ab4b97375e9e7": {
+  "effect": "villain_glyffrix_4_wrapups_final",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[1][0]/splitBranches[0][0]",
+  "caption": "{hero4} looks up at a distant village shining in a burst of light. Behind them, a huge horned dragon lies on a stone dais, and a hooded figure stands by it, arms crossed, smiling.",
+  "status": "draft"
+ },
+ "975e0044a91dd178": {
+  "effect": "villain_glyffrix_4_wrapups_final",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]/splitBranches[1][0]/splitBranches[1][0]",
+  "caption": "A distant village shines in a burst of light. Facing it, a huge horned dragon lies on a stone dais, and a hooded figure stands by it, arms crossed, smiling.",
+  "status": "draft"
+ },
+ "18c099b6779f968c": {
+  "effect": "villain_glyffrix_dummyEventBallroomRef",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "A ball in a grand, misty hall. Humans and Drauven mingle by tables of drink, while three small, pale creatures play music on a stage.",
+  "status": "draft"
+ },
+ "057367cd463bf55a": {
+  "effect": "villain_glyffrix_dummyEventBallroomRef",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Elsewhere in the hall, a great sculpted brazier blazes with purple fire. Humans and Drauven stand talking and drinking on either side.",
+  "status": "draft"
+ },
+ "227f0d72af14a5c7": {
+  "effect": "villain_glyffrix_dummyEventBallroomRef",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "At the head of the hall, a huge horned dragon lies on a high balcony between two curving stairs, eyes half closed, above the guests.",
+  "status": "draft"
+ }
+}

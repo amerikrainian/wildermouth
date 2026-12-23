@@ -11,11 +11,11 @@ A packet is a folder of panels from whole events, in story order.
 1. `sheetNN.jpg` holds four panels, each under its number in red, with the panels before and after it small on the right. Caption the numbered one.
 2. `look.md` says which hero stands at which x position.
 3. `context.md` has the game's labels for the expressions, the art that is drawn, and the dialogue around each panel.
-4. `../../panels/NNNN.png` is one panel at full size. Open it for small or dark faces, silhouettes, and anything cropped.
+4. `../../panels/NNNN.png` is one panel at full size. Open it for small or dark faces, silhouettes, anything cropped, and when `context.md` lists a `figure:` that you do not see.
 
 Read `look.md` and look at the sheets before opening `context.md`. Labels and dialogue help to understand a picture; they are not a substitute for looking at it.
 
-The heroes are stand-ins, dressed by chance. A stand-in for a role that the story fills as it goes, such as an `npc` or a `monster`, may be quite unlike the real one: another age, another kind of creature.
+The heroes are stand-ins, dressed by chance. A stand-in for a role that the story fills as it goes, such as an `npc` or a `monster`, may be quite unlike the real one: another age, another kind of creature. Nor do they show what the story has just done to a hero: if the dialogue has wings, a crest or a stone arm appear, or a hero made young again, the player's hero has it in the picture, so say so.
 
 ## 2. What to say
 
@@ -27,7 +27,8 @@ The heroes are stand-ins, dressed by chance. A stand-in for a role that the stor
 6. With four or more heroes, say what the group does, then single out one or two who differ.
 7. Small parties leave roles empty, above all `volunteer2`, `hero3`, `hero4` and their like, and the panel is then drawn without them. Never count heroes: "the heroes", not "the five heroes". Put what matters, and whoever `look.md` puts to the fore, in the first sentence; put the others in a later sentence of their own, or in a list with commas, "{leader}, {hero3} and {hero4}". The mod drops a list entry or a later sentence for someone who is not there.
 8. A comic drawn in faded colours is captioned like any other; do not call it a memory.
-9. If a panel is only scenery, the scenery is the content: say what has changed, such as the time of day.
+9. Where `context.md` says the background is only an example, do not name the place or the kind of land: "outdoors", or nothing.
+10. If a panel is only scenery, the scenery is the content: say what has changed, such as the time of day.
 
 ## 3. People
 
@@ -35,7 +36,7 @@ The heroes are stand-ins, dressed by chance. A stand-in for a role that the stor
 2. The heroes drawn are stand-ins. Never mention their looks, clothes, weapon, age or gender. Use "they" and "them", or repeat the name.
 3. Name only heroes who can be seen. Skip one who is cropped to a sliver.
 4. Bystanders, such as `npc` and `folk1`, are named by role when the dialogue around them names them or they speak; `{npc}` becomes whatever the game calls them. A crowd of them is described: "three townsfolk". Never by weapon or clothes: those vary too. In a comic that stands alone, `{npc}` by role is right.
-5. The player knows the game's peoples and fights them, so name the kind wherever the art shows it: a Gorgon (`figure:gorgon/...`), a Drauven, a Morthagi, a Thrixl, a Deepist (`figure:cultist/...`). The kind may also show in names like `morthagi_...`, wreckage included. A people met only in one campaign, such as the Enduring, is named once the dialogue has named it. Not even a comic that stands alone needs them described from nothing. A character with a name of their own gets it once the dialogue in the packet has given it; before that, and in comics that stand alone, describe them. For a named character who is not one of the heroes, "he" or "she" is right when the dialogue uses it; the check will flag it, and may be ignored.
+5. The player knows the game's peoples and fights them, so name the kind wherever the art shows it: a Gorgon (`figure:gorgon/...`), a Drauven, a Morthagi, a Thrixl, a Deepist (`figure:cultist/...`). The kind may also show in names like `morthagi_...`, wreckage included. A people met only in one campaign, such as the Enduring, is named once the dialogue has named it. Not even a comic that stands alone needs them described from nothing. A character with a name of their own gets it once the dialogue in the packet has given it; before that, and in comics that stand alone, describe them. For a named character who is not one of the heroes, "he" or "she" is right when the dialogue uses it; the check will flag it, and may be ignored. This never goes for anyone with a marker: an `{npc}` may be a man in one telling and a woman in the next, and a stand-in's pronouns in the dialogue mean nothing. When the dialogue plainly gives a role's holder a fixed name, as with a `legend`, use the name.
 6. A `{monster}` or `{attacker}` role can be any creature: say "the monster", without the marker, and nothing about its body.
 7. Someone out of the picture is not named, even when it is plain who is being looked at: "at someone out of view".
 8. If the game hides who a figure is, as with a silhouette, do not give it away. Do compare its outline with the art listed for the panel: a held weapon can pass for a claw, and a creature's tail end for its head.
@@ -45,10 +46,11 @@ The heroes are stand-ins, dressed by chance. A stand-in for a role that the stor
 
 1. Describe the face that is drawn. The label is the game's name for the expression, and a sighted reader never sees it: a face labelled "grim" often reads as angry.
 2. Where the face and the label pull apart, use words true of both: "glowers", "stares, wide-eyed". Where no words are true of both, follow the face.
-3. Check where the eyes and the head point. Up or down, at whom, or at nothing in view. When two people face each other, say so: "{leader} smiles at {hunter}, who scowls back."
-4. Where `context.md` gives a hero's label as "(varies)", their face differs from one telling to the next: leave that one hero's feeling out, and say what they do. Everyone else is as drawn.
-5. "Silent only in some tellings" means the panel has words in others. Write for the silence; never repeat or hint at the words.
-6. Do not make a list of who looks at whom. Say what passes between them: "{leader} and {hothead} glare at each other while {healer} stares at the floor", not three sentences of gazes.
+3. Check where the eyes and the head point. Up or down, at whom, or at nothing in view. When two people face each other, say so: "{leader} smiles at {hunter}, who scowls back." The commonest slip is a figure in the background said to watch the one in front, whose head is in fact turned away: check each before writing "looks on" or "the heroes gaze".
+4. Where `context.md` gives a hero's label as "(varies)", their face differs from one telling to the next: do not say what feeling you see on that one hero. Say what they do, and where the look matters let the mod say it: `{hook2:face}` becomes the word for the face in this telling, as in "{hook2} looks {hook2:face}." or "{hook2} turns to {hook}, {hook2:face}." It can be any of grim, interested, skeptical, doubtful, angry, happy, playful, sad, scared, surprised and the like, so the sentence must bear them all. Everyone else is as drawn, and is described as usual, without this marker.
+5. A face labelled "default" is the stand-in's own resting look, a smirk on one and a frown on another, and the player's hero has a different one: give no feeling for it.
+6. "Silent only in some tellings" means the panel has words in others. Write for the silence; never repeat or hint at the words.
+7. Do not make a list of who looks at whom. Say what passes between them: "{leader} and {hothead} glare at each other while {healer} stares at the floor", not three sentences of gazes.
 
 ## 5. Do not invent
 

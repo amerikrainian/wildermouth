@@ -36,7 +36,7 @@ WORK = ROOT / "game" / "captions"
 CAPTIONS = HERE / "captions"
 TABLE = ROOT / "module" / "src" / "main" / "resources" / "locale" / "en" / "comics.json"
 LONGEST = 220
-HERO = re.compile(r"\{(\w+(?:\.\d+)?)\}")
+HERO = re.compile(r"\{(\w+(?:\.\d+)?)(?::face)?\}")
 GENDERED = re.compile(r"\b(he|him|his|she|her|hers|man|men|woman|women|boy|girl|lady|himself|herself)\b", re.I)
 LOOKS = re.compile(r"\b(\w+-haired|blonde?|bearded|sword|staff|axe|tunic|dress|cloak)\b", re.I)
 
@@ -103,10 +103,13 @@ def shifting(text: str, owner: str | None) -> set[str]:
     return {who or owner for branch in bare for who in FACE.findall(branch)} - {None}
 
 
-def silent(node, path: str, words: dict[str, str], found: list) -> None:
+def silent(node, path: str, words: dict[str, str], found: list, place: list[bool]) -> None:
+    """Adds the silent panels below node. place[0] is whether the background, which a panel hands on, is the map's own."""
     if isinstance(node, dict):
         panel = node.get("panel")
         if isinstance(panel, dict):
+            if panel.get("bg") or panel.get("bgAuto"):
+                place[0] = bool(panel.get("bgAuto"))
             slots = panel.get("actorSlots") or []
             lines, faces = [], set()
             for box in panel.get("textSlots") or []:
@@ -117,13 +120,17 @@ def silent(node, path: str, words: dict[str, str], found: list) -> None:
                     faces |= shifting(line, box.get("pointerOwner") or (slots[n] or {}).get("role", "self") if 0 <= n < len(slots)
                                       else box.get("pointerOwner"))
             if all(can_be_empty(line) for line in lines):
-                found.append((path, "sometimes" if lines else "always", ",".join(sorted(faces))))
+                painted = any(s and (s.get("assetSpec") or "").startswith("comicBg:") for s in slots)
+                found.append((path, "sometimes" if lines else "always", ",".join(sorted(faces)),
+                              "anywhere" if place[0] and not painted else ""))
             return
         for k, v in node.items():
-            silent(v, f"{path}/{k}", words, found)
+            if k in ("script", "promptScript"):
+                place[0] = True
+            silent(v, f"{path}/{k}", words, found, place)
     elif isinstance(node, list):
         for i, v in enumerate(node):
-            silent(v, f"{path}[{i}]", words, found)
+            silent(v, f"{path}[{i}]", words, found, place)
 
 
 def plan(source: str) -> None:
@@ -140,10 +147,10 @@ def plan(source: str) -> None:
         name = (effect.get("info") or {}).get("sourceFile") or file.relative_to(effects).with_suffix("").as_posix()
         text = texts / f"{name}.properties"
         found: list = []
-        silent(effect, "", props(text.read_text("utf-8")) if text.is_file() else {}, found)
+        silent(effect, "", props(text.read_text("utf-8")) if text.is_file() else {}, found, [True])
         if found and not text.is_file():
             print(f"no text for {effect['id']}, so all of it counts as silent: {text}")
-        lines += [f"{len(lines) + n:04}\t{effect['id']}\t{path}\t{when}\t{faces}" for n, (path, when, faces) in enumerate(found, 1)]
+        lines += [f"{len(lines) + n:04}\t{effect['id']}\t{path}\t{when}\t{faces}\t{where}" for n, (path, when, faces, where) in enumerate(found, 1)]
     (WORK / source).mkdir(parents=True, exist_ok=True)
     (WORK / source / "plan.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{source}: {len(lines)} panels, {sum(line.split(chr(9))[3] == 'sometimes' for line in lines)} of them silent only in some tellings")
@@ -219,6 +226,15 @@ def problems(caption: str, panel: dict) -> list[str]:
     return out
 
 
+FEELING = r"(?:grim|stern|frown|scowl|smil|smirk|grin|worr|uneas|doubt|\bsad|glare|glower|calm|weary|solemn|wary|warily|unmoved|serious)"
+
+
+def resting(caption: str, panel: dict) -> list[str]:
+    """Heroes given a feeling though the panel leaves their face as it always is, which is each hero's own."""
+    return [m for m in dict.fromkeys(f"{{{marker(s)}}}" for s in panel["slots"] if s["who"] and s["form"] == "frame-default")
+            if re.search(re.escape(m) + r"(?:(?! and \{| who )[^.;{]){0,40}" + FEELING, caption, re.I)]
+
+
 def words(panels: list) -> str:
     return " // ".join(" ".join((f"{b['who']}: " if b["who"] else "") + b["text"] for b in p) or "(no words)" for p in panels) or "(none)"
 
@@ -290,6 +306,8 @@ def packets(source: str, size: int) -> None:
                                                for s in people) or "none"),
                         "- Art: " + art(p),
                         f"- Before: {words(p['before'])}", f"- After: {words(p['after'])}"]
+            if when[p["id"]][2]:
+                context.append("- The background is that of wherever the heroes are on the map; this one is only an example")
             if when[p["id"]][0] == "sometimes":
                 context.append("- Silent only in some tellings" + (f"; in others it says: {words(p['own'])}" if any(p["own"]) else "; in others it has words, not given here"))
             context.append("")
@@ -309,6 +327,7 @@ def check(source: str, packet: str) -> None:
     for i in sorted(wanted & set(given)):
         panel = json.loads((WORK / source / "panels" / f"{i}.json").read_text("utf-8"))
         wrong += [f"{i} {why}" for why in problems(given[i]["caption"], panel)]
+        wrong += [f"{i} may give a feeling to {who}, whose face is only at rest" for who in resting(given[i]["caption"], panel)]
         doubt = given[i].get("doubt")
         if doubt and (doubt.get("kind") not in ("story", "detail") or not doubt.get("why")):
             wrong.append(f"{i}: a doubt has a kind, story or detail, and a why")

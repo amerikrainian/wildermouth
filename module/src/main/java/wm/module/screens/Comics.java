@@ -203,8 +203,12 @@ final class Comics {
         return faces(panel, d);
     }
 
-    /** The name of who plays a role in the panel, "party.1" the second of several; null when it draws nobody for it. */
+    /** The name of who plays a role in the panel, "party.1" the second of several, or with ":face" their look; null when it draws nobody for it. */
     private static String playing(ComicPanel panel, String role, LegacyViewDependencies d) {
+        boolean face = role.endsWith(FACE);
+        if (face) {
+            role = role.substring(0, role.length() - FACE.length());
+        }
         int dot = role.indexOf('.');
         int index = dot < 0 ? 0 : Integer.parseInt(role.substring(dot + 1));
         String wanted = dot < 0 ? role : role.substring(0, dot);
@@ -212,10 +216,19 @@ final class Comics {
             ComicPanel.ActorSlot slot = panel.actorSlots.get(i);
             if (slot != null && slot.assetSpec == null && slot.role != null && slot.roleIndex == index
                     && slot.role.name().equals(wanted) && slot.entityId != null) {
-                return name(slot, d);
+                return !face ? name(slot, d) : face(slot) != null ? face(slot) : Loc.get("ui", "comic.face.default");
             }
         }
         return null;
+    }
+
+    private static final String FACE = ":face";
+
+    /** The word for the look an actor is drawn with; null for a face at rest. */
+    private static String face(ComicPanel.ActorSlot slot) {
+        String form = slot.overrideForm != null ? slot.overrideForm : slot.form;
+        return form == null || !form.startsWith("frame-") || form.equals("frame-default") ? null
+                : Loc.getOrDefault("ui", "comic.face." + form.substring("frame-".length()), null);
     }
 
     private static String faces(ComicPanel panel, LegacyViewDependencies d) {
@@ -227,9 +240,7 @@ final class Comics {
             if (name == null) {
                 continue;
             }
-            String form = slot.overrideForm != null ? slot.overrideForm : slot.form;
-            String face = form == null || !form.startsWith("frame-") ? null
-                    : Loc.getOrDefault("ui", "comic.face." + form.substring("frame-".length()), null);
+            String face = face(slot);
             String shown = face == null ? name : Loc.get("ui", "comic.face", "who", name, "face", face);
             if (!who.contains(shown)) {
                 who.add(shown);

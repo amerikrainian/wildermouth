@@ -90,6 +90,8 @@ class CaptionTest {
         cast.put("party.1", "Bram");
         assertEquals("Ana $1's hand is on Bram.", Caption.fill("{leader}'s hand is on {party.1}.", cast::get));
         assertEquals("Rain.", Caption.fill("Rain.", cast::get));
+        cast.put("leader:face", "grim");
+        assertEquals("Ana $1 looks grim.", Caption.fill("{leader} looks {leader:face}.", cast::get));
         assertNull(Caption.fill("{leader} looks at {healer}.", cast::get));
         assertNull(Caption.fill(null, cast::get));
     }

@@ -204,12 +204,8 @@
  "62cd2c3a211b6e2a": {
   "effect": "villain_cvawn_wrapupFinal",
   "path": "/outcomes[0]/script[0]",
-  "caption": "Morning at a fairground. A patchwork wooden dragon stands among the tents, jaws open, and in the sky behind it hangs the faint shape of a real dragon, wings spread.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "the faint dragon in the sky could be a spirit, a memory or a living dragon"
-  }
+  "caption": "Morning at a fairground. A patchwork wooden dragon stands among the tents, jaws open, and in the sky behind it hangs the faint shape of the dragon Cvawn, wings spread.",
+  "status": "draft"
  },
  "079dcb1a12501f48": {
   "effect": "plot_villain_cvawn_5_2a_keystone_arrive",
@@ -232,7 +228,7 @@
  "e4ede7cbc34cd11d": {
   "effect": "plot_villain_cvawn_5_2a_keystone_victory",
   "path": "/outcomes[0]/script[6]",
-  "caption": "{hero} looks gravely across the chamber at the others. {hero2} answers with a small smile. {hero3} gazes back intently.",
+  "caption": "{hero} looks gravely across the chamber at the others. {hero2} and {hero3} gaze back.",
   "status": "draft",
   "doubt": {
    "kind": "detail",
@@ -344,7 +340,7 @@
  "c05b91e994dd2be6": {
   "effect": "plot_villain_cvawn_3_2_capstone_victory",
   "path": "/outcomes[0]/script[22]/splitBranches[1][0]",
-  "caption": "In the dark, {hero2} gazes calmly at something out of view. {hero3} looks the same way, scowling.",
+  "caption": "In the dark, {hero2} gazes at something out of view. {hero3} looks the same way, scowling.",
   "status": "draft"
  },
  "4aba6536bf6d6a28": {
@@ -362,7 +358,7 @@
  "ec951a5eb893f6f5": {
   "effect": "plot_villain_cvawn_5_3_capstone_victory",
   "path": "/outcomes[0]/script[1]",
-  "caption": "The heroes cross the volcano's dark ridge, the dead dragon's great wings looming behind them. {hero} is grim. {hero2} trudges ahead, weary. {hero3} glances back.",
+  "caption": "The heroes cross the volcano's dark ridge, the dead dragon's great wings looming behind them. {hero} is grim. {hero2} trudges ahead. {hero3} glances back.",
   "status": "draft"
  }
 }

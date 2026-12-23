@@ -26,7 +26,7 @@
  "f4678f66254cb81a": {
   "effect": "villain_ecthis_1_3_enchanted_missionVictory",
   "path": "/outcomes[0]/script[14]",
-  "caption": "{mystic} is calm now, with a faint smile.",
+  "caption": "{mystic} is calm now.",
   "status": "draft"
  },
  "996b84a79b847114": {
@@ -96,22 +96,14 @@
  "1e4cba3037d0bede": {
   "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
   "path": "/outcomes[0]/script[9]",
-  "caption": "{npc}'s hand is at the arm of {hook}, who looks down with a frown. Behind {hook}, a faint, see-through shadow of a person stands in the stone arch.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "the shadow is npc2 blacked out; who or what it is stays unsaid"
-  }
+  "caption": "{npc}'s hand is at the arm of {hook}, who looks down with a frown. Behind {hook}, in the stone arch, stands a faint, see-through shadow with {hook}'s own outline.",
+  "status": "draft"
  },
  "a632efd9a793b294": {
   "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
   "path": "/outcomes[0]/script[10]",
-  "caption": "The same faint shadow of a person stands in the forest near the unlit campfire. No one else is there.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "the shadow is npc2 blacked out; who or what it is stays unsaid"
-  }
+  "caption": "The same faint shadow, with {npc2}'s outline, stands in the forest near the unlit campfire. No one else is there.",
+  "status": "draft"
  },
  "b1b0c11829bf0ff4": {
   "effect": "villain_ecthis_3_3_princessofLight_capstone_arriveAtSite",
@@ -308,13 +300,13 @@
  "d77fdd231634b47d": {
   "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
   "path": "/outcomes[0]/script[17]/splitBranches[0][22]",
-  "caption": "A wide valley under stars and a crescent moon, with a waterfall between tall cliffs. {npc4} looks out over it with a slight smile.",
+  "caption": "A wide valley under stars and a crescent moon, with a waterfall between tall cliffs. {npc4} looks out over it.",
   "status": "draft"
  },
  "77155a3c0ce68ab7": {
   "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
   "path": "/outcomes[0]/script[17]/splitBranches[0][27]",
-  "caption": "{npc4} smirks at {subPlot3}, who looks back from the water, brows raised. Faint shadows hang behind them: Ecthis behind {npc4}, the Mothman behind {subPlot3}.",
+  "caption": "{npc4} looks at {subPlot3}, who looks back from the water. Faint shadows hang behind them: Ecthis behind {npc4}, the Mothman behind {subPlot3}.",
   "status": "draft"
  },
  "94c808df82f62564": {
@@ -344,12 +336,8 @@
  "431e71b2ea8d0a0f": {
   "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
   "path": "/outcomes[0]/script[17]/splitBranches[1][9]",
-  "caption": "In the glowing water, a picture: two people laugh together, with {subPlot3}, much smaller, between them. Ecthis, a black outline, watches.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "the small figure is drawn as an adult stand-in at half size; it may be meant as a child"
-  }
+  "caption": "In the glowing water, a picture: a mother and father laugh together, with {subPlot3}, small as a child, between them. Ecthis, a black outline, watches.",
+  "status": "draft"
  },
  "ec5721adcb054820": {
   "effect": "villain_ecthis_5_12_memoriesMeantheWorld_missionVictory",
@@ -516,7 +504,7 @@
  "a8e937b34705f599": {
   "effect": "villain_ecthis_2_2_withintheRift_capstone_arriveAtSite",
   "path": "/outcomes[0]/script[0]",
-  "caption": "In a misty swamp, the heroes stand among glowing Thrixl eggs and cocoons, by a huge hollow tree with a dark hole broken into it. {mystic} frowns toward it.",
+  "caption": "In a misty swamp, the heroes stand among glowing Thrixl eggs and cocoons, by a huge hollow tree with a dark hole broken into it. {mystic} looks toward it.",
   "status": "draft"
  },
  "17286e1439df2ff0": {
@@ -546,7 +534,7 @@
  "bec2c1196e40e1af": {
   "effect": "villain_ecthis_1_4c_victory_catchingOn",
   "path": "/outcomes[0]/script[6]/splitBranches[0][0]",
-  "caption": "Out in the open hills, {warrior} looks back at {mystic}. {bookish} has come up between them.",
+  "caption": "Out in the open hills, {warrior} looks back at {mystic}, {warrior:face}. {bookish} has come up between them.",
   "status": "draft"
  },
  "c6b796a58a7031e8": {
@@ -582,7 +570,7 @@
  "211978b0eb7b613a": {
   "effect": "villain_ecthis_2_1_noTimeforRiddles_tidingOmen",
   "path": "/outcomes[0]/script[9]",
-  "caption": "In the ruins, {hunter} and {warrior} stand close together, facing the Mothman.",
+  "caption": "In the ruins, {hunter} and {warrior} stand close together, facing the Mothman. {hunter} looks {hunter:face}. {warrior} looks {warrior:face}.",
   "status": "draft",
   "doubt": {
    "kind": "detail",
@@ -622,7 +610,7 @@
  "98a35a094b6024fa": {
   "effect": "villain_ecthis_3_2_scattered_wildernessScouting",
   "path": "/outcomes[0]/script[4]",
-  "caption": "{hunter} frowns up at {ship} across the campsite.",
+  "caption": "{hunter} frowns up at {ship} across the campsite. {ship} looks {ship:face}.",
   "status": "draft"
  },
  "dc53ec9a8028006b": {
@@ -634,13 +622,13 @@
  "dc47700a01cac313": {
   "effect": "villain_ecthis_3_5_unfinished_capstone_plot",
   "path": "/outcomes[0]/script[14]",
-  "caption": "By the glow of the hearth, {ship} leans toward {hook}, and the two look at each other in silence.",
+  "caption": "By the glow of the hearth, {ship} leans toward {hook}, and the two look at each other in silence. {ship} looks {ship:face}. {hook} looks {hook:face}.",
   "status": "draft"
  },
  "3ed43f20483846d6": {
   "effect": "villain_ecthis_4_4_strungAlong_escape",
   "path": "/outcomes[0]/script[2]",
-  "caption": "{hunter} looks back over their shoulder among the ruined walls.",
+  "caption": "{hunter} looks back over their shoulder among the ruined walls, {hunter:face}.",
   "status": "draft"
  },
  "02f59af643410e01": {
@@ -652,7 +640,7 @@
  "366a58fb333054ee": {
   "effect": "villain_ecthis_4_4_strungAlong_escape",
   "path": "/outcomes[0]/script[4]",
-  "caption": "{hunter} gazes out over the misty ruins.",
+  "caption": "{hunter} gazes out over the misty ruins, {hunter:face}.",
   "status": "draft"
  },
  "ed276dfdec59b6c5": {
@@ -788,7 +776,7 @@
  "6f7c55bcd8a68ea9": {
   "effect": "villain_ecthis_5_1_3_missionVictory",
   "path": "/outcomes[0]/script[56]",
-  "caption": "In the torchlit cellar, {hook} looks at the Mothman, who gazes away into the dark.",
+  "caption": "In the torchlit cellar, {hook}, {hook:face}, looks at the Mothman, who gazes away into the dark.",
   "status": "draft"
  },
  "28b42ec2becc6476": {

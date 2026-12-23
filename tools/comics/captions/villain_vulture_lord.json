@@ -1,0 +1,924 @@
+{
+ "960c65a9a24b1825": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Crossing a dry brown field, {bookish} trails well behind the others, gazing off to one side. Further on, {healer} glances back.",
+  "status": "draft"
+ },
+ "a67bca1e81979adb": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{healer} looks back with one eyebrow raised.",
+  "status": "draft"
+ },
+ "ebbf1d4bbcef66b9": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hero} throws their head back, laughing. {bookish} and {healer} grin along, and {goofball} and {hothead} smile too.",
+  "status": "draft"
+ },
+ "62493383ae0d70ea": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "A Morthagi looms out of the smoke, all brass gears and claws under a bare animal skull.",
+  "status": "draft"
+ },
+ "67f19068c1bc6b8d": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[17]",
+  "caption": "Among the burning ruins, {hero} and {hothead} stand ready to fight, glaring in opposite directions. {bookish} snarls behind them. {healer} stares ahead in alarm.",
+  "status": "draft"
+ },
+ "3593496915ccc187": {
+  "effect": "plot_villain_vulture_lord_2_2_arriveAtSite",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "Against the fire-lit sky, a Drauven stalks forward with a blade in hand.",
+  "status": "draft"
+ },
+ "c5f9c15db7be42d3": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hero} and {hothead} stand in the lantern-lit barn, their faces grave.",
+  "status": "draft"
+ },
+ "f4bb7d5b76f608da": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "Deeper in the barn, three townsfolk huddle around the grain sacks, glowering.",
+  "status": "draft"
+ },
+ "a420c30321f7b3f5": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{hero} looks back uneasily in the gloom of the barn. {healer} and {goofball} scowl the same way. {bookish} looks ahead, worried.",
+  "status": "draft"
+ },
+ "ba9e0ba318d91485": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "{bookish} frowns hard at someone out of view. {hero} looks the same way, uneasy.",
+  "status": "draft"
+ },
+ "5838fdcefc0e47ae": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[25]",
+  "caption": "{volunteer} has set the pitchfork aside and turned away, scowling. {farmer} looks sternly after them. Behind, {hero} frowns, and {bookish} looks uneasy.",
+  "status": "draft"
+ },
+ "cfdfbe85bd4b0d01": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[26]",
+  "caption": "{hero} frowns at someone out of view. {bookish} glances up at {hero}, worried. {healer} looks sheepish.",
+  "status": "draft"
+ },
+ "269e6d0092e70400": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[29]",
+  "caption": "{hero}, {healer} and {bookish} all frown at someone out of view.",
+  "status": "draft"
+ },
+ "d0084dd5f4a9db8b": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[37]",
+  "caption": "{farmer} looks down grimly, with the heroes gathered around. {hero}, {bookish} and {hothead} frown. {healer} and {goofball} look troubled.",
+  "status": "draft"
+ },
+ "369c5002b342ed20": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[38]",
+  "caption": "{farmer} looks up towards {hothead}, troubled. {bookish} turns to {hothead} too, frowning, and {hothead} looks calmly back.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "whether Hothead is calm or faintly smiling"
+  }
+ },
+ "a222ddad288008ff": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[48]/splitBranches[0][1]",
+  "caption": "Under a smoky sky outside, {hero}, {healer}, {hothead} and {bookish} all stare the same way, stony-faced.",
+  "status": "draft"
+ },
+ "c9ec439979a7bccc": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[48]/splitBranches[0][3]",
+  "caption": "The heroes stand among the wreckage of the village, still frowning. No one looks at anyone else.",
+  "status": "draft"
+ },
+ "7c9664e62cd5133a": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[0]/script[49]",
+  "caption": "The heroes leave the ruined houses behind them. Vultures circle overhead.",
+  "status": "draft"
+ },
+ "ee56586c14f79062": {
+  "effect": "plot_villain_vulture_lord_2_2_victory",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Outside a barn, {volunteer} levels a pitchfork at the heroes, glaring. {farmer} stands between them, calm, one hand held out. {hero} eyes the pitchfork warily.",
+  "status": "draft"
+ },
+ "a353d9a8d2f925e6": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_arrive",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "Morthagi perch on the rocks all around the heroes, and another lurks in the mouth of a cave. The heroes stand close together, tensely watching every side.",
+  "status": "draft"
+ },
+ "6746668f26c4c6c9": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_arrive",
+  "path": "/outcomes[0]/script[19]",
+  "caption": "{hero} and {healer} scowl. {bookish} just stares, uneasy.",
+  "status": "draft"
+ },
+ "c205827e38081a74": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_arrive",
+  "path": "/outcomes[0]/script[31]",
+  "caption": "{hook2} glares at {volunteer2}, teeth bared. {volunteer2} looks back, taken aback.",
+  "status": "draft"
+ },
+ "2a3724a2e0a9a5ed": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_arrive",
+  "path": "/outcomes[0]/script[35]/splitBranches[0][1]",
+  "caption": "{hothead} and {hero} look uneasy. {bookish} and {healer} frown.",
+  "status": "draft"
+ },
+ "467d257a57c300bf": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "{healer} stands among workbenches heaped with tools and scraps. {bookish} looks on with a frown. {goofball} gazes about.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "what each one is looking at"
+  }
+ },
+ "69bf3285fedd5167": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[2]/splitBranches[0][0]",
+  "caption": "{hothead} stands beside a cluttered workbench, {hothead:face}, under a glowing green lamp.",
+  "status": "draft"
+ },
+ "0aca44579a6e4a40": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[2]/splitBranches[0][2]",
+  "caption": "The heroes move off past heaps of broken machinery. {hero} scowls, {hothead} grimaces and {healer} looks worried.",
+  "status": "draft"
+ },
+ "0a78ad450f824e91": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[2]/splitBranches[0][3]",
+  "caption": "{bookish} pauses by the scrap heap and looks the other way, frowning at something out of view.",
+  "status": "draft"
+ },
+ "baeb9764186ce1ff": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{bookish} reaches down towards a golden vulture emblem, gleaming on the broken metal body of {hook2}.",
+  "status": "draft"
+ },
+ "450cfcdeeb89e81e": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]",
+  "caption": "{bookish} holds the vulture emblem by its loop and looks down at it, {bookish:face}. The lifeless metal hand of {hook2} lies behind.",
+  "status": "draft"
+ },
+ "a10ae5ff74f63c87": {
+  "effect": "plot_villain_vulture_lord_2_3m_capstone_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "In an earthen tunnel, {bookish} stands with the vulture emblem in hand. {hero} looks back at {bookish}. {healer} and {hothead} wait nearby.",
+  "status": "draft"
+ },
+ "9deae8ec1583b4b8": {
+  "effect": "plot_villain_vulture_lord_2_4d_capstone_arrive",
+  "path": "/outcomes[6]/script[0]",
+  "caption": "In a torchlit cave, a robed figure with wing-like shoulders is speaking. {hook2} listens. A fiery-mouthed Morthagi and someone in a vulture mask stand by, and {npc} glowers from the shadows.",
+  "status": "draft"
+ },
+ "dc920d953be7ae4c": {
+  "effect": "plot_villain_vulture_lord_2_4m_capstone_arrive",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "The heroes face one another among the abandoned tents. {hero}, {bookish}, {healer} and {goofball} are frowning. {hothead} looks uneasy.",
+  "status": "draft"
+ },
+ "b600a76e602bb656": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_arrive",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][1]",
+  "caption": "{hero} and {hothead} walk on through the foggy field, past an abandoned wheelbarrow. {hero} looks {hero:face}. {hothead} looks {hothead:face}.",
+  "status": "draft"
+ },
+ "ef2c9791a6ab556e": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_arrive",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][13]",
+  "caption": "{hero} turns to {healer} with a doubtful frown. {healer} stares sternly ahead. {bookish} watches, concerned.",
+  "status": "draft"
+ },
+ "8bdf251dcdd0c008": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_midMission",
+  "path": "/outcomes[3]/script[0]/splitBranches[0][2]",
+  "caption": "From behind a row of sharpened stakes, {bookish}, {hero} and {hothead} glare at someone out of view.",
+  "status": "draft"
+ },
+ "66d33c8c8ec46146": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_midMission",
+  "path": "/outcomes[3]/script[0]/splitBranches[0][5]",
+  "caption": "{hook2} perks up with a gleeful, open-mouthed grin.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the marks by the head could be a laugh or a sudden idea"
+  }
+ },
+ "b3395cea8728a948": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_midMission",
+  "path": "/outcomes[3]/script[0]/splitBranches[0][6]",
+  "caption": "{bookish} looks back at {hero} and {hothead}, who both frown. The monster looms on the other side of the stakes, facing them.",
+  "status": "draft"
+ },
+ "a21ec9001d7aadab": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_midMission",
+  "path": "/outcomes[3]/script[0]/splitBranches[1][1]",
+  "caption": "{hothead} and {hero} stare grimly towards the fighting. {bookish} leans forward beside them, alert.",
+  "status": "draft"
+ },
+ "be154403a7caa13c": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_victory",
+  "path": "/outcomes[3]/script[9]/splitBranches[0][0]",
+  "caption": "The heroes stand outside the barn, sombre. {hero} and {hothead} hang their heads, frowning. By the barn door, {farmer} and {volunteer} face each other sadly.",
+  "status": "draft"
+ },
+ "52608ab471dd6224": {
+  "effect": "plot_villain_vulture_lord_3_2_keystone_victory",
+  "path": "/outcomes[3]/script[9]/splitBranches[1][0]",
+  "caption": "The heroes stand outside the barn, sombre. {hero} looks thoughtful, and {hothead} frowns. By the barn door, {farmer} and {volunteer} stand together sadly.",
+  "status": "draft"
+ },
+ "c4ab03d424de722b": {
+  "effect": "plot_villain_vulture_lord_3_3_keystone_scouting",
+  "path": "/outcomes[0]/script[29]",
+  "caption": "Against a blood-red sky, the black shape of a vulture swoops down with a blazing star of light in its beak.",
+  "status": "draft"
+ },
+ "1ec2cb6786d4a191": {
+  "effect": "plot_villain_vulture_lord_3_3_keystone_scouting",
+  "path": "/outcomes[0]/script[30]",
+  "caption": "Where the vulture landed, a robed figure now stands upright like a person, black against a huge blazing sun.",
+  "status": "draft"
+ },
+ "6f05ed3a07dfb2e9": {
+  "effect": "plot_villain_vulture_lord_3_3_keystone_scouting",
+  "path": "/outcomes[0]/script[51]/splitBranches[0][2]",
+  "caption": "The heroes set off across a green valley. {hothead}, {hero}, {bookish} and {goofball} look grimly determined. {healer} is with them.",
+  "status": "draft"
+ },
+ "83162c63e32daf77": {
+  "effect": "plot_villain_vulture_lord_3_3_keystone_scouting",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "In a room full of books and curios, {npc3} smiles slyly and holds out a sheet of paper marked with a vulture emblem. {bookish} leans in, frowning. The other heroes watch uneasily.",
+  "status": "draft"
+ },
+ "1bf4b99700244ce8": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{hothead} and {bookish} look down the road past a broken fence, at something out of view. {healer} looks the same way.",
+  "status": "draft"
+ },
+ "e30caa4d10bf2312": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{hothead} stares, eyebrows raised. {bookish} glances back, doubtful.",
+  "status": "draft"
+ },
+ "efc07bb6e9a2310d": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{npc} sits low against a fence, scowling. {goofball} stands over the prisoner with a hard stare.",
+  "status": "draft"
+ },
+ "69d3942da4ba01ae": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "Outside a stone cottage, the heroes stand around {npc}, who glowers up at {healer}. {healer} and {hothead} frown. {hero} looks uneasy.",
+  "status": "draft"
+ },
+ "2fe07f31a5a9a25d": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[24]",
+  "caption": "{npc} glares up sullenly and says nothing.",
+  "status": "draft"
+ },
+ "dad6fe6ada361465": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[38]",
+  "caption": "{npc} frowns at {healer}, who looks away, troubled. {hothead} and {bookish} look concerned too.",
+  "status": "draft"
+ },
+ "35dd17ccc89cdbff": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[40]",
+  "caption": "By the cottage door, {healer} and {hothead} frown at each other. {bookish} looks grim, and {hero} and {npc2} look worried.",
+  "status": "draft"
+ },
+ "b873b8b2dc4d5a10": {
+  "effect": "plot_villain_vulture_lord_3_4_job",
+  "path": "/outcomes[0]/script[44]",
+  "caption": "{npc2} gapes in surprise. {goofball} has joined them, scowling. {healer}, {hero} and {hothead} look uneasy.",
+  "status": "draft"
+ },
+ "02699359aabff8d0": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_arrive",
+  "path": "/outcomes[2]/script[14]",
+  "caption": "In the dark forest, a Drauven stops at a mossy boulder, puzzled. A question mark hangs over its head.",
+  "status": "draft"
+ },
+ "90b9922ad690358e": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_arrive",
+  "path": "/outcomes[2]/script[15]",
+  "caption": "Further on, {hero} and {bookish} steal away through the undergrowth.",
+  "status": "draft"
+ },
+ "f0dda13efcd24fe3": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_arrive",
+  "path": "/outcomes[2]/script[20]",
+  "caption": "A Drauven's clawed hand points downwards, fingers wiggling.",
+  "status": "draft"
+ },
+ "ca81a2dd2c0b99d4": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_arrive",
+  "path": "/outcomes[2]/script[21]",
+  "caption": "The clawed hand jerks upwards in a zigzag, claws spread.",
+  "status": "draft"
+ },
+ "8174d41f994177f4": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_arrive",
+  "path": "/outcomes[2]/script[22]",
+  "caption": "Another Drauven's hand answers with a sweep through the air.",
+  "status": "draft"
+ },
+ "844075ce4a4a1c69": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "Among mossy ruins, {hero}, {hero:face}, stands over the body of {hook}, whose hand still grips a weapon. {healer} looks back at {hero}, frowning. {hothead} is already facing away.",
+  "status": "draft"
+ },
+ "e4baad16b3f87ee7": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{healer} looks back at {hero} with concern. {hero} has turned from the body of {hook}, face grim.",
+  "status": "draft"
+ },
+ "fa0a16b714db9fb4": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[3]",
+  "caption": "{hero} looks back down at the body of {hook}, frowning. A golden vulture emblem shines on its chest.",
+  "status": "draft"
+ },
+ "85c71f1cf7b5f074": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[5]/splitBranches[0][0]",
+  "caption": "{hero} lifts the vulture emblem away by its loop. The dead hand still grips its weapon.",
+  "status": "draft"
+ },
+ "5fa6111cbc38f1a9": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "The heroes file away through the forest, grim-faced. {hero} carries the vulture emblem. {healer} comes last, looking uneasy.",
+  "status": "draft"
+ },
+ "2d92240a99563f5f": {
+  "effect": "plot_villain_vulture_lord_2_3d_capstone_victory",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "{hero} stands on a hilltop at dusk, the vulture emblem dangling from one hand. Vultures circle over the forest. {healer} and {hothead} look the other way, frowning.",
+  "status": "draft"
+ },
+ "f2289ba46426e1d1": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][9]",
+  "caption": "Vulta scowls down at something out of view.",
+  "status": "draft"
+ },
+ "3b73416d8e2cbd6e": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][16]",
+  "caption": "{hook2} looks at Vulta, blank-faced. Behind them, {npc} smirks in the shadows.",
+  "status": "draft"
+ },
+ "a422c3ea26732024": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][22]",
+  "caption": "{hook2} heads out, past a figure in a vulture mask. Vulta watches sternly. {npc} looks on from the shadows, uneasy.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "whether Hook2 is walking out or just standing there"
+  }
+ },
+ "5f7102ab3f11c1d6": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][25]",
+  "caption": "Vulta stares into the distance, frowning.",
+  "status": "draft"
+ },
+ "164d78b73e80b5d9": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][12]",
+  "caption": "Vulta and {hook} look at each other across the torchlit cave. {hook} frowns, with a Drauven close behind.",
+  "status": "draft"
+ },
+ "3126a588c1425406": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][16]",
+  "caption": "Vulta stares into the distance, frowning.",
+  "status": "draft"
+ },
+ "54435ecaf7257e03": {
+  "effect": "plot_villain_vulture_lord_2_5_tiding",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Vulta stands before the steps of a great altar, where a fire blazes like the sun. Behind, {npc} glares at Vulta's back.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "Npc's scowl may be aimed at the floor"
+  }
+ },
+ "632f659a9172de5f": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{folk1} gapes in shock as someone pushes past.",
+  "status": "draft"
+ },
+ "464ce7f1ce11eba1": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "{folk2} yells and {folk3} glares, both thrusting burning torches ahead of them.",
+  "status": "draft"
+ },
+ "cb952b8e88ef39fa": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "Their lord, a towering figure with a vulture's head, stands calmly with clawed hands together. {folk4} smiles up from the shadows.",
+  "status": "draft"
+ },
+ "0df2d8bdc5046222": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[8]",
+  "caption": "The great vulture burns, throwing up its claws and screaming. {folk3} and {folk2} grin on either side with their torches; {folk1} stares in horror.",
+  "status": "draft"
+ },
+ "8e3e668eeb401343": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{folk3} bends over the fallen {folk1}, blade in hand, snarling with rage.",
+  "status": "draft"
+ },
+ "e7f594ff7df75b02": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "{folk1} lies on their back as darkness closes in, one arm hanging limp above them.",
+  "status": "draft"
+ },
+ "fd71ee5f4fc58319": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "Everything goes dark. Only {folk1}'s black outline is left, one arm stretched out.",
+  "status": "draft"
+ },
+ "8f924c6c15bc72f8": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "{legend} stands before the blazing altar, their face a human one, with no beak or feathers. They look away, frowning.",
+  "status": "draft"
+ },
+ "9e2f1c2756df5c7d": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[37]",
+  "caption": "In the forest, a vulture cocks its head, a question mark above it.",
+  "status": "draft"
+ },
+ "1c66547e7dcbddb9": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[39]",
+  "caption": "A second vulture looks just as puzzled, with a question mark of its own.",
+  "status": "draft"
+ },
+ "2cca65ad41af3b5d": {
+  "effect": "plot_villain_vulture_lord_3_4_finalPreparations",
+  "path": "/outcomes[0]/script[41]",
+  "caption": "{hothead} and {bookish} make their way through a mountain pass, tiny beneath the towering cliffs.",
+  "status": "draft"
+ },
+ "478072ec247f5afb": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_arrive",
+  "path": "/outcomes[0]/script[11]",
+  "caption": "{hero} and {bookish} stand by a great carved stone in the mountainside, looking toward someone out of view.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the carved stone may be the closed gate itself"
+  }
+ },
+ "64e3c719d525c5f3": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_midMission",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "A blazing bird swoops into the smoky cavern. {hothead} stares up, wide-eyed, and {bookish} scowls. {hero} glares up at the bird.",
+  "status": "draft"
+ },
+ "e133fa758d86a61b": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_midMission",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "A towering, vulture-headed creature bursts through a stone doorway, claws raised, one eye glowing red. {bookish} and {healer} shout as fighters in vulture masks close in and fiery birds swoop overhead.",
+  "status": "draft"
+ },
+ "495a0f2894dc20ff": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[5]",
+  "caption": "{legend} lies in the wreckage, wincing in pain. {bookish}, {hothead} and {healer} stand nearby.",
+  "status": "draft"
+ },
+ "1ea8b447427686d1": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "{npc} lowers their eyes in sorrow, a blade in hand. {legend} looks at them uneasily.",
+  "status": "draft"
+ },
+ "2e440ebabdd01748": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "{legend} slumps forward, grief on their face. {bookish} watches sadly.",
+  "status": "draft"
+ },
+ "d1ba1e1ea720ee10": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[35]",
+  "caption": "In the wreckage, where a robed ruler lay, there is now a great red vulture, wings spread and beak open. {bookish} and {healer} frown at it, while {hothead} stares.",
+  "status": "draft"
+ },
+ "72b05c923388b031": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[38]",
+  "caption": "The vulture perches on the broken steps with its wings half spread. The heroes watch it warily from both sides.",
+  "status": "draft"
+ },
+ "15786103de6650ab": {
+  "effect": "plot_villain_vulture_lord_3_5_capstone_victory",
+  "path": "/outcomes[0]/script[44]/splitBranches[1][3]",
+  "caption": "Outside a cottage in golden fields, {npc2} greets {bookish} with a smile.",
+  "status": "draft"
+ },
+ "e9ff8ff39351d126": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "A dark figure holds up a burning torch at the edge of the blaze.",
+  "status": "draft"
+ },
+ "540adcf368fb9a0d": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[24]",
+  "caption": "A black claw reaches up out of the flames.",
+  "status": "draft"
+ },
+ "21bfb485cfd55e2a": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[28]",
+  "caption": "Two burning red eyes glare out of the fire.",
+  "status": "draft"
+ },
+ "f7e2da4e61919846": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[33]",
+  "caption": "Up on the roof, {healer} pauses and looks back over their shoulder, {healer:face}.",
+  "status": "draft"
+ },
+ "cbfe7c61f918e45c": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[52]",
+  "caption": "Outside the cottage, {bookish} glances back at {hothead} with a doubtful frown. {healer} stands facing away from them.",
+  "status": "draft"
+ },
+ "3f283a1eb95db58e": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_arrive",
+  "path": "/outcomes[0]/script[56]",
+  "caption": "{hothead} and {bookish} stand among the framed portraits. {bookish} stares, wide-eyed.",
+  "status": "draft"
+ },
+ "a6f1b8db4e9ff91b": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_victory",
+  "path": "/targets[15]/promptScript[1]",
+  "caption": "{npc} doubles over, wincing in pain. {bookish} watches with concern.",
+  "status": "draft"
+ },
+ "7db2d4db1f8d8117": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_victory",
+  "path": "/targets[15]/promptScript[22]",
+  "caption": "By the hearth, {healer} gives {bookish} a hard, doubtful look. {bookish} looks {bookish:face}.",
+  "status": "draft"
+ },
+ "f28e835e3efda6a6": {
+  "effect": "plot_villain_vulture_lord_0_1_intro_victory",
+  "path": "/outcomes[6]/script[0]",
+  "caption": "{npc} droops over a steaming bowl at a candlelit table, eyes shut. From the far end {hothead}, {bookish} and {healer} watch, unsmiling. {npc2} stands behind {npc}, beaming.",
+  "status": "draft"
+ },
+ "3dd01e22fd4f470c": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_midMission",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Rock explodes in all directions.",
+  "status": "draft"
+ },
+ "3c05428c9967e20f": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_midMission",
+  "path": "/outcomes[0]/script[9]",
+  "caption": "{hothead} hurries through the dark toward the glow, grim-faced.",
+  "status": "draft"
+ },
+ "aab2ae46ffcf8fdc": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_midMission",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "The light is gone. There is only a tall slab of stone in the dark.",
+  "status": "draft"
+ },
+ "8a54ddbc9ad905eb": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[7]",
+  "caption": "{npc} holds up a torch and looks ahead, past rubble and Deepist bodies. Behind them {bookish} and {healer} frown, and {hothead} looks thoughtful.",
+  "status": "draft"
+ },
+ "91309b1c90e0addf": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "{hothead} and {healer} frown at someone out of view.",
+  "status": "draft"
+ },
+ "ed98e72538383849": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[14]",
+  "caption": "{npc} looks off into the dark, torch in hand.",
+  "status": "draft"
+ },
+ "448e0b77e5fd80a9": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[16]",
+  "caption": "{npc} leads the heroes on through a dark cave, lighting the way. {hothead} looks back over their shoulder, frowning.",
+  "status": "draft"
+ },
+ "a6431f3a8edfd7c2": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[20]",
+  "caption": "Far off, the heroes follow a stone path down a misty hillside. A vulture perches on a ruined pillar nearby.",
+  "status": "draft"
+ },
+ "8faa874b595e8b0a": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "Back in the cave, {npc} stands alone with the torch, scowling into the dark.",
+  "status": "draft"
+ },
+ "404b768c95032385": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[22]",
+  "caption": "{npc} faces a tall slab of stone, grim, one hand held out.",
+  "status": "draft"
+ },
+ "7a526073a8825391": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[23]",
+  "caption": "Fiery light spills from behind the edge of the slab. {npc} reaches toward it.",
+  "status": "draft"
+ },
+ "d4dc61def4a790ac": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[44]",
+  "caption": "{legend} gives {npc} a hard, sidelong look. {npc} looks back unhappily from the steps of the blazing altar.",
+  "status": "draft"
+ },
+ "50a73f3c5e25b46e": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[0]/script[56]",
+  "caption": "A wisp of red drifts past {legend}'s face. They tilt their head, suddenly distracted.",
+  "status": "draft",
+  "doubt": {
+   "kind": "detail",
+   "why": "the red wisp seems to be a smell"
+  }
+ },
+ "2038f904cab89a11": {
+  "effect": "plot_villain_vulture_lord_1_2_capstone_victory",
+  "path": "/outcomes[2]/script[0]",
+  "caption": "In a mountain hall, a great altar blazes like a captured sun. {legend} stands before a throne, speaking, while {npc} gazes up at the light.",
+  "status": "draft"
+ },
+ "27655f591387e3e5": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[0]",
+  "caption": "{hero} walks by a pasture under a gray sky, frowning up at a flock of circling birds.",
+  "status": "draft"
+ },
+ "d16219abbd2b6702": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[1]",
+  "caption": "Farther along the fence, {hero} looks back at the birds, still circling.",
+  "status": "draft"
+ },
+ "ea895f3eb9c7e948": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "{hero} turns their eyes to the road and walks on, grim-faced.",
+  "status": "draft"
+ },
+ "4f9d6c9621e46489": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "{hero} glances aside, frowning uneasily.",
+  "status": "draft"
+ },
+ "4c17cfd4647d9585": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[12]",
+  "caption": "{hothead} comes in through a cottage door, stooping, with {hero} close behind.",
+  "status": "draft"
+ },
+ "c6d3cb18ca6ce911": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[13]",
+  "caption": "Across the room, {lover} looks up in surprise at {hothead} and {hero}.",
+  "status": "draft"
+ },
+ "c63007cb8fd29373": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[15]",
+  "caption": "{lover} and {hothead} look toward someone out of view, their faces concerned.",
+  "status": "draft"
+ },
+ "a5f7bcb7704825fd": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[21]",
+  "caption": "Around a table with bread and a jug, by the fire, {hothead}, {lover} and {hero} all look grim.",
+  "status": "draft"
+ },
+ "0428bb15f2b04b7f": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[52]",
+  "caption": "Rain falls outside the window. {hero} looks grimly at {lover}, who frowns back, and {hothead}, who listens with concern.",
+  "status": "draft"
+ },
+ "65ea571ad41ee832": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[56]",
+  "caption": "{hero} looks down sadly, rain streaking past the window behind them.",
+  "status": "draft"
+ },
+ "a4efede0eeb3e291": {
+  "effect": "plot_villain_vulture_lord_2_1_omen",
+  "path": "/outcomes[0]/script[60]",
+  "caption": "The heroes set out across golden hills, leaving the cottage behind.",
+  "status": "draft"
+ },
+ "2c013a5d2bf77e66": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[4]",
+  "caption": "{hero} sits up in the hay of the barn, one arm flung out, {hero:face}.",
+  "status": "draft"
+ },
+ "5086df8eee83b4f1": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][0]",
+  "caption": "Morthagi advance on the village. {volunteer} stands in their way, teeth gritted. Behind them, {folk2} gasps and {folk1} looks terrified.",
+  "status": "draft"
+ },
+ "b99138567d783f44": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][15]",
+  "caption": "With a shout, {hook2} strikes at {farmer}'s arm in a burst of red. {farmer} reels, teeth clenched in pain. {volunteer} watches in horror, and {hero} stares.",
+  "status": "draft"
+ },
+ "3ffddc823da0165f": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[8]/splitBranches[0][25]",
+  "caption": "Beside the barn, {hero} looks toward someone out of view, {hero:face}.",
+  "status": "draft"
+ },
+ "e8be36a9061afe54": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][0]",
+  "caption": "Drauven advance on the village. {volunteer} stands in their way, teeth gritted. Behind them, {folk2} gasps and {folk1} looks terrified.",
+  "status": "draft"
+ },
+ "cba777cb1a100acc": {
+  "effect": "plot_villain_vulture_lord_3_1_omen",
+  "path": "/outcomes[0]/script[8]/splitBranches[1][32]",
+  "caption": "Beside the barn, {hero} looks toward someone out of view, {hero:face}.",
+  "status": "draft"
+ },
+ "45e4b30157219346": {
+  "effect": "plot_villain_vulture_lord_3_1b",
+  "path": "/outcomes[0]/script[2]",
+  "caption": "Around the hearth, {hero}, {hothead} and {bookish} trade grim looks.",
+  "status": "draft"
+ },
+ "286ef5e96e217aca": {
+  "effect": "plot_villain_vulture_lord_3_1b",
+  "path": "/outcomes[0]/script[6]",
+  "caption": "A golden brooch, round at the top and narrowing to a sharp point, like a vulture's head and beak.",
+  "status": "draft"
+ },
+ "f8983ec93bd23e03": {
+  "effect": "plot_villain_vulture_lord_3_1b",
+  "path": "/outcomes[0]/script[10]",
+  "caption": "The brooch lies on the table. {hothead}, {bookish} and {hero} all turn to someone out of view, puzzled.",
+  "status": "draft"
+ },
+ "70c7959e683ec0f9": {
+  "effect": "villain_vulture_lord_2_2b_timedEvent",
+  "path": "/outcomes[0]/script[18]",
+  "caption": "The great vulture stands trembling on a hilltop under a dark, burning sun. {hook} looks on in alarm beside it. {npc} frowns up from below, among followers in vulture masks.",
+  "status": "draft"
+ },
+ "7f2ab9134d9bd155": {
+  "effect": "villain_vulture_lord_2_2b_timedEvent",
+  "path": "/outcomes[0]/script[27]",
+  "caption": "Far away, at a camp in the woods, {hero} and {hero2} stare up at the same dark sun in a burning sky. {hero3} glowers at it.",
+  "status": "draft"
+ },
+ "99b19a9a33aadbe6": {
+  "effect": "villain_vulture_lord_2_2b_timedEvent",
+  "path": "/outcomes[0]/script[39]",
+  "caption": "{npc} stands outside the cave with a worried look, as the great vulture hunches in the dark within.",
+  "status": "draft"
+ },
+ "b26aaa79bc6e954f": {
+  "effect": "villain_vulture_lord_2_2b_timedEvent",
+  "path": "/outcomes[0]/script[41]",
+  "caption": "Alone outside the cave, {npc} looks back, scowling.",
+  "status": "draft"
+ },
+ "b8fc4c776dca82a9": {
+  "effect": "villain_vulture_lord_2_2b_timedEvent",
+  "path": "/outcomes[1]/script[0]",
+  "caption": "Under a dark, burning sun, a towering vulture-headed creature stands with {npc} grim at its side. {hook} looks up uneasily. Followers in vulture masks stand before them.",
+  "status": "draft"
+ },
+ "626a12b2a9daf4da": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/targets[12]/promptScript[7]",
+  "caption": "By the hearth, {volunteer} looks across the room, eyes wide.",
+  "status": "draft"
+ },
+ "9f1b2d4d0a508e87": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/targets[12]/promptScript[12]",
+  "caption": "{volunteer} looks hard at {healer}, who calmly looks back. Between them, {npc2} glances at {healer} expectantly.",
+  "status": "draft"
+ },
+ "74ed106f43f4c657": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/targets[12]/promptScript[18]/splitBranches[0][0]",
+  "caption": "{volunteer} looks at {healer}, who looks back. {npc2} smiles between them.",
+  "status": "draft"
+ },
+ "282777fff6780712": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/outcomes[0]/then/outcomes[0]/script[0]",
+  "caption": "{aspect} yells and slashes at a straw dummy. {healer} watches with a critical eye, and {npc2} smiles. {bookish} and {hothead} look on.",
+  "status": "draft"
+ },
+ "1630d1a538e6008b": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/outcomes[1]/then/outcomes[0]/script[0]",
+  "caption": "Arrows stick out of a target, close around the center. {npc2} stands right beside it, startled. {aspect2} leans forward, facing the target, with {healer}, {hothead} and {bookish} behind.",
+  "status": "draft"
+ },
+ "bc63ff93d279f0f8": {
+  "effect": "villain_vulture_lord_townRecruit",
+  "path": "/outcomes[2]/then/outcomes[0]/script[0]",
+  "caption": "A knife floats in the air in a violet glow. {aspect3} gapes up at it, {mystic} smiles and {npc2} shrinks back, frightened. {healer}, {bookish} and {hothead} watch doubtfully.",
+  "status": "draft"
+ },
+ "4f8564a23c624fea": {
+  "effect": "villain_vulture_lord_wrapupFinal",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]/splitBranches[0][0]/splitBranches[0][0]/splitBranches[0][0]",
+  "caption": "{npc2} smiles beside a wall of framed portraits: {hothead} in the middle, and around them {hero}, {npc}, {goofball}, {bookish} and {healer}. There is a picture of a vulture, too.",
+  "status": "draft"
+ },
+ "1667e2f0ef2b2c88": {
+  "effect": "villain_vulture_lord_wrapupFinal",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]/splitBranches[0][0]/splitBranches[0][0]/splitBranches[1][0]",
+  "caption": "{npc2} smiles beside a wall of framed portraits: {hothead} in the middle, and around them {hero}, {npc}, {npc3}, {bookish} and {healer}. There is a picture of a vulture, too.",
+  "status": "draft"
+ },
+ "de6bd8859e169801": {
+  "effect": "villain_vulture_lord_wrapupFinal",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]/splitBranches[0][0]/splitBranches[1][0]",
+  "caption": "{npc2} smiles beside a wall of framed portraits: {hothead} in the middle, and around them {npc}, {npc3}, {bookish} and {healer}. There are pictures of a vulture and a vulture mask, too.",
+  "status": "draft"
+ },
+ "6360f0b31bc43ff0": {
+  "effect": "villain_vulture_lord_wrapupFinal",
+  "path": "/outcomes[0]/script[0]/splitBranches[0][0]/splitBranches[1][0]",
+  "caption": "{npc2} smiles beside a wall of framed portraits: {hothead} in the middle, and around them {npc}, {npc3}, {bookish} and {hunter}. There are pictures of a vulture and a vulture mask, too.",
+  "status": "draft"
+ },
+ "3cd7acf34f57bbbb": {
+  "effect": "villain_vulture_lord_wrapupFinal",
+  "path": "/outcomes[0]/script[0]/splitBranches[1][0]",
+  "caption": "{npc2} smiles beside a wall of framed portraits: {bookish} in the middle, and around them {npc}, {npc3}, {warrior} and {hunter}. There are pictures of a vulture and a vulture mask, too.",
+  "status": "draft"
+ }
+}

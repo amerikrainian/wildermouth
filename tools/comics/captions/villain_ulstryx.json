@@ -386,7 +386,7 @@
  "8da4d3082d7467e0": {
   "effect": "villain_ulstryx_3_5_AgeOfUlstryx_capstoneArrive",
   "path": "/outcomes[0]/script[4]",
-  "caption": "{hook2} edges between the trees in the rain, looking down.",
+  "caption": "{hook2} edges between the trees in the rain, looking down, {hook2:face}.",
   "status": "draft"
  },
  "40b0c88157e25794": {

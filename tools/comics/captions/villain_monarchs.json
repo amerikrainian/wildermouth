@@ -32,13 +32,13 @@
  "45b2fab4885bc06b": {
   "effect": "plot_monarchs_0_3_intro_wildernessScouting",
   "path": "/outcomes[0]/script[5]",
-  "caption": "Nearer now, {hook} and {bookish} stand side by side, looking out toward the falls. {bookish} looks solemn.",
+  "caption": "Nearer now, {hook} and {bookish} stand side by side, looking out toward the falls.",
   "status": "draft"
  },
  "a4621fdfe087e2d4": {
   "effect": "plot_monarchs_0_3_intro_wildernessScouting",
   "path": "/outcomes[0]/script[7]",
-  "caption": "{hook} looks up warily at someone out of view.",
+  "caption": "{hook} looks up at someone out of view.",
   "status": "draft"
  },
  "bfe97bc7b3169f15": {
@@ -133,11 +133,7 @@
   "effect": "plot_monarchs_3_2_plot",
   "path": "/outcomes[0]/script[8]",
   "caption": "Against the sunlit mountainside looms the black outline of a head with great curving horns.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "the outline could be a living creature or, as the next lines suggest, only an old skull"
-  }
+  "status": "draft"
  },
  "d79aeff0c2df5b6f": {
   "effect": "plot_monarchs_3_2_plot",
@@ -356,13 +352,13 @@
  "3a3b9bf0800a46f0": {
   "effect": "plot_monarchs_0_2_intro_plotEvent",
   "path": "/targets[9]/promptScript[30]",
-  "caption": "{hook} leans in over the table, one hand held out towards the others.",
+  "caption": "{hook} leans in over the table, {hook:face}, one hand held out towards the others.",
   "status": "draft"
  },
  "ba76b97b14a82c13": {
   "effect": "plot_monarchs_0_2_intro_plotEvent",
   "path": "/targets[9]/promptScript[32]",
-  "caption": "{volunteer} looks towards someone out of view. {volunteer2} leans in beside them, facing the same way.",
+  "caption": "{volunteer} looks towards someone out of view, {volunteer:face}. {volunteer2} leans in beside them, facing the same way.",
   "status": "draft"
  },
  "7907b3d99b66b52f": {
@@ -434,7 +430,7 @@
  "98c92eeb5334fc81": {
   "effect": "plot_monarchs_3_1_3_plot",
   "path": "/outcomes[0]/script[12]",
-  "caption": "{loner} stands beside the glowing shrine. {volunteer2} frowns at them, thinking it over.",
+  "caption": "{loner} stands beside the glowing shrine, {loner:face}. {volunteer2} frowns at them, thinking it over.",
   "status": "draft"
  },
  "20954b714b250a89": {
@@ -446,7 +442,7 @@
  "8256e8c5d1b52b6c": {
   "effect": "plot_monarchs_3_1_3_plot",
   "path": "/outcomes[0]/script[14]",
-  "caption": "{loner} starts to smile. Around the shrine, {leader} and {healer} still look stern. {volunteer} frowns into the distance.",
+  "caption": "{loner}'s face eases. Around the shrine, {leader} and {healer} still look stern. {volunteer} frowns into the distance.",
   "status": "draft"
  },
  "f8308b2ff0823d06": {
@@ -534,7 +530,7 @@
  "d85e66f130f95653": {
   "effect": "plot_monarchs_2_3_capstone_victory",
   "path": "/outcomes[0]/script[5]/splitBranches[0][2]",
-  "caption": "{leader} and {romantic} face each other beneath the smoke. {volunteer2} and {volunteer} stand apart behind them, scowling.",
+  "caption": "{leader} and {romantic} face each other beneath the smoke. {leader} looks {leader:face}. {romantic} looks {romantic:face}. {volunteer2} and {volunteer} stand apart behind them, scowling.",
   "status": "draft"
  },
  "6b547d75bdc2317c": {
@@ -606,7 +602,7 @@
  "bd045b579eefaed4": {
   "effect": "plot_monarchs_5_6_3_victory",
   "path": "/outcomes[0]/script[9]/splitBranches[0][2]",
-  "caption": "{leader} watches {participant} across the statues, waiting quietly.",
+  "caption": "{leader} watches {participant} across the statues, waiting quietly. {participant} looks {participant:face}.",
   "status": "draft"
  },
  "b171303ce5048f13": {

@@ -36,7 +36,7 @@
  "ecabc6db09409697": {
   "effect": "villain_enduringWar_0_1_intro",
   "path": "/outcomes[1]/then/outcomes[0]/script[1]",
-  "caption": "{warrior} looks to the side.",
+  "caption": "{warrior} looks to the side, {warrior:face}.",
   "status": "draft",
   "doubt": {
    "kind": "detail",
@@ -88,7 +88,7 @@
  "6b94cf369314fe74": {
   "effect": "villain_enduringWar_1_1_capstoneArrive",
   "path": "/targets[11]/promptScript[6]/splitBranches[0][3]",
-  "caption": "{goofball} and {target} grin at each other.",
+  "caption": "{goofball} and {target} look at each other. {goofball} looks {goofball:face}. {target} looks {target:face}.",
   "status": "draft"
  },
  "1e32359c7a26af83": {
@@ -100,7 +100,7 @@
  "3a9d9d491f439164": {
   "effect": "villain_enduringWar_1_1_capstoneArrive",
   "path": "/targets[11]/promptScript[6]/splitBranches[1][3]",
-  "caption": "{goofball} and {target} grin at each other.",
+  "caption": "{goofball} and {target} look at each other. {goofball} looks {goofball:face}. {target} looks {target:face}.",
   "status": "draft"
  },
  "4ed5ade40ddbbf7b": {
@@ -112,7 +112,7 @@
  "569666de19b61ab8": {
   "effect": "villain_enduringWar_1_1_capstoneArrive",
   "path": "/outcomes[0]/then/outcomes[0]/script[1]",
-  "caption": "{target}, weapon in hand, looks down uneasily. {leader} stands ready beside them, glowering.",
+  "caption": "{target}, weapon in hand, looks down. {leader} stands ready beside them, glowering.",
   "status": "draft"
  },
  "4a5910af7180bb35": {
@@ -124,12 +124,8 @@
  "ae97305add54cd22": {
   "effect": "villain_enduringWar_1_2_capstoneMid",
   "path": "/outcomes[0]/script[0]",
-  "caption": "Inside the forge, a hulking Morthagi clashes with a fiery one in a burst of sparks. A third, with several skulls, stands between them and {npc}, who glares, ready to fight.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "which of the two machines strikes the other is not clear"
-  }
+  "caption": "Inside the forge, a hulking machine of metal and bone with blue eyes clashes with a fiery Morthagi in a burst of sparks. A many-skulled Morthagi stands between them and {npc}, who glares, ready to fight.",
+  "status": "draft"
  },
  "9e4aade5fdb36499": {
   "effect": "villain_enduringWar_1_2_capstoneMid",
@@ -250,12 +246,8 @@
  "52905ba01c994bfb": {
   "effect": "villain_enduringWar_2_5_capstoneVictory",
   "path": "/outcomes[0]/script[0]/splitBranches[0][0]",
-  "caption": "In the room with the arched stone doorway, {hero} is bent low in the dust, grim-faced. {hero2} is just behind.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "they may be climbing out of the hole in the floor; the hole itself is not in view"
-  }
+  "caption": "Back in the room with the arched stone doorway, {hero} clambers up through the dust, grim-faced. {hero2} is just behind.",
+  "status": "draft"
  },
  "746a08e7f81266a2": {
   "effect": "villain_enduringWar_2_5_capstoneVictory",
@@ -356,13 +348,13 @@
   "status": "draft",
   "doubt": {
    "kind": "story",
-   "why": "the clasps look like restraints for a body, but the table's use is not certain"
+   "why": "text never says what the table is for; caption says only what is drawn"
   }
  },
  "af08a2daccbec719": {
   "effect": "villain_enduringWar_3_4_capstoneVictory",
   "path": "/outcomes[0]/script[1]",
-  "caption": "At a campfire under a darkening sky, {hero} and {hothead} face each other, grim. {hero3} stands apart, looking away.",
+  "caption": "At a campfire under a darkening sky, {hero} and {hothead} face each other, {hero} grim. {hero3} stands apart, looking away.",
   "status": "draft"
  },
  "47f5b527aa56a5f8": {
@@ -482,23 +474,19 @@
  "1373fbbfca542c46": {
   "effect": "villain_enduringWar_4_3_capstoneMid",
   "path": "/outcomes[0]/then/outcomes[0]/script[19]",
-  "caption": "The door stands open. Two hulking Morthagi with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer2} glowers.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
-  }
+  "caption": "The door stands open. Two hulking, Morthagi-like constructs with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer2} glowers.",
+  "status": "draft"
  },
  "1f5e2d51f8aa4bf8": {
   "effect": "villain_enduringWar_4_3_capstoneMid",
   "path": "/outcomes[0]/then/outcomes[0]/script[21]",
-  "caption": "The Morthagi are out of the doorway now, standing between {hero} and {volunteer2}. {volunteer2} scowls back over them.",
+  "caption": "The constructs are out of the doorway now, standing between {hero} and {volunteer2}. {volunteer2} scowls back over them.",
   "status": "draft"
  },
  "aaf9fbfb1b05a056": {
   "effect": "villain_enduringWar_4_3_capstoneMid",
   "path": "/outcomes[0]/then/outcomes[0]/script[22]",
-  "caption": "{hero} stands among the hulking Morthagi, looking uneasy.",
+  "caption": "{hero} stands among the hulking constructs, looking uneasy.",
   "status": "draft"
  },
  "2f6a77929303d927": {
@@ -510,17 +498,13 @@
  "0301161ca83c55bc": {
   "effect": "villain_enduringWar_4_3_capstoneMid",
   "path": "/outcomes[1]/then/outcomes[0]/script[19]",
-  "caption": "The door stands open. Two hulking Morthagi with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer} glowers.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
-  }
+  "caption": "The door stands open. Two hulking, Morthagi-like constructs with glowing green eyes fill the dark doorway. {hero} stares, uneasy; {volunteer} glowers.",
+  "status": "draft"
  },
  "38b4b1a5f6b463ee": {
   "effect": "villain_enduringWar_4_3_capstoneMid",
   "path": "/outcomes[1]/then/outcomes[0]/script[21]",
-  "caption": "The Morthagi are out of the doorway now, standing between {hero} and {volunteer}. {volunteer} scowls back over them.",
+  "caption": "The constructs are out of the doorway now, standing between {hero} and {volunteer}. {volunteer} scowls back over them.",
   "status": "draft"
  },
  "a1a673344b772e00": {
@@ -610,12 +594,8 @@
  "4c398ad7c04b77e5": {
   "effect": "villain_enduringWar_5_A3_capstoneEnduringArrive",
   "path": "/outcomes[0]/script[10]",
-  "caption": "The giant Morthagi lights up, its fanged skull blazing green. {hothead} glares and {healer} stares, uneasy, as two of the Enduring stand beside it.",
-  "status": "draft",
-  "doubt": {
-   "kind": "story",
-   "why": "art is a Morthagi built by the Enduring, not one of the enemy; the plain name may mislead"
-  }
+  "caption": "A giant construct of metal and bone lights up, its fanged skull blazing green. {hothead} glares and {healer} stares, uneasy, as two of the Enduring stand beside it.",
+  "status": "draft"
  },
  "ec5e5eb1c28e179d": {
   "effect": "villain_enduringWar_5_B3_capstoneMorthagiArrive",
@@ -722,7 +702,7 @@
  "c5ac569e97e143f9": {
   "effect": "villain_enduringWar_5_B4_capstoneMorthagiMid_sacrifice",
   "path": "/outcomes[0]/script[3]",
-  "caption": "{hero} looks uncertainly at the hulking, green-eyed Morthagi beside them.",
+  "caption": "{hero} looks uncertainly at the hulking, green-eyed construct beside them.",
   "status": "draft"
  },
  "521c842bc04f099d": {

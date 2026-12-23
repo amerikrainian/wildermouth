@@ -6,7 +6,7 @@ Wildermyth's comics are put together live from data, with the player's own heroe
 
 1. `wm.core.comics.PanelKey` digests what a panel draws, as its author wrote it: the background and every actor's role, art, expression and place. The same drawing has the same key in any comic, campaign or mod.
 2. `module/src/main/resources/locale/en/comics.json` holds caption by key. A translation is the same file under another language.
-3. `wm.core.comics.Caption` puts the heroes in. `{leader}` is whoever plays that role, `{party.1}` the second of several. Someone who is not in this telling is left out of a list of three or more, or their sentence is dropped when it is not the first.
+3. `wm.core.comics.Caption` puts the heroes in. `{leader}` is whoever plays that role, `{party.1}` the second of several. `{leader:face}` is the word for how they look in this telling, for faces a line of dialogue can change. Someone who is not in this telling is left out of a list of three or more, or their sentence is dropped when it is not the first.
 4. With no caption, or when the first sentence cannot stand, the panel is read as who it shows and how they look: "Ana grim, Bram scared". The log says which key had none.
 
 ## 2. Adding comics

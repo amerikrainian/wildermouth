@@ -8,7 +8,8 @@ import java.util.regex.Pattern;
 
 /**
  * A caption with the player's own heroes in it. Heroes are marked by the role
- * they play, {leader}, or {party.1} for the second of several.
+ * they play, {leader}, or {party.1} for the second of several. {leader:face}
+ * is how they look in this telling, in a word that can follow "looks".
  *
  * <p>A story gives some of its roles only when the party is large enough, and
  * then draws the panel without them. The caption does likewise: someone absent
@@ -20,7 +21,7 @@ public final class Caption {
     }
 
     private static final String MARKER = "\\{\\w+(?:\\.\\d+)?\\}";
-    private static final Pattern HERO = Pattern.compile("\\{(\\w+(?:\\.\\d+)?)\\}");
+    private static final Pattern HERO = Pattern.compile("\\{(\\w+(?:\\.\\d+)?(?::face)?)\\}");
     // "{a}, {b} and {c}", whatever the language's word for "and".
     private static final Pattern LIST = Pattern.compile("(" + MARKER + "(?:, " + MARKER + ")+)(,? \\p{L}+ )(" + MARKER + ")(?!')");
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
