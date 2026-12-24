@@ -445,16 +445,39 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
 
     // ---- what is only floated over the ones fighting ----
 
-    private static final String[] FLOATED = {"stunt", "daggerDoubleDamage", "grayplaneIgnoresArmor",
-            "grayplaneIgnoresWarding", "pierce", "pierceWarding", "bloodrage", "nearBarricadeDamage", "nearBarricadeBlock",
-            "shield", "knockback", "loverPassion", "blocked", "wardedBlocked", "absorb"};
+    // Among the numbers of an attack, those the log leaves out. What a shield absorbs the watch tells.
+    private static final String[] FLOATED = {"pierce", "pierceWarding", "blocked", "wardedBlocked"};
+    private static final Set<String> NUMBERS = new HashSet<String>(java.util.Arrays.asList(
+            "ui.damageText", "ui.blockedDamageText"));
+    // Told by the log or the watch: conditions, who used what, and the names of effects.
+    private static final Set<String> TOLD = new HashSet<String>(java.util.Arrays.asList(
+            "ui.aspectChangedText", "ui.aspectChangedTextLess", "ui.aspectRemovedText", "ui.aspectConsumedText",
+            "ui.abilityUseText", "ui.countdownText", UnitWatch.CAUSE));
     private final Set<Object> floated = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
     private List<java.util.regex.Pattern> patterns;
     private String patternsIn; // the language they were made in
 
-    // Damage, conditions and shred float too, and are in the log or said by the watch.
+    /**
+     * Any other text over a unit is of something special that changed what
+     * happened, "Death Prevented!", "Invulnerable", "Curse (-3)": the game's
+     * data and mods add their own, so it is known by the script that draws it.
+     */
+    private boolean special(com.worldwalkergames.legacy.mission.FloatingText text, String said) {
+        boolean special = false;
+        for (String script : UnitWatch.scripts(text)) {
+            if (TOLD.contains(script)) {
+                return false;
+            }
+            special |= !NUMBERS.contains(script);
+        }
+        for (int i = 0; !special && i < patterns.size(); i++) {
+            special = patterns.get(i).matcher(said).matches();
+        }
+        return special;
+    }
+
     private void floats(LegacyViewDependencies d) {
-        String language = d.gameStrings.ui("floatingText.stunt", "9") + d.gameStrings.ui("floatingText.blocked", "9");
+        String language = d.gameStrings.ui("floatingText.pierce", "9") + d.gameStrings.ui("floatingText.blocked", "9");
         if (!language.equals(patternsIn)) {
             patternsIn = language;
             patterns = new ArrayList<java.util.regex.Pattern>();
@@ -471,13 +494,10 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             Entity over = text.associatedPuppet == null || text.params == null || !floated.add(text) ? null
                     : d.entities.entity(text.associatedPuppet);
             String said = over == null || !over.contains(Individual.class) ? null : Actors.clean(text.params.text);
-            for (java.util.regex.Pattern pattern : said == null ? new ArrayList<java.util.regex.Pattern>() : patterns) {
-                if (pattern.matcher(said).matches()) {
-                    String bare = said.startsWith("(") && said.endsWith(")") ? said.substring(1, said.length() - 1) : said;
-                    out.add(Happening.of(d, EventParts.DETAIL, over, Loc.get("ui", "event.detail", "who",
-                            Actors.clean(d.gameStrings.shortName(d.entities, over)), "what", bare)));
-                    break;
-                }
+            if (said != null && !said.isEmpty() && special(text, said)) {
+                String bare = said.startsWith("(") && said.endsWith(")") ? said.substring(1, said.length() - 1) : said;
+                out.add(Happening.of(d, EventParts.DETAIL, over, Loc.get("ui", "event.detail", "who",
+                        Actors.clean(d.gameStrings.shortName(d.entities, over)), "what", bare)));
             }
         }
         floated.retainAll(up);

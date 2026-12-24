@@ -53,6 +53,9 @@ final class UnitWatch {
         float injury;
         float shred;
         float wardingShred;
+        int shield;
+        int armor; // temporary, as is the warding
+        int warding;
         int x;
         int y;
         final Map<String, Float> effects = new HashMap<String, Float>();
@@ -66,22 +69,81 @@ final class UnitWatch {
     private EID actor; // whose action is under way, or was last
     private boolean ours; // this player asked for something since the last look, and not another at the same table
 
-    // What the game floats over a unit beside damage no one dealt it: "Poison".
-    private final Map<EID, String> causes = new HashMap<EID, String>();
+    /**
+     * The name of an effect the game floats over a unit: "Poison", by damage
+     * no one dealt it, and told with that; or "Golden Shield (2 Blocked)", on
+     * an attack, and then a line of its own.
+     */
+    private static final class Cause {
+        final EID over;
+        final String text;
+        boolean gone; // from the screen: what it did to the unit is shown before that, if anything is
+        boolean told;
+
+        Cause(EID over, String text) {
+            this.over = over;
+            this.text = text;
+        }
+    }
+
+    static final String CAUSE = "ui.effectNameText";
+    private final Map<FloatingText, Cause> causes = new java.util.IdentityHashMap<FloatingText, Cause>();
 
     private void causes(LegacyViewDependencies d) {
+        Set<FloatingText> up = java.util.Collections.newSetFromMap(
+                new java.util.IdentityHashMap<FloatingText, Boolean>());
         for (FloatingText text : d.entities.components(FloatingText.class)) {
-            FigureAnimationState shown = text.associatedPuppet == null || text.params == null ? null
-                    : FigureAnimationState.any(text.entity());
-            for (Script script : shown == null ? new com.badlogic.gdx.utils.Array<Script>() : shown.getScripts()) {
-                if (CAUSE.equals(script.id)) {
-                    causes.put(text.associatedPuppet, Actors.clean(text.params.text));
-                }
+            up.add(text);
+            if (text.associatedPuppet != null && text.params != null && !causes.containsKey(text)
+                    && scripts(text).contains(CAUSE)) {
+                causes.put(text, new Cause(text.associatedPuppet, Actors.clean(text.params.text)));
+            }
+        }
+        for (java.util.Iterator<Map.Entry<FloatingText, Cause>> i = causes.entrySet().iterator(); i.hasNext();) {
+            Map.Entry<FloatingText, Cause> e = i.next();
+            e.getValue().gone = !up.contains(e.getKey());
+            if (e.getValue().told && e.getValue().gone) {
+                i.remove();
             }
         }
     }
 
-    private static final String CAUSE = "ui.effectNameText";
+    // By the ids of the scripts that draw it.
+    static List<String> scripts(FloatingText text) {
+        List<String> out = new ArrayList<String>();
+        FigureAnimationState shown = FigureAnimationState.any(text.entity());
+        for (Script script : shown == null ? new com.badlogic.gdx.utils.Array<Script>() : shown.getScripts()) {
+            out.add(script.id);
+        }
+        return out;
+    }
+
+    private String cause(EID of) {
+        for (Cause cause : causes.values()) {
+            if (cause.over.equals(of) && !cause.told) {
+                cause.told = true;
+                return cause.text;
+            }
+        }
+        return null;
+    }
+
+    // Those nothing was told with, once nothing can be: they have gone, or the action done was theirs.
+    private void alone(Set<Happening> out, LegacyViewDependencies d, ActionOutcomeSummary done) {
+        for (Cause cause : causes.values()) {
+            if (cause.told || !cause.gone && (done == null || done.entitySummaries.get(cause.over) == null)) {
+                continue;
+            }
+            cause.told = true;
+            Entity e = d.entities.entity(cause.over);
+            String who = e == null || !e.contains(Individual.class) ? null
+                    : Actors.clean(d.gameStrings.shortName(d.entities, e));
+            if (who != null && cause.text != null) {
+                out.add(Happening.of(d, EventParts.DETAIL, e,
+                        Loc.get("ui", "event.detail", "who", who, "what", cause.text)));
+            }
+        }
+    }
 
     /** Every frame: while an action is under way nothing is compared. */
     List<Happening> tick(LegacyViewDependencies d) {
@@ -104,6 +166,7 @@ final class UnitWatch {
         if (d.entities != of) {
             of = d.entities;
             units.clear();
+            causes.clear();
         }
         if (done != null) {
             actor = done.roles == null ? null : done.roles.getFirstEntity(Role.self);
@@ -130,11 +193,11 @@ final class UnitWatch {
             }
             units.put(e.id, now(s, at));
         }
+        alone(out, d, done);
         actor = null;
         ours = false;
         quiet = 0;
         told.clear();
-        causes.clear();
         return new ArrayList<Happening>(out);
     }
 
@@ -163,21 +226,21 @@ final class UnitWatch {
         int damage = Math.round(s.getRawStat(Stats.INJURY) - was.injury - (by == null ? 0 : by.minDamage)
                 - (logged == null ? 0 : logged));
         if (damage > 0) {
-            String amount = Loc.get("ui", "event.damage", "n", damage);
-            String cause = causes.get(e.id);
             out.add(Happening.of(d, EventParts.DAMAGE, e, Loc.get("ui", "event.took", "who", who, "what",
-                    cause == null ? amount : Actors.join(java.util.Arrays.asList(amount, cause)))));
+                    because(e, Loc.get("ui", "event.damage", "n", damage)))));
         }
+        protection(out, d, e, s, was, who, by, by != null && by.minDamage > 0 || logged != null || damage > 0);
         int shred = Math.round(s.getRawStat(Stats.SHRED) - was.shred - (by == null ? 0 : by.minShred));
         int warding = Math.round(s.getRawStat(Stats.WARDING_SHRED) - was.wardingShred
                 - (by == null ? 0 : by.minWardingShred));
         if (shred > 0) {
             out.add(Happening.of(d, EventParts.DAMAGE, e,
-                    Loc.get("ui", "event.took", "who", who, "what", Loc.get("ui", "event.shred", "n", shred))));
+                    Loc.get("ui", "event.took", "who", who, "what",
+                            because(e, Loc.get("ui", "event.shred", "n", shred)))));
         }
         if (warding > 0) {
             out.add(Happening.of(d, EventParts.DAMAGE, e, Loc.get("ui", "event.took", "who", who, "what",
-                    Loc.get("ui", "event.warding_shred", "n", warding))));
+                    because(e, Loc.get("ui", "event.warding_shred", "n", warding)))));
         }
         // The player's own moves are no news to them, another player's are; foes' are told as they come to rest.
         boolean moved = was.x != at.x || was.y != at.y;
@@ -197,6 +260,42 @@ final class UnitWatch {
             if (!s.aspects.containsKey(before.getKey())) {
                 effect(out, d, s, who, before.getKey(), before.getValue(), null);
             }
+        }
+    }
+
+    private String because(Entity e, String what) {
+        String cause = cause(e.id);
+        return cause == null ? what : Actors.join(java.util.Arrays.asList(what, cause));
+    }
+
+    /** hurt: damage was told of already, and may count what temporary health took of it. */
+    private void protection(Set<Happening> out, LegacyViewDependencies d, Entity e, Status s, Was was, String who,
+            ActionOutcomeSummary.EntityPrediction by, boolean hurt) {
+        int shield = Units.shield(s) - was.shield;
+        if (shield < 0 && hurt) {
+            out.add(Happening.of(d, EventParts.DETAIL, e, Loc.get("ui", "event.absorbed", "who", who, "n", -shield)));
+        } else {
+            changed(out, d, e, who, "event.temp_health", shield);
+        }
+        // The shred told of an attack counts what temporary armor took of it.
+        float shred = by == null ? 0 : by.minShred - Math.max(0, s.getRawStat(Stats.SHRED) - was.shred);
+        float wardingShred = by == null ? 0
+                : by.minWardingShred - Math.max(0, s.getRawStat(Stats.WARDING_SHRED) - was.wardingShred);
+        changed(out, d, e, who, "event.temp_armor", untold((int) s.getStat(Stats.TEMP_ARMOR) - was.armor, shred));
+        changed(out, d, e, who, "event.temp_warding",
+                untold((int) s.getStat(Stats.TEMP_WARDING) - was.warding, wardingShred));
+    }
+
+    private static int untold(int change, float told) {
+        return change >= 0 ? change : Math.min(0, change + Math.max(0, Math.round(told)));
+    }
+
+    private void changed(Set<Happening> out, LegacyViewDependencies d, Entity e, String who, String what, int by) {
+        if (by != 0) {
+            String amount = Loc.get("ui", what, "n", Math.abs(by));
+            out.add(Happening.of(d, by > 0 ? EventParts.EFFECT : EventParts.DAMAGE, e,
+                    Loc.get("ui", by > 0 ? "event.gained" : "event.lost_effect", "who", who, "what",
+                            by > 0 ? amount : because(e, amount))));
         }
     }
 
@@ -249,7 +348,9 @@ final class UnitWatch {
     private static boolean same(Was was, Status s, MapLocation at) {
         if (was.alive != s.isAlive() || was.x != at.x || was.y != at.y || was.injury != s.getRawStat(Stats.INJURY)
                 || was.shred != s.getRawStat(Stats.SHRED) || was.wardingShred != s.getRawStat(Stats.WARDING_SHRED)
-                || was.effects.size() != s.aspects.size()) {
+                || was.effects.size() != s.aspects.size() || was.shield != Units.shield(s)
+                || was.armor != (int) s.getStat(Stats.TEMP_ARMOR)
+                || was.warding != (int) s.getStat(Stats.TEMP_WARDING)) {
             return false;
         }
         for (AspectInstance effect : s.aspects.values()) {
@@ -267,6 +368,9 @@ final class UnitWatch {
         is.injury = s.getRawStat(Stats.INJURY);
         is.shred = s.getRawStat(Stats.SHRED);
         is.wardingShred = s.getRawStat(Stats.WARDING_SHRED);
+        is.shield = Units.shield(s);
+        is.armor = (int) s.getStat(Stats.TEMP_ARMOR);
+        is.warding = (int) s.getStat(Stats.TEMP_WARDING);
         is.x = at.x;
         is.y = at.y;
         for (AspectInstance effect : s.aspects.values()) {

@@ -90,8 +90,7 @@ public final class Units {
         GameStrings strings = d.gameStrings;
         int max = (int) s.getStat(Stats.HEALTH);
         if (max > 0) {
-            int shield = (int) Math.floor(s.getStat(Stats.TEMP_HP) + s.getStat(Stats.SHIELD) + s.getTempShield());
-            int now = max - (int) s.getStat(Stats.INJURY) + Math.max(0, shield);
+            int now = max - (int) s.getStat(Stats.INJURY) + shield(s);
             out.put(Parts.HEALTH, worded(id, Parts.HEALTH,
                     strings.ui("characterTip.health", String.valueOf(now), String.valueOf(max)), now, max, false));
         }
@@ -101,12 +100,19 @@ public final class Units {
                 (int) s.getStat(Stats.TEMP_WARDING) - (int) s.getStat(Stats.WARDING_SHRED));
     }
 
+    /** Temporary health, which the game counts with the rest. */
+    static int shield(Status s) {
+        return Math.max(0, (int) Math.floor(s.getStat(Stats.TEMP_HP) + s.getStat(Stats.SHIELD) + s.getTempShield()));
+    }
+
+    // Of one with no armor of its own the game's bar shows what is temporary, and its tooltip nothing.
     private static void protection(Map<String, String> out, String id, GameStrings strings, String part, String key,
             int full, int change) {
-        if (full > 0) {
-            int now = Math.max(full + change, 0);
-            out.put(part, worded(id, part, now == full ? strings.ui(key, String.valueOf(now))
-                    : strings.ui(key + "Fraction", String.valueOf(now), String.valueOf(full)), now, full, now == full));
+        int now = Math.max(full + change, 0);
+        if (full > 0 || now > 0) {
+            boolean plain = now == full || full <= 0;
+            out.put(part, worded(id, part, plain ? strings.ui(key, String.valueOf(now))
+                    : strings.ui(key + "Fraction", String.valueOf(now), String.valueOf(full)), now, full, plain));
         }
     }
 
