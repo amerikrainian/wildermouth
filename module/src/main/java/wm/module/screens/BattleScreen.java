@@ -43,6 +43,7 @@ import wm.module.sound.BoardSounds;
 import wm.module.settings.Parts;
 import wm.module.world.Board;
 import wm.module.world.Foresight;
+import wm.module.world.Ranges;
 import wm.module.world.Tiles;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -299,8 +300,11 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             return null;
         }
         String how = wm.module.settings.ModSettings.get().announcements.chosen(id, part);
+        if (Parts.FLANK.equals(part)) {
+            return Foresight.flanks(d, tx, ty);
+        }
         if (Parts.REACH.equals(part)) {
-            return Foresight.reach(d, tx, ty, how);
+            return Foresight.reach(d, tx, ty, Parts.COUNT.equals(how));
         }
         if (Parts.WALLING_CHANGE.equals(part)) {
             return Foresight.walling(d, tx, ty);
@@ -389,6 +393,10 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
             @Override
             protected String afar(Board.Spot here, Board.Spot to) {
+                told = to;
+                toldOf = Board.of(mission()).subject(to.x, to.y);
+                toldAt = nav.focusedId();
+                toldFrom = here;
                 return Tiles.fromAfar(mission(), here, to);
             }
 
@@ -472,9 +480,61 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
     // ---- what a key tells ----
 
-    /** Shift+Enter: the way the move in hand goes to the cursor's tile. */
+    // The point last said from afar, and what was on it: what the keys are about until the player moves.
+    private Board.Spot told;
+    private Entity toldOf;
+    private ControlId toldAt;
+    private Board.Spot toldFrom;
+
+    private boolean toldLast() {
+        return told != null && toldAt != null && toldAt.equals(nav.focusedId()) && toldFrom.equals(new Board.Spot(x, y));
+    }
+
+    /** Shift+Enter: the way the move in hand goes to the cursor's tile, and what comes of standing there. */
     public void path() {
-        tell(Foresight.path(mission(), x, y));
+        LegacyViewDependencies d = mission();
+        List<String> said = new ArrayList<String>();
+        for (String part : new String[] {Foresight.path(d, x, y), Foresight.flanks(d, x, y),
+                Foresight.reach(d, x, y, false), Foresight.walling(d, x, y)}) {
+            if (part != null) {
+                said.add(part);
+            }
+        }
+        tell(said.isEmpty() ? null : Actors.join(said));
+    }
+
+    /** Shift+V: the foes who can come to the tile, as the game colours it for each, the nearest first. */
+    public void inRange() {
+        LegacyViewDependencies d = mission();
+        Board.Spot at = toldLast() ? told : new Board.Spot(x, y);
+        List<String> names = new ArrayList<String>();
+        for (Entity foe : nearest(d, Ranges.over(d, at.x, at.y), at)) {
+            names.add(Actors.clean(d.gameStrings.shortName(d.entities, foe)));
+        }
+        List<String> said = new ArrayList<String>();
+        for (String name : new java.util.LinkedHashSet<String>(names)) {
+            int n = java.util.Collections.frequency(names, name);
+            said.add(n == 1 ? name : Loc.get("ui", "cards.count", "who", name, "n", n));
+        }
+        tell(said.isEmpty() ? null : Actors.join(said));
+    }
+
+    private List<Entity> nearest(LegacyViewDependencies d, List<Entity> units, final Board.Spot to) {
+        final Board board = Board.of(d);
+        List<Entity> all = new ArrayList<Entity>();
+        for (Entity e : units) {
+            if (MapLocation.any(e) != null) {
+                all.add(e);
+            }
+        }
+        java.util.Collections.sort(all, new java.util.Comparator<Entity>() {
+            @Override
+            public int compare(Entity a, Entity b) {
+                return Double.compare(source.distance(to, board.spot(MapLocation.of(a))),
+                        source.distance(to, board.spot(MapLocation.of(b))));
+            }
+        });
+        return all;
     }
 
     private void tell(String line) {
@@ -487,10 +547,10 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         return d.entities.entity(UISelectionState.in(d.entities).selectedEntity());
     }
 
-    /** H, and with Shift: of what the cursor is on; off the board, of the hero in hand. */
+    /** H, and with Shift: of whoever was last said from afar, else what the cursor is on; off the board, the hero in hand. */
     public void glance(String id) {
         LegacyViewDependencies d = mission();
-        Entity of = onBoard() ? Board.of(d).subject(x, y) : inHand(d);
+        Entity of = toldLast() ? toldOf == null ? null : d.entities.entity(toldOf.id) : onBoard() ? Board.of(d).subject(x, y) : inHand(d);
         tell(of == null ? null : Units.glance(d, of, id, null));
     }
 
@@ -510,23 +570,9 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     /** V and B: the foes in sight or the heroes, the nearest to the cursor first. */
     public void roster(boolean heroes) {
         LegacyViewDependencies d = mission();
-        final Board board = Board.of(d);
-        final Board.Spot here = new Board.Spot(x, y);
-        List<Entity> all = new ArrayList<Entity>();
-        for (Entity e : shown(d, heroes)) {
-            if (MapLocation.any(e) != null) {
-                all.add(e);
-            }
-        }
-        java.util.Collections.sort(all, new java.util.Comparator<Entity>() {
-            @Override
-            public int compare(Entity a, Entity b) {
-                return Double.compare(source.distance(here, board.spot(MapLocation.of(a))),
-                        source.distance(here, board.spot(MapLocation.of(b))));
-            }
-        });
+        Board.Spot here = new Board.Spot(x, y);
         List<String> said = new ArrayList<String>();
-        for (Entity e : all) {
+        for (Entity e : nearest(d, shown(d, heroes), here)) {
             String line = Units.glance(d, e, heroes ? Parts.GLANCE_HEROES : Parts.GLANCE_ENEMIES, here);
             if (line != null) {
                 said.add(line);

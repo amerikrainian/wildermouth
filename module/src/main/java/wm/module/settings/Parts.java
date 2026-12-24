@@ -51,7 +51,8 @@ public final class Parts {
     /** What moving there costs, or that what is aimed can be used there. */
     public static final String AIM = "aim";
     public static final String FORECAST = "forecast";
-    /** Whom the hero in hand could attack from there, and whom flank. */
+    /** Whom the hero in hand would flank from there, and whom else they could attack. */
+    public static final String FLANK = "flank";
     public static final String REACH = "reach";
     /** Whom they would wall with there, and with whom no more. */
     public static final String WALLING_CHANGE = "walling_change";
@@ -119,7 +120,7 @@ public final class Parts {
     public static final String GLANCE_ENEMIES = Announcements.GLANCES + ".enemies";
     public static final String GLANCE_HEROES = Announcements.GLANCES + ".heroes";
     /** What is worked out only once the cursor has come. */
-    public static final List<String> FORESEEN = Arrays.asList(FORECAST, REACH, WALLING_CHANGE);
+    public static final List<String> FORESEEN = Arrays.asList(FORECAST, FLANK, REACH, WALLING_CHANGE);
     public static final String[] SIDES = {"north", "east", "south", "west"};
 
     /** The ways a number can be said, and the default first. */
@@ -130,7 +131,6 @@ public final class Parts {
     public static final String COUNT = "count";
     public static final String CHANCE = "chance";
     public static final String NAMES = "names";
-    public static final String FLANKED = "flanked";
 
     /** The setting that says how much of its neighbours S tells. */
     static final String DETAIL = "detail";
@@ -139,7 +139,8 @@ public final class Parts {
 
     private static final List<String> ON_TILE = Arrays.asList(HAZARD, INTERFUSED, GROUND, ESCAPE, ZONES, GOALS,
             TURNS_LEFT);
-    private static final List<String> LAST = Arrays.asList(AIM, FORECAST, REACH, WALLING_CHANGE, COORDS);
+    private static final List<String> LAST = Arrays.asList(AIM, FORECAST, FLANK, REACH, WALLING_CHANGE,
+            COORDS);
     private static final List<String> VITAL = Arrays.asList(HEALTH, ARMOR, WARDING);
 
     static void declare(Announcements a) {
@@ -149,7 +150,7 @@ public final class Parts {
         }
         a.choice(CONDITIONS, WORDING, options(FULL, HARMFUL, COUNT));
         a.choice(FORECAST, WORDING, options(FULL, CHANCE));
-        a.choice(REACH, WORDING, options(FULL, COUNT, FLANKED));
+        a.choice(REACH, WORDING, options(FULL, COUNT));
 
         List<String> unit = join(Arrays.asList(LABEL, SIZE), VITAL, Arrays.asList(CONDITIONS, WALLING));
         List<String> after = join(Arrays.asList(BENEATH), ON_TILE, Arrays.asList(SIGHT), LAST);
@@ -179,6 +180,11 @@ public final class Parts {
             tile(a, plain, join(Arrays.asList(LABEL), rest), thing);
         }
         tile(a, "unexplored", join(Arrays.asList(LABEL, SIGHT), ON_TILE, LAST), thing);
+        // Told with the path, by its key: on every tile it is too much.
+        for (String kind : new String[] {"enemy", "hero", "ally", "scenery", "wall", "barrier", "door", "pit", "floor",
+                "unexplored"}) {
+            a.off("tiles." + kind, REACH, WALLING_CHANGE);
+        }
 
         List<String> land = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, SITES, THREATS, INCURSION, DEFENSE, HEROES,
                 WORK, ARRIVAL, WAY, TERRAIN);

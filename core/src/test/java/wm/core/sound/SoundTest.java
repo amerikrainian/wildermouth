@@ -20,6 +20,21 @@ class SoundTest {
     }
 
     @Test
+    void rangesTellWhoComesAndGoes() {
+        java.util.List<String> none = Arrays.asList();
+        java.util.List<String> raccoon = Arrays.asList("raccoon");
+        java.util.List<String> both = Arrays.asList("raccoon", "rager");
+        assertEquals(none, Cue.ranges(none, none));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE, Cue.ENEMY_RANGE_ENTERED), Cue.ranges(none, raccoon));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE), Cue.ranges(raccoon, raccoon));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE, Cue.ENEMY_RANGE_ENTERED), Cue.ranges(raccoon, both));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE, Cue.ENEMY_RANGE_LEFT), Cue.ranges(both, raccoon));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE_LEFT), Cue.ranges(raccoon, none));
+        assertEquals(Arrays.asList(Cue.ENEMY_RANGE, Cue.ENEMY_RANGE_ENTERED, Cue.ENEMY_RANGE_LEFT),
+                Cue.ranges(raccoon, Arrays.asList("rager")));
+    }
+
+    @Test
     void columnsGiveTheSideAndDistanceTheStrength() {
         Placement own = Placement.heard(0, 0, 100, 50);
         assertEquals(0f, own.pan);

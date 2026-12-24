@@ -9,5 +9,8 @@ These are from Freesound, all CC0, cut and levelled by `tools/sounds/freesound.p
 - `overlay/incoming.wav`: 8 Bit Error Buzz, by Qvantor. https://freesound.org/people/Qvantor/sounds/878325/
 - `overlay/interfused.wav`: Wood Floor Creaking 2 14, by Joao_Janz. https://freesound.org/people/Joao_Janz/sounds/504136/
 - `aim/reach-one.wav`, `aim/reach-more.wav`: Futuristic HUD Hover Tick Clean Minimal, by oddwaveaudio. https://freesound.org/people/oddwaveaudio/sounds/886114/
+- `range/enemy-range.wav`: Warm Lo Fi Tick, by bassimat. https://freesound.org/people/bassimat/sounds/858801/
+- `range/enemy-range-entered.wav`: Dist sng A 5th str 12th frt pm, by SpeedY. https://freesound.org/people/SpeedY/sounds/12012/
+- `range/enemy-range-left.wav`: Dist Chr Gmin pm, by SpeedY. https://freesound.org/people/SpeedY/sounds/12006/
 
 The rest are the author's own picks.

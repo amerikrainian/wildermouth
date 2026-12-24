@@ -47,6 +47,9 @@ SLOTS = {
     "incoming-buzz": (0.25, 0.03, "plain", ["short buzz", "low buzz", "electric hum short", "buzz synth short",
                                            "phone vibration", "bee buzz short", "buzzer low", "bass buzz",
                                            "transformer hum", "fly buzz short"], 3000),
+    "enemy-range": (0.18, 0.03, "plain", ["muted bass pluck", "low tick", "dull tap", "soft low knock",
+                                          "muted string pluck", "deep click", "felt tap", "low woodblock",
+                                          "palm mute guitar", "hand drum mute"], 900),
 }
 CHIMING = re.compile(r"bell|chime|glock|alarm|beep|siren|ding|horn|zap|laser|notification", re.I)
 SKIP = re.compile(r"loop|music|ambien|voice|speech|song|vocal|scream|bird|soda|bottle|fire|runway", re.I)

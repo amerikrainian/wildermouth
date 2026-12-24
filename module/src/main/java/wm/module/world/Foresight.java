@@ -218,14 +218,22 @@ public final class Foresight {
         return style == null ? "" : style.id;
     }
 
-    /**
-     * "reaches Rager, flanks Gorgon": whom the hero could attack from the end
-     * of the move in hand, those flanked first; more than two by number. how:
-     * a wording of {@link wm.module.settings.Parts}.
-     */
-    public static String reach(LegacyViewDependencies d, int x, int y, String how) {
+    /** "flanks Gorgon": whom the hero would flank from the end of the move in hand. */
+    public static String flanks(LegacyViewDependencies d, int x, int y) {
+        List<EID> who = attackable(d, x, y, true);
+        return who.isEmpty() ? null : Loc.get("ui", "forecast.flanks", "who", names(d, who));
+    }
+
+    /** "reaches Rager": whom they could attack from there without flanking; more than two, or if count, by number. */
+    public static String reach(LegacyViewDependencies d, int x, int y, boolean count) {
+        List<EID> who = attackable(d, x, y, false);
+        return who.isEmpty() ? null : Loc.get("ui", "forecast.reaches", "who",
+                count || who.size() > 2 ? String.valueOf(who.size()) : names(d, who));
+    }
+
+    private static List<EID> attackable(LegacyViewDependencies d, int x, int y, boolean flanking) {
         if (path(action(d), x, y) == null) {
-            return null;
+            return new ArrayList<EID>();
         }
         List<EID> flanked = new ArrayList<EID>();
         List<EID> reached = new ArrayList<EID>();
@@ -237,15 +245,7 @@ public final class Foresight {
             }
         }
         reached.removeAll(flanked);
-        List<String> out = new ArrayList<String>();
-        if (!flanked.isEmpty()) {
-            out.add(Loc.get("ui", "forecast.flanks", "who", names(d, flanked)));
-        }
-        if (!reached.isEmpty() && !wm.module.settings.Parts.FLANKED.equals(how)) {
-            out.add(Loc.get("ui", "forecast.reaches", "who", wm.module.settings.Parts.COUNT.equals(how)
-                    || reached.size() > 2 ? String.valueOf(reached.size()) : names(d, reached)));
-        }
-        return out.isEmpty() ? null : Actors.join(out);
+        return flanking ? flanked : reached;
     }
 
     private static String names(LegacyViewDependencies d, List<EID> who) {

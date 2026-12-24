@@ -1,8 +1,11 @@
 package wm.module.sound;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
+import com.worldwalkergames.engine.EID;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
@@ -11,8 +14,10 @@ import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import wm.core.settings.Setting;
 import wm.core.sound.Cue;
 import wm.core.sound.Placement;
+import wm.module.screens.BattleScreen;
 import wm.module.settings.SoundSettings;
 import wm.module.world.Board;
+import wm.module.world.Ranges;
 import wm.module.world.TileCues;
 
 /** The sounds of the tile the cursor comes to, as the player has set them. */
@@ -40,6 +45,7 @@ public final class BoardSounds {
             return;
         }
         List<Cue> cues = Cue.played(TileCues.of(board, x, y));
+        cues.addAll(ranges(d, x, y));
         boolean unseen = board.known(x, y) && !board.seen(x, y);
         Entity subject = board.subject(x, y);
         String now = cues + " " + unseen + " " + (subject == null ? "" : subject.id);
@@ -49,6 +55,30 @@ public final class BoardSounds {
             return;
         }
         play(cues, SoundSettings.HERO.equals(settings.heardFrom.get()) ? fromHero(d, board, x, y) : Placement.CENTRE, unseen);
+    }
+
+    // The foes who could come to the tile last heard, and the mission they are of.
+    private Set<EID> reaching = new HashSet<EID>();
+    private Object reachingIn;
+
+    private List<Cue> ranges(LegacyViewDependencies d, int x, int y) {
+        if (reachingIn != d.entities) {
+            reachingIn = d.entities;
+            reaching.clear();
+        }
+        Set<EID> now = new HashSet<EID>();
+        for (Entity foe : Ranges.over(d, x, y)) {
+            now.add(foe.id);
+        }
+        // One fallen or out of sight has not been stepped away from.
+        Set<EID> shown = new HashSet<EID>();
+        for (Entity foe : BattleScreen.shown(d, false)) {
+            shown.add(foe.id);
+        }
+        reaching.retainAll(shown);
+        List<Cue> out = Cue.ranges(reaching, now);
+        reaching = now;
+        return out;
     }
 
     // With no hero in hand there is nobody to hear it from.

@@ -362,6 +362,15 @@ final class WmKeys {
                         battle.roster(false);
                     }
                 }));
+        keys.register(InputAction.of("glance.range", "help.glance.range").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(50).shift()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.inRange();
+                    }
+                }));
         keys.register(InputAction.of("glance.heroes", "help.glance.heroes").group(mission).at(Place.MISSION)
                 .bind(KeyChord.of(30)).exact()
                 .when(on(nav, battle)).yieldsToGame()

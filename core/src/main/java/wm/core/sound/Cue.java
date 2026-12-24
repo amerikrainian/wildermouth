@@ -1,12 +1,13 @@
 package wm.core.sound;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
  * The board's sounds, in the menu's order. A tile plays one of the first
- * group, at most one of the second, the first listed that applies, and at
- * most one of the third.
+ * group, of the next two at most one, the first listed that applies, and what
+ * {@link #ranges} says of the last.
  */
 public enum Cue {
     ENEMY(Group.TILE, "enemy"),
@@ -34,11 +35,14 @@ public enum Cue {
     HELPFUL_GROUND(Group.OVERLAY, "helpful-ground"),
     TARGET(Group.AIM, "target"),
     REACH_ONE(Group.AIM, "reach-one"),
-    REACH_MORE(Group.AIM, "reach-more");
+    REACH_MORE(Group.AIM, "reach-more"),
+    ENEMY_RANGE(Group.RANGE, "enemy-range"),
+    ENEMY_RANGE_ENTERED(Group.RANGE, "enemy-range-entered"),
+    ENEMY_RANGE_LEFT(Group.RANGE, "enemy-range-left");
 
     /** What a sound tells of; its name is its folder's. */
     public enum Group {
-        TILE, OVERLAY, AIM
+        TILE, OVERLAY, AIM, RANGE
     }
 
     public final Group group;
@@ -53,6 +57,21 @@ public enum Cue {
     /** "tile/enemy.wav" */
     public String file() {
         return group.name().toLowerCase(java.util.Locale.ROOT) + "/" + id + ".wav";
+    }
+
+    /** Coming from a tile that some foes could reach to one that others can: any now, any new, any no more. */
+    public static List<Cue> ranges(Collection<?> before, Collection<?> now) {
+        List<Cue> out = new ArrayList<Cue>();
+        if (!now.isEmpty()) {
+            out.add(ENEMY_RANGE);
+        }
+        if (!before.containsAll(now)) {
+            out.add(ENEMY_RANGE_ENTERED);
+        }
+        if (!now.containsAll(before)) {
+            out.add(ENEMY_RANGE_LEFT);
+        }
+        return out;
     }
 
     /** What a tile plays of all that is true of it: the first of each group. */
