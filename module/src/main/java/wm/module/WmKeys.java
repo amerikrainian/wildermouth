@@ -317,26 +317,63 @@ final class WmKeys {
                         battle.path();
                     }
                 }));
+        // Bare, about where the cursor is; with Ctrl, about what the scanner last came to.
         keys.register(InputAction.of("glance.vitals", "help.glance.vitals").group(mission).at(Place.MISSION)
                 .bind(KeyChord.of(36)).exact()
                 .when(on(nav, battle)).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        battle.glance(wm.module.settings.Parts.GLANCE_VITALS);
+                        battle.glance(wm.module.settings.Parts.GLANCE_VITALS, false);
                     }
                 }));
-        keys.register(InputAction.of("glance.conditions", "help.glance.conditions").group(mission).at(Place.MISSION)
-                .bind(KeyChord.of(36).shift()).exact()
+        keys.register(InputAction.of("glance.vitals.target", "help.glance.vitals.target").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(36).ctrl()).exact()
                 .when(on(nav, battle)).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
                     public void accept(int digit) {
-                        battle.glance(wm.module.settings.Parts.GLANCE_CONDITIONS);
+                        battle.glance(wm.module.settings.Parts.GLANCE_VITALS, true);
+                    }
+                }));
+        keys.register(InputAction.of("glance.conditions", "help.glance.conditions").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(32)).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.glance(wm.module.settings.Parts.GLANCE_CONDITIONS, false);
+                    }
+                }));
+        keys.register(InputAction.of("glance.conditions.target", "help.glance.conditions.target").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(32).ctrl()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.glance(wm.module.settings.Parts.GLANCE_CONDITIONS, true);
+                    }
+                }));
+        keys.register(InputAction.of("glance.range", "help.glance.range").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(51)).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.inRange(false);
+                    }
+                }));
+        keys.register(InputAction.of("glance.range.target", "help.glance.range.target").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(51).ctrl()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.inRange(true);
                     }
                 }));
         keys.register(InputAction.of("glance.actions", "help.glance.actions").group(mission).at(Place.MISSION)
-                .bind(KeyChord.of(29).ctrl()).exact()
+                .bind(KeyChord.of(29)).exact()
                 .when(on(nav, battle)).yieldsToGame()
                 .handle(new IntConsumer() {
                     @Override
@@ -360,15 +397,6 @@ final class WmKeys {
                     @Override
                     public void accept(int digit) {
                         battle.roster(false);
-                    }
-                }));
-        keys.register(InputAction.of("glance.range", "help.glance.range").group(mission).at(Place.MISSION)
-                .bind(KeyChord.of(50).shift()).exact()
-                .when(on(nav, battle)).yieldsToGame()
-                .handle(new IntConsumer() {
-                    @Override
-                    public void accept(int digit) {
-                        battle.inRange();
                     }
                 }));
         keys.register(InputAction.of("glance.heroes", "help.glance.heroes").group(mission).at(Place.MISSION)

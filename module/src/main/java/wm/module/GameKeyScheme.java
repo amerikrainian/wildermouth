@@ -22,7 +22,7 @@ import wm.core.settings.StringSetting;
  * they had.
  */
 public final class GameKeyScheme {
-    private static final int LATEST = 2;
+    private static final int LATEST = 3;
 
     private static final class Extra {
         final int since; // the additions it came with
@@ -49,9 +49,17 @@ public final class GameKeyScheme {
     }
 
     static {
-        // H is the mod's in a mission: what is in focus and how it stands.
-        EXTRAS.add(new Extra(2, Keymap.Actions.mission_endTurn_3, KeyChord.of(36).ctrl()));
+        // H is the mod's in a mission; the hero's ways to end the turn go by number, as their attacks do.
+        Keymap.Actions[] ends = {Keymap.Actions.mission_endTurn_1, Keymap.Actions.mission_endTurn_2,
+                Keymap.Actions.mission_endTurn_3, Keymap.Actions.mission_endTurn_4, Keymap.Actions.mission_endTurn_5,
+                Keymap.Actions.mission_endTurn_6};
+        for (int i = 0; i < ends.length; i++) {
+            EXTRAS.add(new Extra(3, ends[i], KeyChord.of(8 + i).ctrl())); // 1 to 6
+        }
     }
+
+    // Given once and since taken by the mod: Ctrl+H.
+    private static final Extra WITHDRAWN = new Extra(2, Keymap.Actions.mission_endTurn_3, KeyChord.of(36).ctrl());
 
     private final StringSetting had;
     private Object checked;
@@ -72,6 +80,9 @@ public final class GameKeyScheme {
             return false;
         }
         List<Extra> missing = missing(before);
+        if (before == WITHDRAWN.since) {
+            withdraw();
+        }
         give(missing);
         mark(player.id.toString());
         return !missing.isEmpty();
@@ -136,6 +147,19 @@ public final class GameKeyScheme {
             }
         }
         return false;
+    }
+
+    private static void withdraw() {
+        Array<Keymap.Keystroke> strokes = keymap().actionToShortcuts.get(WITHDRAWN.action);
+        for (int i = strokes == null ? -1 : strokes.size - 1; i >= 0; i--) {
+            Array<Keymap.Keystroke> one = new Array<Keymap.Keystroke>();
+            one.add(strokes.get(i));
+            if (GameKeys.chords(one).contains(WITHDRAWN.chord)) {
+                strokes.removeIndex(i);
+                keymap().propertyChanged("actionToShortcuts");
+                Game.root().dataContext.saveConfiguration(player(), "keymap", keymap());
+            }
+        }
     }
 
     // Last, so that the game goes on showing its own.

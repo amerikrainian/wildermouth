@@ -393,11 +393,15 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
             @Override
             protected String afar(Board.Spot here, Board.Spot to) {
-                told = to;
-                toldOf = Board.of(mission()).subject(to.x, to.y);
-                toldAt = nav.focusedId();
-                toldFrom = here;
                 return Tiles.fromAfar(mission(), here, to);
+            }
+
+            @Override
+            protected void stepped(Board.Spot to) {
+                LegacyViewDependencies d = mission();
+                scanned = to;
+                scannedOne = Board.of(d).subject(to.x, to.y);
+                scannedIn = d.entities;
             }
 
             @Override
@@ -480,14 +484,26 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
     // ---- what a key tells ----
 
-    // The point last said from afar, and what was on it: what the keys are about until the player moves.
-    private Board.Spot told;
-    private Entity toldOf;
-    private ControlId toldAt;
-    private Board.Spot toldFrom;
+    // The point the scanner or a quick list last came to, and who or what was on it, followed as it moves.
+    private Board.Spot scanned;
+    private Entity scannedOne;
+    private Object scannedIn; // the mission it was in
 
-    private boolean toldLast() {
-        return told != null && toldAt != null && toldAt.equals(nav.focusedId()) && toldFrom.equals(new Board.Spot(x, y));
+    // Null once it has fallen or the game has taken it off the map. One out of sight stays, as last seen, while the
+    // game draws it there.
+    private Entity target(LegacyViewDependencies d) {
+        Entity now = scannedOne == null || scannedIn != d.entities ? null : d.entities.entity(scannedOne.id);
+        return now == null || now.contains(com.worldwalkergames.legacy.game.model.Individual.class)
+                && !Units.present(now) ? null : now;
+    }
+
+    private Board.Spot targetSpot(LegacyViewDependencies d) {
+        if (scannedIn != d.entities || scannedOne == null) {
+            return scannedIn != d.entities ? null : scanned;
+        }
+        Entity now = target(d);
+        MapLocation at = now == null ? null : MapLocation.any(now);
+        return at == null ? null : Board.of(d).spot(at);
     }
 
     /** Shift+Enter: the way the move in hand goes to the cursor's tile, and what comes of standing there. */
@@ -503,10 +519,13 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         tell(said.isEmpty() ? null : Actors.join(said));
     }
 
-    /** Shift+V: the foes who can come to the tile, as the game colours it for each, the nearest first. */
-    public void inRange() {
+    /** W, and with Ctrl of the scanner's tile: the foes who can come there, as the game colours it, the nearest first. */
+    public void inRange(boolean ofTarget) {
         LegacyViewDependencies d = mission();
-        Board.Spot at = toldLast() ? told : new Board.Spot(x, y);
+        Board.Spot at = ofTarget ? targetSpot(d) : new Board.Spot(x, y);
+        if (at == null) {
+            return;
+        }
         List<String> names = new ArrayList<String>();
         for (Entity foe : nearest(d, Ranges.over(d, at.x, at.y), at)) {
             names.add(Actors.clean(d.gameStrings.shortName(d.entities, foe)));
@@ -547,14 +566,14 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         return d.entities.entity(UISelectionState.in(d.entities).selectedEntity());
     }
 
-    /** H, and with Shift: of whoever was last said from afar, else what the cursor is on; off the board, the hero in hand. */
-    public void glance(String id) {
+    /** H and D: of what the cursor is on; off the board, of the hero in hand; with Ctrl, of what the scanner is on. */
+    public void glance(String id, boolean ofTarget) {
         LegacyViewDependencies d = mission();
-        Entity of = toldLast() ? toldOf == null ? null : d.entities.entity(toldOf.id) : onBoard() ? Board.of(d).subject(x, y) : inHand(d);
+        Entity of = ofTarget ? target(d) : onBoard() ? Board.of(d).subject(x, y) : inHand(d);
         tell(of == null ? null : Units.glance(d, of, id, null));
     }
 
-    /** Ctrl+A: what the hero in hand can still do, with everyone each of them. */
+    /** A: what the hero in hand can still do; with everyone, each of them. */
     public void actions(boolean everyone) {
         LegacyViewDependencies d = mission();
         List<String> said = new ArrayList<String>();

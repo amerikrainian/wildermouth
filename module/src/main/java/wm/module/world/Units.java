@@ -135,7 +135,7 @@ public final class Units {
         Collections.sort(all, new Comparator<AspectInstance>() {
             @Override
             public int compare(AspectInstance a, AspectInstance b) {
-                int kind = a.aspect.boostType.compareTo(b.aspect.boostType);
+                int kind = b.aspect.boostType.compareTo(a.aspect.boostType); // what harms first
                 return kind != 0 ? kind : Float.compare(b.aspect.listImportance, a.aspect.listImportance);
             }
         });

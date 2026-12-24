@@ -111,10 +111,10 @@ public final class Parts {
     public static final String AFAR = Announcements.GLANCES + ".afar";
     /** S on the board. */
     public static final String AROUND = Announcements.GLANCES + ".around";
-    /** H: how whoever is in focus stands; with Shift, what helps and hinders them. */
+    /** H: how whoever the cursor is on stands; D: what hinders and helps them. With Ctrl, whoever the scanner is on. */
     public static final String GLANCE_VITALS = Announcements.GLANCES + ".vitals";
     public static final String GLANCE_CONDITIONS = Announcements.GLANCES + ".conditions";
-    /** Ctrl+A: what the hero in hand can still do; with Shift in its place, each of the heroes. */
+    /** A: what the hero in hand can still do; with Shift, each of the heroes. */
     public static final String GLANCE_ACTIONS = Announcements.GLANCES + ".actions";
     /** V and B: the foes in sight and the heroes, the nearest first. */
     public static final String GLANCE_ENEMIES = Announcements.GLANCES + ".enemies";

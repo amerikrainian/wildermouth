@@ -63,6 +63,10 @@ public abstract class Scanner<P> {
 
     protected abstract String name(String category);
 
+    /** A step has come to a point, whether by going there or by saying it. */
+    protected void stepped(P to) {
+    }
+
     // ---- the scanner ----
 
     public void category(int step) {
@@ -106,6 +110,7 @@ public abstract class Scanner<P> {
             return;
         }
         heard = cycle;
+        stepped(to);
         if (snap() && !to.equals(here)) {
             go(to, cycle.from(), ahead);
         } else if (!snap() || ahead != null || cycle == points && points.kind() != null && points.count() == 1) {
