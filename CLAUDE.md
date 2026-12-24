@@ -17,6 +17,7 @@ Wildermouth makes **Wildermyth** playable by blind users. Speech is the only int
 ## Modules
 
 - `contracts`: the permanent boundary. `core`: engine-free navigation, speech order, settings; unit-tested, reloadable. `host`: the `-javaagent`, Prism, dev server, module loader. `module`: every feature, reloadable. `devrepl`: JShell, never shipped.
+- `installer/`: the player's installer (Rust, wxWidgets). It and `deploy.ps1` install the same files and patch `config.json` by the same rules: change both. `modVersion` names the release zip and is what the launch update check compares.
 
 ## Conventions
 
@@ -37,5 +38,7 @@ Wildermouth makes **Wildermyth** playable by blind users. Speech is the only int
 gradle build
 uv run --no-project python tools/python/dev.py reload gui speech in:down*3 goto:Name log:fail
 ```
+
+`WM_UPDATE_URL` points the update check at another payload (a `file:` URL to `{"tag_name":"v9.9.9"}` works), `WM_INSTALLER_RELEASES_URL` the installer at another release list. `.\test-installer.ps1` runs its tests; `cargo run --example unelevated -- --cli` in `installer/` runs it without a UAC prompt, on `WILDERMYTH_DIR`.
 
 `dev.py` documents its steps. After a change: build with all tests, reload, then check the live screen with `gui`, `speech` and `log:threw`.

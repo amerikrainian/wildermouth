@@ -164,7 +164,7 @@ pub fn run() {
                     status_c.set_label(s.status_invalid_dir);
                     return;
                 }
-                path_input_c.set_value(&path.to_string_lossy());
+                path_input_c.change_value(&path.to_string_lossy());
                 log_append(
                     &log_c,
                     &fill(s.log_game_dir, &[("path", &path.display().to_string())]),
@@ -318,6 +318,35 @@ pub fn run() {
             });
         }
 
+        // A path typed or pasted is taken as soon as it names the game's folder.
+        {
+            let path_input_c = path_input.clone();
+            let status_c = status.clone();
+            let install_btn_c = install_btn.clone();
+            let reinstall_btn_c = reinstall_btn.clone();
+            let uninstall_btn_c = uninstall_btn.clone();
+            let log_c = log.clone();
+            let asset_c = asset.clone();
+            let detected_c = detected.clone();
+
+            path_input.on_text_changed(move |_| {
+                if game_from_input(&path_input_c, detected_c.as_ref()).is_none() {
+                    status_c.set_label(s.status_invalid_dir);
+                }
+                refresh_state(
+                    s,
+                    &path_input_c,
+                    detected_c.as_ref(),
+                    &status_c,
+                    &install_btn_c,
+                    &reinstall_btn_c,
+                    &uninstall_btn_c,
+                    asset_c.as_ref(),
+                    &log_c,
+                );
+            });
+        }
+
         {
             let frame_c = frame.clone();
             close_btn.on_click(move |_| {
@@ -331,7 +360,9 @@ pub fn run() {
 }
 
 fn game_from_input(path_input: &TextCtrl, detected: Option<&GameInstall>) -> Option<GameInstall> {
-    let path = std::path::PathBuf::from(path_input.get_value());
+    // Explorer's "Copy as path" puts quotes around it.
+    let typed = path_input.get_value();
+    let path = std::path::PathBuf::from(typed.trim().trim_matches('"'));
     if !detect::validate_game_dir(&path) {
         return None;
     }
