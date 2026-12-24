@@ -1,6 +1,7 @@
 # Player-style deploy: stage the mod into a game folder and patch its config.json, so the game's own
 # launcher (wildermyth.exe, a packr-style shim over the bundled Java 8) loads the agent. The original
-# config.json is kept once as config.json.bak; -Remove puts it back and deletes the mod.
+# config.json is kept once as config.json.bak; -Remove puts it back and deletes the mod. The installer
+# (installer\src\core) keeps to the same files, so either can follow the other: change both.
 #
 #   .\deploy.ps1                          the installed game (gameDir in gradle.properties)
 #   .\deploy.ps1 -GameDir game\sandbox    the dev copy, to try the player's launch path
@@ -24,13 +25,18 @@ $modDir = Join-Path $GameDir 'mods\wildermouth'
 if (-not (Test-Path (Join-Path $GameDir 'wildermyth.jar'))) { throw "no Wildermyth in $GameDir" }
 
 if ($Remove) {
-    if (Test-Path $backup) { Copy-Item $backup $config -Force; Remove-Item $backup }
-    foreach ($f in 'wm-host-all.jar', 'wm-module.jar', 'prism.dll') {
+    if (Test-Path $backup) {
+        # Without our args a game update has replaced the file, and the backup is the older one.
+        if ((Get-Content $config -Raw) -like '*wm-host-all.jar*') { Copy-Item $backup $config -Force }
+        Remove-Item $backup
+    }
+    # install.json is the installer's record of the same files.
+    foreach ($f in 'wm-host-all.jar', 'wm-module.jar', 'prism.dll', 'install.json') {
         $p = Join-Path $modDir $f
         if (Test-Path $p) { Remove-Item $p }
     }
-    # Written by the mod as it plays them; the player's own, in sounds-custom, are kept.
-    foreach ($f in 'sounds', 'sounds-muffled') {
+    # The sounds are written by the mod as it plays them; the player's own, in sounds-custom, are kept.
+    foreach ($f in 'sounds', 'sounds-muffled', 'LICENSES') {
         $p = Join-Path $modDir $f
         if (Test-Path $p) { Remove-Item $p -Recurse }
     }

@@ -14,6 +14,7 @@
   "state.locked": "locked",
   "position": "{index} of {count}",
   "greeting": "Wildermouth {version} loaded",
+  "update_available": "Wildermouth update {version} available",
   "module_reloaded": "Module reloaded, generation {generation}",
   "nav.search_cleared": "search cleared",
   "help.title": "Keys here",

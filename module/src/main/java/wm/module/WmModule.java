@@ -20,6 +20,7 @@ import wm.core.nav.NavAction;
 import wm.core.nav.ScreenManager;
 import wm.module.screens.BattleScreen;
 import wm.module.screens.DropdownScreen;
+import wm.module.screens.EventParts;
 import wm.module.screens.HelpScreen;
 import wm.module.screens.IntervalNodes;
 import wm.module.screens.KeysScreen;
@@ -61,6 +62,7 @@ public class WmModule implements ModModule {
     private Company company;
     private BoardSounds sounds;
     private boolean greeted;
+    private UpdateChecker updates; // null after the one check has been answered, or without one
 
     @Override
     public void load(HostServices h) {
@@ -126,7 +128,15 @@ public class WmModule implements ModModule {
         GameKeys.setInput(keys, input);
         gameKeys = new GameKeyScheme(settings.gameKeys);
         WmLog.info("module generation " + h.generation() + " loaded, version " + ModVersion.current());
-        if (h.generation() > 1) {
+        if (h.generation() == 1) {
+            // One request per launch: a reload does not ask, or say, again.
+            if (settings.checkUpdates.get()) {
+                updates = new UpdateChecker();
+                updates.start(ModVersion.current());
+            } else {
+                WmLog.info("[update] check skipped: turned off in the settings");
+            }
+        } else {
             greeted = true;
             h.speech().speak(Loc.get("ui", "module_reloaded", "generation", h.generation()), true);
         }
@@ -169,6 +179,11 @@ public class WmModule implements ModModule {
         help.tick();
         dropdown.tick();
         buffers.tick();
+        // Last, so that it queues behind what the player is on.
+        if (updates != null && updates.newerVersion() != null) {
+            events.say(EventParts.UPDATE, Loc.get("ui", "update_available", "version", updates.newerVersion()), false);
+            updates = null;
+        }
     }
 
     // The game adds and removes processors as its screens change, so the head slot is checked every frame.

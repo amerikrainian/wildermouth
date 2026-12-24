@@ -7,3 +7,4 @@ build/
 releases/
 docs_src/book/
 __pycache__/
+installer/target/
