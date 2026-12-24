@@ -38,11 +38,34 @@ public enum Cue {
     REACH_MORE(Group.AIM, "reach-more"),
     ENEMY_RANGE(Group.RANGE, "enemy-range"),
     ENEMY_RANGE_ENTERED(Group.RANGE, "enemy-range-entered"),
-    ENEMY_RANGE_LEFT(Group.RANGE, "enemy-range-left");
+    ENEMY_RANGE_LEFT(Group.RANGE, "enemy-range-left"),
+    // The campaign map's own; it plays some of the board's too.
+    GRASSLAND(Group.LAND, "grassland"),
+    PINE_FOREST(Group.LAND, "pine-forest"),
+    BROADLEAF_FOREST(Group.LAND, "broadleaf-forest"),
+    HIGHLAND(Group.LAND, "highland"),
+    WETLAND(Group.LAND, "wetland"),
+    MOUNTAINS(Group.LAND, "mountains"),
+    OPEN_WATER(Group.LAND, "open-water"),
+    RIVER(Group.LAND, "river"),
+    BRIDGE(Group.LAND, "bridge"),
+    MOUNTAIN_RANGE(Group.LAND, "mountain-range"),
+    MOUNTAIN_PASS(Group.LAND, "mountain-pass"),
+    INCURSION_HERE(Group.DANGER, "incursion-here"),
+    INCURSION_ROUTE(Group.DANGER, "incursion-route"),
+    INFESTED(Group.DANGER, "infested"),
+    EVENT_WAITING(Group.PLACE, "event-waiting"),
+    WORK_UNDER_WAY(Group.PLACE, "work-under-way"),
+    SITE(Group.PLACE, "site");
 
     /** What a sound tells of; its name is its folder's. */
     public enum Group {
-        TILE, OVERLAY, AIM, RANGE
+        TILE, OVERLAY, AIM, RANGE, LAND, DANGER, PLACE;
+
+        /** Whether only the campaign's map has them. */
+        public boolean ofMap() {
+            return this == LAND || this == DANGER || this == PLACE;
+        }
     }
 
     public final Group group;

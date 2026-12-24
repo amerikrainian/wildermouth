@@ -103,6 +103,9 @@ public final class Parts {
     public static final String WHAT = "what";
 
     public static final String LAND = "land";
+    public static final String UNSCOUTED = "unscouted";
+    /** A river or mountain range, bridged or not. */
+    public static final String BORDER = "border";
     public static final String MAP_HERO = "map_hero";
     public static final String STOP = "stop";
     public static final String ABILITY = "ability";
@@ -190,7 +193,15 @@ public final class Parts {
                 WORK, ARRIVAL, WAY, TERRAIN);
         a.readout(Announcements.MAP, LAND, join(land, Arrays.asList(EXITS)));
         List<String> mapTip = Arrays.asList(VITALS, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS);
-        a.buffer(LAND, join(land, Arrays.asList(EXITS), mapTip, Arrays.asList(ROUTES, NEIGHBOURS, REGION)));
+        List<String> around = Arrays.asList(ROUTES, NEIGHBOURS, REGION);
+        a.buffer(LAND, join(land, Arrays.asList(EXITS), mapTip, around));
+        List<String> unscouted = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, THREATS, INCURSION, DEFENSE, HEROES,
+                WORK, ARRIVAL, WAY, TERRAIN, EXITS);
+        a.readout(Announcements.MAP, UNSCOUTED, unscouted);
+        a.buffer(UNSCOUTED, join(unscouted, mapTip, around));
+        List<String> border = Arrays.asList(CROSSING, LABEL, WORK, WAY, EXITS);
+        a.readout(Announcements.MAP, BORDER, border);
+        a.buffer(BORDER, join(border, mapTip, Arrays.asList(NEIGHBOURS)));
         List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DAYS_LEFT, PLACE, PLAYER));
         a.readout(Announcements.MAP, MAP_HERO, join(mapHero, Arrays.asList(AnnouncementKinds.POSITION)));
         a.buffer(MAP_HERO, join(mapHero, mapTip));

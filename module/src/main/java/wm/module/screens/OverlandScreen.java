@@ -71,6 +71,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private final GraphNavigator nav;
     private final VirtualPad pad;
     private final AbilityNodes abilities;
+    private final wm.module.sound.BoardSounds sounds;
     private EID here;
     /** The lands stood on before this one, the latest last. */
     private final List<EID> trail = new ArrayList<EID>();
@@ -78,7 +79,8 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private EID choosingFrom;
     private int choosingWay;
 
-    public OverlandScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists) {
+    public OverlandScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists, wm.module.sound.BoardSounds sounds) {
+        this.sounds = sounds;
         this.nav = nav;
         this.pad = pad;
         this.abilities = new AbilityNodes(nav);
@@ -379,7 +381,6 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         return aimed;
     }
 
-    private static final String LAND = Announcements.MAP + "." + Parts.LAND;
     // Said again whenever one changes; not the days, which count down as time runs.
     private static final List<String> LIVE = Arrays.asList(Parts.LABEL, Parts.GOALS, Parts.LAND_STATE, Parts.SITES,
             Parts.THREATS, Parts.INCURSION, Parts.DEFENSE, Parts.HEROES, Parts.WORK);
@@ -388,7 +389,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     // land beyond, since two rivers may share a name.
     private void land(NodeVtable vt, final LegacyViewDependencies d, final EID id, final String crossing,
             final boolean onMap) {
-        FactNodes.give(vt, LAND, new FactNodes.Facts() {
+        String kind = Lands.kind(d, id);
+        final String spoken = Announcements.MAP + "." + kind;
+        FactNodes.give(vt, spoken, new FactNodes.Facts() {
             @Override
             public Map<String, String> of(String readout) {
                 Map<String, String> facts = Lands.facts(d, id);
@@ -398,11 +401,11 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                     facts.put(Parts.ARRIVAL, Lands.arrival(d, id));
                     facts.put(Parts.WAY, id.equals(cameTo) ? Lands.whereabouts(d, cameFrom, id) : null);
                     // A line of its own in the control buffer.
-                    facts.put(Parts.EXITS, LAND.equals(readout) ? Lands.exits(d, id) : null);
+                    facts.put(Parts.EXITS, spoken.equals(readout) ? Lands.exits(d, id) : null);
                 }
                 return facts;
             }
-        }, onMap ? LIVE : null, Parts.LAND);
+        }, onMap ? LIVE : null, kind);
         vt.sections = new Supplier<Map<String, List<String>>>() {
             @Override
             public Map<String, List<String>> get() {
@@ -426,6 +429,12 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             }
         };
         land(vt, d, id, null, true);
+        vt.onFocus = new Runnable() {
+            @Override
+            public void run() {
+                sounds.land(d, id);
+            }
+        };
         vt.onArrow = new NodeVtable.Arrow() {
             @Override
             public void arrow(GraphDir dir) {
@@ -540,7 +549,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 Map<String, String> land = Lands.facts(d, to);
                 land.put(Parts.ARRIVAL, Lands.arrival(d, to));
                 Map<String, String> parts = new HashMap<String, String>();
-                parts.put(Parts.WHAT, settings.compose(LAND, land));
+                parts.put(Parts.WHAT, settings.compose(Announcements.MAP + "." + Lands.kind(d, to), land));
                 parts.put(Parts.WAY, Lands.whereabouts(d, here, to));
                 String said = settings.compose(Parts.AFAR, parts);
                 return said != null ? said : Units.name(d, d.entities.entity(to));

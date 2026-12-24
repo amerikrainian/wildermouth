@@ -277,7 +277,14 @@ public final class Lands {
         }
     }
 
-    private static boolean scouted(OverlandTile tile) {
+    /** Which page of the settings words it, by {@link Parts}. */
+    public static String kind(LegacyViewDependencies d, EID id) {
+        OverlandTile tile = OverlandTile.byId(d.entities, id);
+        return TileBorderSegment.byId(d.entities, id) != null ? Parts.BORDER
+                : tile != null && tile.biome.passable && !scouted(tile) ? Parts.UNSCOUTED : Parts.LAND;
+    }
+
+    static boolean scouted(OverlandTile tile) {
         return tile.getVisibilityState(null) == TileContents.TileVisibility.visible;
     }
 
@@ -433,13 +440,38 @@ public final class Lands {
         return null;
     }
 
+    /** How near an incursion is to a land, the nearest first. */
+    enum March {
+        here("overland.incursion_here"), next("overland.incursion"), later("overland.incursion_route"), none(null);
+
+        private final String key;
+
+        March(String key) {
+            this.key = key;
+        }
+    }
+
+    private static March march(LegacyViewDependencies d, OverlandTile tile, Threat threat) {
+        return OverlandTile.best(d.entities, threat.id()) == tile ? March.here
+                : coming(tile, threat) != null ? March.next
+                : ahead(d, threat).contains(tile.id()) ? March.later : March.none;
+    }
+
+    /** The nearest of them all. */
+    static March march(LegacyViewDependencies d, OverlandTile tile) {
+        March nearest = March.none;
+        for (Threat threat : incursions(d)) {
+            March one = march(d, tile, threat);
+            nearest = one.compareTo(nearest) < 0 ? one : nearest;
+        }
+        return nearest;
+    }
+
     private static void incursions(LegacyViewDependencies d, OverlandTile tile, List<String> parts) {
         for (Threat threat : incursions(d)) {
-            String key = OverlandTile.best(d.entities, threat.id()) == tile ? "overland.incursion_here"
-                    : coming(tile, threat) != null ? "overland.incursion"
-                    : ahead(d, threat).contains(tile.id()) ? "overland.incursion_route" : null;
-            if (key != null) {
-                parts.add(Loc.get("ui", key, "n", threat.getIncursionSize()));
+            March march = march(d, tile, threat);
+            if (march != March.none) {
+                parts.add(Loc.get("ui", march.key, "n", threat.getIncursionSize()));
             }
         }
     }

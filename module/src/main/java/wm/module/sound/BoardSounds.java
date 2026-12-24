@@ -17,10 +17,11 @@ import wm.core.sound.Placement;
 import wm.module.screens.BattleScreen;
 import wm.module.settings.SoundSettings;
 import wm.module.world.Board;
+import wm.module.world.LandCues;
 import wm.module.world.Ranges;
 import wm.module.world.TileCues;
 
-/** The sounds of the tile the cursor comes to, as the player has set them. */
+/** The sounds of the tile or land the cursor comes to, as the player has set them. */
 public final class BoardSounds {
     private final SoundSettings settings;
     private final SoundPlayer player = new SoundPlayer();
@@ -55,6 +56,20 @@ public final class BoardSounds {
             return;
         }
         play(cues, SoundSettings.HERO.equals(settings.heardFrom.get()) ? fromHero(d, board, x, y) : Placement.CENTRE, unseen);
+    }
+
+    /** The player has come to a stop on the campaign's map: heard from the middle, the map having no listener. */
+    public void land(LegacyViewDependencies d, EID id) {
+        if (!settings.onMap.get()) {
+            return;
+        }
+        List<Cue> cues = LandCues.of(d, id);
+        String now = "land " + cues;
+        boolean same = now.equals(last);
+        last = now;
+        if (!same || !settings.onChange.get()) {
+            play(cues, Placement.CENTRE, false);
+        }
     }
 
     // The foes who could come to the tile last heard, and the mission they are of.

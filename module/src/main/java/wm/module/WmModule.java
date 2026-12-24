@@ -88,7 +88,7 @@ public class WmModule implements ModModule {
         Lists lists = new Lists(settings.lists, nav);
         battle = new BattleScreen(nav, pad, lists.lists(), sounds);
         screens.register(battle);
-        overland = new OverlandScreen(nav, pad, lists.lists());
+        overland = new OverlandScreen(nav, pad, lists.lists(), sounds);
         screens.register(overland);
         screens.register(new IntervalNodes(nav, events));
         RoadScreen road = new RoadScreen(nav);

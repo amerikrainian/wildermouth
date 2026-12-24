@@ -19,6 +19,7 @@ public final class SoundSettings {
 
     public final CategorySetting page;
     public final BoolSetting enabled;
+    public final BoolSetting onMap;
     /** Quiet from one tile to another like it. */
     public final BoolSetting onChange;
     public final ChoiceSetting heardFrom;
@@ -33,6 +34,7 @@ public final class SoundSettings {
         page.hidden = true; // opened from the hub
         page.resettable = true;
         enabled = put(page, new BoolSetting("enabled", Setting.loc("sounds.enabled"), true));
+        onMap = put(page, new BoolSetting("map", Setting.loc("sounds.map"), true));
         onChange = put(page, new BoolSetting("on_change", Setting.loc("sounds.on_change"), false));
         heardFrom = put(page, new ChoiceSetting("heard_from", Setting.loc("sounds.heard_from"), Arrays.asList(
                 new ChoiceSetting.Option(CENTRE, Setting.loc("sounds.heard_from.centre")),
@@ -43,8 +45,10 @@ public final class SoundSettings {
         CategorySetting all = put(page, new CategorySetting("volumes", Setting.loc("sounds.volumes")));
         all.resettable = true;
         master = put(all, new VolumeSetting("master", Setting.loc("sounds.master"), null));
+        CategorySetting ofMap = put(page, new CategorySetting("map_volumes", Setting.loc("sounds.map_volumes")));
+        ofMap.resettable = true;
         for (Cue cue : Cue.values()) {
-            volumes.put(cue, put(all, new VolumeSetting(cue.id, Setting.loc("sound." + cue.id), master)));
+            volumes.put(cue, put(cue.group.ofMap() ? ofMap : all, new VolumeSetting(cue.id, Setting.loc("sound." + cue.id), master)));
         }
     }
 
