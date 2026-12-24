@@ -946,7 +946,6 @@
   "keys.also": "{key} is also {action}",
   "keys.game": "In the game, {key} is {action}",
   "help.map.way": "Go {way}",
-  "help.map.border": "River or mountains {way}",
   "menu.lists": "Quick lists",
   "keys.lists": "Quick lists",
   "points.all": "All",

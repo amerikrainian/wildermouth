@@ -56,9 +56,9 @@ import wm.module.world.VirtualPad;
 
 /**
  * The campaign's map. Eight keys around S step to the land lying that way
- * (the arrows to the four main ones); where several do, a list of them opens,
- * and the opposite key always leads back. With Shift they stop on the river or
- * range between, where a bridge or pass could go. Standing on a land selects
+ * (the arrows to the four main ones), or first to the river or range between,
+ * where a bridge or pass could go; where several do, a list of them opens, and
+ * the opposite key always leads back. Standing on a land selects
  * it, so the next stop is what can be done there. Then the heroes, and the
  * calendar with its goals, countdowns and stores. Every land worth a visit is a
  * point of interest, stepped through by keys of its own.
@@ -74,10 +74,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     private EID here;
     /** The lands stood on before this one, the latest last. */
     private final List<EID> trail = new ArrayList<EID>();
-    // Several lands lie the way pressed: which way from where, and whether their borders were asked for.
+    // Several stops lie the way pressed: which way from where.
     private EID choosingFrom;
     private int choosingWay;
-    private boolean choosingBorder;
 
     public OverlandScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists) {
         this.nav = nav;
@@ -86,9 +85,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         this.points = scanner(lists);
     }
 
-    /** The key action that goes one of the eight ways, clockwise from north, or to the border there. */
-    public static String keyId(int eighth, boolean border) {
-        return (border ? "map.border." : "map.") + wm.core.nav.Compass.name(eighth, 8);
+    /** The key action that goes one of the eight ways, clockwise from north. */
+    public static String keyId(int eighth) {
+        return "map." + wm.core.nav.Compass.name(eighth, 8);
     }
 
     /** The key table, for the keys it offers. */
@@ -200,48 +199,37 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
 
     // ---- moving over it ----
 
-    /** A direction key, 0 to 7 clockwise from north; border: to the river or range that way, not past it. */
-    public void step(int eighth, boolean border) {
+    /** A direction key, 0 to 7 clockwise from north: to the river or range that way, else the land. */
+    public void step(int eighth) {
         LegacyViewDependencies d = campaign();
-        border &= !onBorder(d); // the same way again from a river or range: on to the land beyond
-        List<Lands.Way> ways = toward(d, pad.land(), eighth, border);
+        List<Lands.Way> ways = toward(d, pad.land(), eighth);
         if (ways.isEmpty()) {
             return;
         }
         if (ways.size() == 1) {
-            take(d, ways.get(0), border);
-        } else if (choosingFrom != null && choosingWay == eighth && choosingBorder == border) {
+            take(d, ways.get(0));
+        } else if (choosingFrom != null && choosingWay == eighth) {
             nav.onAction(NavAction.DOWN); // the same key again: the next of them
         } else {
             choosingFrom = pad.land();
             choosingWay = eighth;
-            choosingBorder = border;
             abilities.leave();
             nav.focusNode(choiceId(ways.get(0)), true, true);
         }
     }
 
-    private boolean onBorder(LegacyViewDependencies d) {
-        return com.worldwalkergames.legacy.game.campaign.components.TileBorderSegment.byId(d.entities,
-                pad.land()) != null;
-    }
-
-    private static List<Lands.Way> toward(LegacyViewDependencies d, EID from, int eighth, boolean border) {
+    private static List<Lands.Way> toward(LegacyViewDependencies d, EID from, int eighth) {
         List<Lands.Way> out = new ArrayList<Lands.Way>();
         for (Lands.Way way : Lands.ways(d, from)) {
-            if (way.eighth() == eighth && (!border || way.border != null)) {
+            if (way.eighth() == eighth) {
                 out.add(way);
             }
         }
         return out;
     }
 
-    private void take(LegacyViewDependencies d, Lands.Way way, boolean border) {
-        if (border) {
-            travel(d, way.border, null);
-        } else {
-            travel(d, way.to, way.crossing());
-        }
+    private void take(LegacyViewDependencies d, Lands.Way way) {
+        travel(d, way.next(), way.border == null ? way.crossing() : null);
     }
 
     /** To a land or border, remembering the one left. */
@@ -306,28 +294,25 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         List<KeyOffer> out = new ArrayList<KeyOffer>();
         final LegacyViewDependencies d = campaign();
         for (int i = 0; i < 8; i++) {
-            for (final boolean border : new boolean[] {false, true}) {
-                final int eighth = i;
-                List<String> names = new ArrayList<String>();
-                boolean stops = border && !onBorder(d);
-                for (Lands.Way way : toward(d, pad.land(), i, stops)) {
-                    names.add(Units.name(d, d.entities.entity(stops ? way.border : way.to)));
-                }
-                while (names.remove(null)) {
-                    continue;
-                }
-                String key = keys.find(keyId(i, border)).keysDisplay();
-                if (names.isEmpty() || key.isEmpty()) {
-                    continue;
-                }
-                names.add(0, Lands.eighthName(i));
-                out.add(new KeyOffer("map." + i + border, key, Actors.join(names), new Runnable() {
-                            @Override
-                            public void run() {
-                                step(eighth, border);
-                            }
-                        }));
+            final int eighth = i;
+            List<String> names = new ArrayList<String>();
+            for (Lands.Way way : toward(d, pad.land(), i)) {
+                names.add(Units.name(d, d.entities.entity(way.next())));
             }
+            while (names.remove(null)) {
+                continue;
+            }
+            String key = keys.find(keyId(i)).keysDisplay();
+            if (names.isEmpty() || key.isEmpty()) {
+                continue;
+            }
+            names.add(0, Lands.eighthName(i));
+            out.add(new KeyOffer("map." + i, key, Actors.join(names), new Runnable() {
+                @Override
+                public void run() {
+                    step(eighth);
+                }
+            }));
         }
         return out;
     }
@@ -335,26 +320,25 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     // ---- several lands one way ----
 
     private ControlId choiceId(Lands.Way way) {
-        return ControlId.structural(CompositeKey.of("way", choosingWay, choosingBorder, way.to.toString()));
+        return ControlId.structural(CompositeKey.of("way", choosingWay, way.to.toString()));
     }
 
     private boolean choice(GraphBuilder b, final LegacyViewDependencies d) {
-        List<Lands.Way> ways = toward(d, choosingFrom, choosingWay, choosingBorder);
+        List<Lands.Way> ways = toward(d, choosingFrom, choosingWay);
         if (ways.isEmpty()) {
             return false;
         }
-        final boolean border = choosingBorder;
         b.beginStop(CHOICE);
         b.pushContext(Lands.eighthName(choosingWay));
         for (final Lands.Way way : ways) {
-            final EID to = border ? way.border : way.to;
             NodeVtable vt = new NodeVtable();
             vt.controlType = ControlTypes.TEXT;
-            land(vt, d, to, border ? Units.name(d, d.entities.entity(way.to)) : way.crossing(), false);
+            // A river or range by the land beyond it: two of them may have the one name.
+            land(vt, d, way.next(), way.border != null ? Units.name(d, d.entities.entity(way.to)) : way.crossing(), false);
             vt.onActivate = new Runnable() {
                 @Override
                 public void run() {
-                    take(d, way, border);
+                    take(d, way);
                 }
             };
             vt.onSecondary = new Runnable() {
@@ -445,7 +429,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         vt.onArrow = new NodeVtable.Arrow() {
             @Override
             public void arrow(GraphDir dir) {
-                step(dir.ordinal() * 2, false); // up, right, down, left: north, east, south, west
+                step(dir.ordinal() * 2); // up, right, down, left: north, east, south, west
             }
         };
         vt.onSecondary = new Runnable() {

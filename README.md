@@ -7,8 +7,7 @@ Accessibility mod for [Wildermyth](https://store.steampowered.com/app/763890/Wil
 | Key                    | Action                                                                                                     |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Arrow keys             | Move between controls, board tiles; on the map, to the land north, south, west or east                     |
-| Q W E A D Z X C        | On the map, to the land lying that way: W north, E northeast, and round                                    |
-| Shift+Q W E A D Z X C  | On the map, to the river or mountain range that way                                                        |
+| Q W E A D Z X C        | On the map, to the land, river or mountain range lying that way: W north, E northeast, and round           |
 | S                      | On the map, every land around and exactly where it lies; on a mission's board, what stands beside the tile |
 | Tab / Shift+Tab        | Next / previous group                                                                                      |
 | Home / End             | First / last control of the group; on a mission's board, first / last column of the row                    |

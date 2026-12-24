@@ -59,6 +59,11 @@ public final class Lands {
             this.dy = at.y - from.y;
         }
 
+        /** The next stop that way: the river or range if there is one, as the game's own controller takes it. */
+        public EID next() {
+            return border != null ? border : to;
+        }
+
         /** Which of the eight ways, clockwise from north. */
         public int eighth() {
             return Compass.point(dx, dy, 8);

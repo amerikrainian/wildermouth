@@ -431,27 +431,23 @@ final class WmKeys {
 
         // The screen offers the key help those that lead somewhere, by name (OverlandScreen.keys).
         int[] eighths = {51, 33, 32, 31, 52, 54, 29, 45}; // W E D C X Z A Q
-        for (final boolean border : new boolean[] {false, true}) {
-            for (int i = 0; i < eighths.length; i++) {
-                final int eighth = i;
-                KeyChord chord = KeyChord.of(eighths[i]);
-                keys.register(InputAction.of(OverlandScreen.keyId(i, border), "screen.overland")
-                        .named(new Supplier<String>() {
-                            @Override
-                            public String get() {
-                                return Loc.get("ui", border ? "help.map.border" : "help.map.way", "way",
-                                        Lands.eighthName(eighth));
-                            }
-                        })
-                        .group(map).at(Place.MAP).bind(border ? chord.shift() : chord).exact()
-                        .when(on(nav, overland)).yieldsToGame().unlisted()
-                        .handle(new IntConsumer() {
-                            @Override
-                            public void accept(int digit) {
-                                overland.step(eighth, border);
-                            }
-                        }));
-            }
+        for (int i = 0; i < eighths.length; i++) {
+            final int eighth = i;
+            keys.register(InputAction.of(OverlandScreen.keyId(i), "screen.overland")
+                    .named(new Supplier<String>() {
+                        @Override
+                        public String get() {
+                            return Loc.get("ui", "help.map.way", "way", Lands.eighthName(eighth));
+                        }
+                    })
+                    .group(map).at(Place.MAP).bind(KeyChord.of(eighths[i])).exact()
+                    .when(on(nav, overland)).yieldsToGame().unlisted()
+                    .handle(new IntConsumer() {
+                        @Override
+                        public void accept(int digit) {
+                            overland.step(eighth);
+                        }
+                    }));
         }
         // S: the lands around on the map, what stands beside the tile on a mission's board; the game's own S pans.
         keys.register(InputAction.of("map.around", "help.map.around").group(points).at(Place.MISSION, Place.MAP)
