@@ -36,6 +36,7 @@ public final class ModSettings {
     public final BoolSetting checkUpdates;
     public final BoolSetting snapToPoints;
     public final RoadSettings road;
+    public final SoundSettings sounds;
     /** The keys the player changed, as KeyBindings writes them. */
     public final StringSetting keys;
     /** Which players have had the mod's keys for the game's actions, as GameKeyScheme writes it. */
@@ -50,6 +51,7 @@ public final class ModSettings {
         checkUpdates = general.add(new BoolSetting("check_updates", Setting.loc("settings.check_updates"), true));
         snapToPoints = general.add(new BoolSetting("snap_to_points", Setting.loc("settings.snap_to_points"), true));
         road = new RoadSettings(root);
+        sounds = new SoundSettings(root);
         keys = root.add(new StringSetting("keys", Setting.loc("menu.keys"), ""));
         keys.hidden = true;
         lists = root.add(new StringSetting("lists", Setting.loc("menu.lists"), ""));

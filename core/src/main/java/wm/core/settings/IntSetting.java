@@ -7,6 +7,8 @@ public final class IntSetting extends Setting {
     public final int min;
     public final int max;
     public final int step;
+    /** Whether the number is a percentage, and said as one. */
+    public boolean percent;
     private final int defaultValue;
     private Integer value;
 

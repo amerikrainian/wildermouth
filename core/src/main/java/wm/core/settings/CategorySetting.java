@@ -22,6 +22,9 @@ public final class CategorySetting extends Setting {
      */
     public PartOrder partOrder;
 
+    /** Its page begins with a button that puts everything on it back. */
+    public boolean resettable;
+
     public CategorySetting(String key, Supplier<String> label) {
         this(key, label, true);
     }

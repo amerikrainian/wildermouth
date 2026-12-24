@@ -29,6 +29,11 @@ if ($Remove) {
         $p = Join-Path $modDir $f
         if (Test-Path $p) { Remove-Item $p }
     }
+    # Written by the mod as it plays them; the player's own, in sounds-custom, are kept.
+    foreach ($f in 'sounds', 'sounds-muffled') {
+        $p = Join-Path $modDir $f
+        if (Test-Path $p) { Remove-Item $p -Recurse }
+    }
     Write-Host "Removed from $GameDir (settings kept in $modDir)."
     return
 }

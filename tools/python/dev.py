@@ -3,7 +3,7 @@
     uv run --no-project python tools/python/dev.py <step> [<step> ...]
 
 Steps run in order in one call, each printing its answer:
-    gui | actors | buffers | log | module | reload | health | shot
+    gui | actors | buffers | sounds | log | module | reload | health | shot
     speech            what was spoken since the last `speech` (cursor kept in game/dev-cursor)
     in:VERB[*N]       press a key: up, enter, ctrl+up, type:abc, an action id (nav.DOWN)
     nav:NAME          a navigation action by name

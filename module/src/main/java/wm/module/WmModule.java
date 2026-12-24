@@ -32,6 +32,7 @@ import wm.module.screens.RootMenuNodes;
 import wm.module.screens.StageScreen;
 import wm.module.screens.StoryScreen;
 import wm.module.settings.ModSettings;
+import wm.module.sound.BoardSounds;
 import wm.module.world.Company;
 import wm.module.world.Narrator;
 import wm.module.world.VirtualPad;
@@ -58,6 +59,7 @@ public class WmModule implements ModModule {
     private OverlandScreen overland;
     private Narrator narrator;
     private Company company;
+    private BoardSounds sounds;
     private boolean greeted;
 
     @Override
@@ -76,8 +78,9 @@ public class WmModule implements ModModule {
         events = new EventLog(h.speech(), settings.announcements);
         screens.register(new StageScreen());
         screens.register(new RootMenuNodes());
+        sounds = new BoardSounds(settings.sounds);
         Lists lists = new Lists(settings.lists, nav);
-        battle = new BattleScreen(nav, pad, lists.lists());
+        battle = new BattleScreen(nav, pad, lists.lists(), sounds);
         screens.register(battle);
         overland = new OverlandScreen(nav, pad, lists.lists());
         screens.register(overland);
@@ -92,7 +95,7 @@ public class WmModule implements ModModule {
         screens.register(keysMenu);
         ListsScreen listsMenu = new ListsScreen(h, nav, keysMenu, lists);
         screens.register(listsMenu);
-        ModMenuScreen menu = new ModMenuScreen(h, nav, keysMenu, listsMenu);
+        ModMenuScreen menu = new ModMenuScreen(h, nav, keysMenu, listsMenu, sounds);
         screens.register(menu);
         dropdown = new DropdownScreen(h, nav);
         screens.register(dropdown);
@@ -181,6 +184,7 @@ public class WmModule implements ModModule {
         pad.attach(null);
         narrator.detach();
         battle.dispose();
+        sounds.dispose();
         // The game's multiplexer must not keep a reference into this module's classloader.
         try {
             InputProcessor proc = Gdx.input.getInputProcessor();
@@ -210,6 +214,9 @@ public class WmModule implements ModModule {
         }
         if ("buffers".equals(command)) {
             return buffers.devDump();
+        }
+        if ("sounds".equals(command)) {
+            return sounds.devDump();
         }
         if ("nav".equals(command) && arg != null) {
             try {

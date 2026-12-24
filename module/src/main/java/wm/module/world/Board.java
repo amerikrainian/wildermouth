@@ -34,8 +34,8 @@ import wm.module.screens.Actors;
 
 /** A mission's tiles in words, from the map, what stands on it and the action being aimed. */
 public final class Board {
-    private final LegacyViewDependencies d;
-    private final MissionMap map;
+    final LegacyViewDependencies d;
+    final MissionMap map;
     private final MissionMap.Bounds bounds;
 
     private Board(LegacyViewDependencies d, MissionMap map) {
@@ -92,7 +92,7 @@ public final class Board {
         return null;
     }
 
-    private Entity standing(int x, int y, Class<? extends com.worldwalkergames.engine.Component> kind) {
+    Entity standing(int x, int y, Class<? extends com.worldwalkergames.engine.Component> kind) {
         Array<Entity> here = map.getPhysicallyPresentEntities(x, y, kind);
         return here.size == 0 ? null : here.first();
     }
@@ -147,7 +147,7 @@ public final class Board {
     }
 
     // An open door stands on no tile, but keeps the ones it fills when shut.
-    private Entity door(int x, int y) {
+    Entity door(int x, int y) {
         for (Door door : Door.all(d.entities)) {
             for (int i = 0; i < door.interior.size; i++) {
                 if (door.interior.get(i).x == x && door.interior.get(i).y == y) {
@@ -173,7 +173,7 @@ public final class Board {
         return status.hasAspect(REWARD_TIMER) || status.hasAspect("missionAlwaysVisible");
     }
 
-    private Entity shownUnexplored(int x, int y) {
+    Entity shownUnexplored(int x, int y) {
         for (Status status : d.entities.components(Status.class)) {
             MapLocation at = alwaysShown(status) ? MapLocation.any(status) : null;
             if (at != null && at.has(x, y)) {
@@ -269,12 +269,12 @@ public final class Board {
         return out;
     }
 
-    private String groundName(Region region) {
+    String groundName(Region region) {
         return Actors.clean(d.gameStrings.dynamicOptional("regionTooltip." + region.id + ".name"));
     }
 
     // Ground that helps the heroes, or hurts only their foes.
-    private static final java.util.Set<String> KIND_GROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
+    static final java.util.Set<String> KIND_GROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
             "celestialRegion", "celestialRegionUpgrade", "ecthis_thrixlDamageRegion"));
 
     // Marked, explored or not, for what will or may come down on whoever stands there.
@@ -331,7 +331,7 @@ public final class Board {
     }
 
     // Scenery the game would name on hover; walls and trim have no name but their asset's.
-    private boolean named(Entity scenery) {
+    boolean named(Entity scenery) {
         Status status = Status.any(scenery);
         String name = Units.name(d, scenery);
         return status != null && !status.hasAspect("nonInteractive") && name != null
@@ -340,14 +340,26 @@ public final class Board {
 
     /** While a target is being chosen, whether the tile is one; else what moving there costs. */
     public String aim(int x, int y) {
+        if (aimedAt(x, y)) {
+            return Loc.get("ui", choosingSource() ? "board.source" : "board.target");
+        }
+        int cost = moveCost(x, y);
+        return cost == 0 ? null : Loc.get("ui", cost == 1 ? "board.move_one" : "board.move_all", "n", cost);
+    }
+
+    /** Whether the ability in hand, a move aside, can take the tile. */
+    boolean aimedAt(int x, int y) {
         UISelectionState selection = UISelectionState.any(d.entities);
         PotentialAction action = selection == null ? null : selection.getSelectedAction();
-        if (action == null) {
-            return null;
-        }
-        if (action.effect.verb != Effect.Verb.MOVE) {
-            return isTarget(selection.getChoosingTarget(), x, y)
-                    ? Loc.get("ui", choosingSource() ? "board.source" : "board.target") : null;
+        return action != null && action.effect.verb != Effect.Verb.MOVE && isTarget(selection.getChoosingTarget(), x, y);
+    }
+
+    /** The actions a move there costs the one about to make it; 0 where there is none to make. */
+    int moveCost(int x, int y) {
+        UISelectionState selection = UISelectionState.any(d.entities);
+        PotentialAction action = selection == null ? null : selection.getSelectedAction();
+        if (action == null || action.effect.verb != Effect.Verb.MOVE) {
+            return 0;
         }
         Entity mover = d.entities.entity(selection.selectedEntity());
         com.worldwalkergames.legacy.client.mission.PathfindingState paths = mover == null ? null
@@ -355,16 +367,15 @@ public final class Board {
         MapLocation from = mover == null ? null : MapLocation.any(mover);
         if (paths == null || from == null || from.has(x, y) || !paths.hasPath(x, y)
                 || !map.locationIsLegalToEndTurn(from, x, y, false)) {
-            return null;
+            return 0;
         }
         int cost = (int) Math.ceil(paths.getCost(x, y));
         int left = (int) Status.of(mover).getStat(Stats.ACTIONS);
-        return cost <= 0 || cost > left ? null
-                : Loc.get("ui", cost == 1 ? "board.move_one" : "board.move_all", "n", cost);
+        return cost <= 0 || cost > left ? 0 : cost;
     }
 
     // The game draws lightning from the mystic to it.
-    private static boolean interfused(Status status) {
+    static boolean interfused(Status status) {
         return status != null && status.hasAnyAspect("interfusedWithMystic|");
     }
 
@@ -631,7 +642,7 @@ public final class Board {
     private static final String ESCAPE_ZONE = "ESCAPE_ZONE";
 
     // The game colours these tiles, explored or not.
-    private boolean escape(int x, int y) {
+    boolean escape(int x, int y) {
         GridMapBase.GridEntry entry = map.tiles.get(x, y);
         if (entry != null) {
             for (GridMapBase.RegionEntry region : entry.regions) {
@@ -647,11 +658,11 @@ public final class Board {
     private static final java.util.Set<String> SAID = new java.util.HashSet<String>(java.util.Arrays.asList(
             ESCAPE_ZONE, "INTERFUSED_ENTITY"));
     // Laid by someone, all around them.
-    private static final java.util.Set<String> AROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
+    static final java.util.Set<String> AROUND = new java.util.HashSet<String>(java.util.Arrays.asList(
             "AMBUSH_TILE", "AMBUSH_TILE_ENEMY", "ATTACK_RANGE", "THREATEN", "THREATEN_SECONDARY",
             "FRIENDLY_EFFECT_RANGE", "INSPIRATION", "SPIRITBLADE"));
     // Where a hero can stand to use something: a catapult, a switch, a healing stone.
-    private static final java.util.Set<String> REACH = new java.util.HashSet<String>(java.util.Arrays.asList(
+    static final java.util.Set<String> REACH = new java.util.HashSet<String>(java.util.Arrays.asList(
             "FRIENDLY_EFFECT_SUGGESTION", "FRIENDLY_EFFECT_SUGGESTION_SHINE"));
     private static final java.util.Set<String> UNKNOWN = new java.util.HashSet<String>();
 
@@ -762,7 +773,7 @@ public final class Board {
     }
 
     /** What the game marks on the map for one of its goals. */
-    private static final class Mark {
+    static final class Mark {
         final MapLocation at; // null where it marks bare floor
         final Spot tile;
         final String goal;
@@ -776,7 +787,7 @@ public final class Board {
         }
     }
 
-    private List<Mark> marks() {
+    List<Mark> marks() {
         List<Mark> out = new ArrayList<Mark>();
         for (Objective goal : Objective.all(d.entities)) {
             if (goal.type != GameType.MISSION || !(goal.visible || goal.feedbackVisibleAnyway)) {

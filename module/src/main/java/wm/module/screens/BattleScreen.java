@@ -38,6 +38,7 @@ import wm.core.nav.QuickLists;
 import wm.core.nav.Scanner;
 import wm.module.Game;
 import wm.module.Lists;
+import wm.module.sound.BoardSounds;
 import wm.module.world.Board;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -60,13 +61,15 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     private final VirtualPad pad;
     private final AbilityNodes abilities;
     private final Retreat retreat;
+    private final BoardSounds sounds;
     // The tile last given to or taken from the pad: a cursor elsewhere is one the game moved.
     private int x;
     private int y;
 
-    public BattleScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists) {
+    public BattleScreen(GraphNavigator nav, VirtualPad pad, QuickLists lists, BoardSounds sounds) {
         this.nav = nav;
         this.pad = pad;
+        this.sounds = sounds;
         this.abilities = new AbilityNodes(nav);
         this.retreat = new Retreat(nav);
         this.points = scanner(lists);
@@ -241,6 +244,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                 x = tx;
                 y = ty;
                 pad.moveTo(tx, ty);
+                sounds.tile(d, tx, ty);
             }
         };
         vt.onActivate = new Runnable() {

@@ -27,11 +27,13 @@ import wm.core.settings.IntSetting;
 import wm.core.settings.PartOrder;
 import wm.core.settings.Setting;
 import wm.core.settings.StringSetting;
+import wm.core.settings.VolumeSetting;
 import wm.module.ModVersion;
 import wm.module.settings.ModSettings;
+import wm.module.sound.BoardSounds;
 
 /**
- * The mod's menu (Ctrl+Shift+M anywhere): a hub — the settings, the keys, the quick lists, the change
+ * The mod's menu (Ctrl+Shift+M anywhere): a hub — the settings, the sounds, the keys, the quick lists, the change
  * log, the latest release — and the settings tree under it, one page per
  * category. Enter opens a page; Escape or Backspace goes back one page, and
  * from the hub closes the menu. A page of a readout's parts lists one row per
@@ -47,16 +49,19 @@ public final class ModMenuScreen extends AccessScreen {
     private final GraphNavigator nav;
     private final KeysScreen keys;
     private final ListsScreen lists;
+    private final BoardSounds sounds;
 
     private boolean open;
     // The pages opened from the hub, outermost first; empty = the hub.
     private final List<CategorySetting> pages = new ArrayList<CategorySetting>();
 
-    public ModMenuScreen(HostServices host, GraphNavigator nav, KeysScreen keys, ListsScreen lists) {
+    public ModMenuScreen(HostServices host, GraphNavigator nav, KeysScreen keys, ListsScreen lists,
+            BoardSounds sounds) {
         this.host = host;
         this.nav = nav;
         this.keys = keys;
         this.lists = lists;
+        this.sounds = sounds;
     }
 
     public void toggle() {
@@ -125,7 +130,7 @@ public final class ModMenuScreen extends AccessScreen {
         }
         CategorySetting page = pages.get(pages.size() - 1);
         b.pushContext(page.label());
-        if (page.partOrder != null) {
+        if (page.partOrder != null || page.resettable) {
             resetButton(b, page);
         }
         for (Setting s : page.shown()) {
@@ -148,6 +153,13 @@ public final class ModMenuScreen extends AccessScreen {
                         openPage(ModSettings.get().settings.root);
                     }
                 });
+        final CategorySetting board = ModSettings.get().sounds.page;
+        button(b, entryId(board), labelOf(board), new Runnable() {
+            @Override
+            public void run() {
+                openPage(board);
+            }
+        });
         button(b, ControlId.structural(CompositeKey.of("menu", "hub", "keys")), Setting.loc("menu.keys"),
                 new Runnable() {
                     @Override
@@ -217,7 +229,31 @@ public final class ModMenuScreen extends AccessScreen {
         } else if (s instanceof BoolSetting) {
             toggle(b, entryId(s), labelOf(s), (BoolSetting) s);
         } else if (s instanceof IntSetting) {
-            slider(b, (IntSetting) s);
+            final IntSetting n = (IntSetting) s;
+            slider(b, n, new Supplier<String>() {
+                @Override
+                public String get() {
+                    return n.percent ? Loc.get("ui", "value.percent", "value", n.get()) : String.valueOf(n.get());
+                }
+            }, new IntConsumer() {
+                @Override
+                public void accept(int steps) {
+                    n.adjust(steps);
+                }
+            });
+        } else if (s instanceof VolumeSetting) {
+            final VolumeSetting v = (VolumeSetting) s;
+            slider(b, v, new Supplier<String>() {
+                @Override
+                public String get() {
+                    return Loc.get("ui", "value.percent", "value", v.get());
+                }
+            }, new IntConsumer() {
+                @Override
+                public void accept(int steps) {
+                    v.adjust(steps);
+                }
+            });
         } else if (s instanceof ChoiceSetting) {
             dropdown(b, (ChoiceSetting) s);
         } else if (!(s instanceof StringSetting)) {
@@ -295,22 +331,27 @@ public final class ModMenuScreen extends AccessScreen {
         add(b, id, vt);
     }
 
-    private void slider(GraphBuilder b, final IntSetting s) {
+    // One of the sounds' is heard on Enter as it is set, and has what it stands for to review.
+    private void slider(GraphBuilder b, final Setting s, Supplier<String> value, final IntConsumer step) {
         NodeVtable vt = new NodeVtable();
         vt.controlType = ControlTypes.SLIDER;
-        Supplier<String> value = new Supplier<String>() {
-            @Override
-            public String get() {
-                return String.valueOf(s.get());
-            }
-        };
+        vt.onActivate = sounds.preview(s);
+        final String about = ModSettings.get().sounds.about(s);
+        if (about != null) {
+            vt.details = new Supplier<List<String>>() {
+                @Override
+                public List<String> get() {
+                    return Arrays.asList(Loc.get("ui", about));
+                }
+            };
+        }
         vt.announcements = Arrays.asList(
                 NodeAnnouncement.kinded(labelOf(s), AnnouncementKinds.LABEL),
                 NodeAnnouncement.kinded(value, AnnouncementKinds.VALUE));
         vt.onAdjust = new NodeVtable.Adjust() {
             @Override
             public void adjust(int sign, boolean large) {
-                s.adjust(sign * (large ? 5 : 1));
+                step.accept(sign * (large ? 5 : 1));
             }
         };
         vt.stateText = value;
