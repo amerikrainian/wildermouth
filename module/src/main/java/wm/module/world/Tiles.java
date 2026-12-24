@@ -9,7 +9,6 @@ import java.util.Map;
 
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
-import com.worldwalkergames.legacy.game.mission.model.Door;
 import com.worldwalkergames.legacy.game.mission.model.Hazard;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.mission.model.TerrainTile;
@@ -36,7 +35,7 @@ public final class Tiles {
 
     // What a neighbour's line has: what is there, not what is at stake on it.
     private static final List<String> STANDING = Arrays.asList(Parts.LABEL, Parts.SIZE, Parts.HEALTH, Parts.ARMOR,
-            Parts.WARDING, Parts.CONDITIONS, Parts.ACTIONS, Parts.PLAYER, Parts.BENEATH, Parts.COVER, Parts.HAZARD,
+            Parts.WARDING, Parts.CONDITIONS, Parts.WALLING, Parts.ACTIONS, Parts.PLAYER, Parts.BENEATH, Parts.COVER, Parts.HAZARD,
             Parts.INTERFUSED, Parts.GROUND);
 
     /** "enemy", "scenery", "wall": the last word of its readout's and its buffer page's names. */
@@ -155,7 +154,7 @@ public final class Tiles {
         }
         Entity door = board.door(x, y);
         Entity scenery = board.standing(x, y, StaticScenery.class);
-        String thing = door != null ? Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed")
+        String thing = door != null ? Board.doorName(door)
                 : scenery != null && board.named(scenery) ? Units.name(d, scenery) : null;
         if (thing != null) {
             out.put(unit != null ? Parts.BENEATH : Parts.LABEL, thing);
@@ -248,11 +247,11 @@ public final class Tiles {
     }
 
     /** What must be said of a tile whose every part is silenced and which makes no sound either: null where one is heard. */
-    public static String unheard(LegacyViewDependencies d, int x, int y, String forecast) {
+    public static String unheard(LegacyViewDependencies d, int x, int y, Map<String, String> foreseen) {
         Board board = Board.of(d);
         String id = readout(kind(board, x, y));
         Map<String, String> facts = new HashMap<String, String>(facts(d, x, y, id));
-        facts.put(Parts.FORECAST, forecast);
+        facts.putAll(foreseen);
         if (settings().compose(id, facts) != null || wm.module.sound.BoardSounds.heard(TileCues.base(board, x, y))) {
             return null;
         }

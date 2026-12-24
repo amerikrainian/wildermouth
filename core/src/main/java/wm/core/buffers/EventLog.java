@@ -81,8 +81,10 @@ public final class EventLog {
         String clean = TextFilter.clean(text);
         String found = "";
         for (String name : names) {
-            if (name != null && name.length() > found.length() && clean.startsWith(name + " ")) {
-                found = name;
+            for (String said : name == null ? new String[0] : new String[] {name, name + ":"}) {
+                if (said.length() > found.length() && clean.startsWith(said + " ")) {
+                    found = said;
+                }
             }
         }
         if (found.isEmpty()) {

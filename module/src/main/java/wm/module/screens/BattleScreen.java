@@ -42,6 +42,7 @@ import wm.module.Lists;
 import wm.module.sound.BoardSounds;
 import wm.module.settings.Parts;
 import wm.module.world.Board;
+import wm.module.world.Foresight;
 import wm.module.world.Tiles;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -214,7 +215,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         vt.readout = readout;
         vt.announcements = new ArrayList<NodeAnnouncement>();
         for (final String part : settings.parts(readout)) {
-            boolean foresight = Parts.FORECAST.equals(part);
+            boolean foresight = Parts.FORESEEN.contains(part);
             NodeAnnouncement said = new NodeAnnouncement(new Supplier<String>() {
                 @Override
                 public String get() {
@@ -222,14 +223,14 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                 }
             }, !Parts.AIM.equals(part) && !Parts.COORDS.equals(part), part);
             // Live: a hero arriving or a foe falling is said where the cursor stands, whole. The forecast is
-            // worked out over the frames after the cursor arrives.
-            said.liveGroup = said.live && !foresight ? "tile" : null;
+            // worked out over the frames after the cursor arrives, and what goes with it, and is a line of its own.
+            said.liveGroup = !said.live ? null : foresight ? "foresight" : "tile";
             vt.announcements.add(said);
         }
         vt.announcements.add(new NodeAnnouncement(new Supplier<String>() {
             @Override
             public String get() {
-                return Tiles.unheard(d, tx, ty, fact(d, tx, ty, readout, Parts.FORECAST));
+                return Tiles.unheard(d, tx, ty, foreseen(d, tx, ty, readout));
             }
         }));
         vt.buffer = kind;
@@ -238,7 +239,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             public java.util.Map<String, String> get() {
                 String page = Announcements.BUFFERS + "." + kind;
                 java.util.Map<String, String> head = new java.util.HashMap<String, String>(Tiles.facts(d, tx, ty, page));
-                head.put(Parts.FORECAST, fact(d, tx, ty, page, Parts.FORECAST));
+                head.putAll(foreseen(d, tx, ty, page));
                 head.remove(Parts.COVER); // the tooltip's own words for it are among the sections
                 return head;
             }
@@ -254,6 +255,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             public void run() {
                 x = tx;
                 y = ty;
+                arrived = wm.contracts.Dispatcher.frameCount();
                 pad.moveTo(tx, ty);
                 sounds.tile(d, tx, ty);
             }
@@ -261,6 +263,9 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         vt.onActivate = new Runnable() {
             @Override
             public void run() {
+                if (Foresight.outOfReach(d, tx, ty)) {
+                    nav.say(Loc.get("ui", "board.out_of_range")); // the game only marks it red
+                }
                 pad.press();
             }
         };
@@ -281,14 +286,35 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         return vt;
     }
 
-    // The forecast is for the tile the cursor is on alone.
+    // When the cursor came to its tile. The game marks the tiles for it a frame or two after.
+    private long arrived;
+    private static final int MARKED_FRAMES = 3;
+
+    // What is foreseen is of the tile the cursor is on alone.
     private String fact(LegacyViewDependencies d, int tx, int ty, String id, String part) {
-        if (!Parts.FORECAST.equals(part)) {
+        if (!Parts.FORESEEN.contains(part)) {
             return Tiles.facts(d, tx, ty, id).get(part);
         }
-        return tx != pad.x() || ty != pad.y() || staleForecast(d) ? null
-                : Board.prediction(d, Board.of(d).subject(tx, ty), Parts.CHANCE.equals(
-                        wm.module.settings.ModSettings.get().announcements.chosen(id, part)));
+        if (tx != pad.x() || ty != pad.y() || wm.contracts.Dispatcher.frameCount() - arrived < MARKED_FRAMES) {
+            return null;
+        }
+        String how = wm.module.settings.ModSettings.get().announcements.chosen(id, part);
+        if (Parts.REACH.equals(part)) {
+            return Foresight.reach(d, tx, ty, how);
+        }
+        if (Parts.WALLING_CHANGE.equals(part)) {
+            return Foresight.walling(d, tx, ty);
+        }
+        return staleForecast(d) ? null
+                : Foresight.forecast(d, tx, ty, Board.of(d).subject(tx, ty), Parts.CHANCE.equals(how));
+    }
+
+    private java.util.Map<String, String> foreseen(LegacyViewDependencies d, int tx, int ty, String id) {
+        java.util.Map<String, String> out = new java.util.HashMap<String, String>();
+        for (String part : Parts.FORESEEN) {
+            out.put(part, fact(d, tx, ty, id, part));
+        }
+        return out;
     }
 
     private static void sheet(LegacyViewDependencies d, Entity unit) {
@@ -442,6 +468,71 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
         if (said != null) {
             nav.say(said);
         }
+    }
+
+    // ---- what a key tells ----
+
+    /** Shift+Enter: the way the move in hand goes to the cursor's tile. */
+    public void path() {
+        tell(Foresight.path(mission(), x, y));
+    }
+
+    private void tell(String line) {
+        if (line != null) {
+            nav.say(line);
+        }
+    }
+
+    private static Entity inHand(LegacyViewDependencies d) {
+        return d.entities.entity(UISelectionState.in(d.entities).selectedEntity());
+    }
+
+    /** H, and with Shift: of what the cursor is on; off the board, of the hero in hand. */
+    public void glance(String id) {
+        LegacyViewDependencies d = mission();
+        Entity of = onBoard() ? Board.of(d).subject(x, y) : inHand(d);
+        tell(of == null ? null : Units.glance(d, of, id, null));
+    }
+
+    /** Ctrl+A: what the hero in hand can still do, with everyone each of them. */
+    public void actions(boolean everyone) {
+        LegacyViewDependencies d = mission();
+        List<String> said = new ArrayList<String>();
+        for (Entity hero : everyone ? shown(d, true) : java.util.Collections.singletonList(inHand(d))) {
+            String line = hero == null || !Units.mine(d, hero) ? null : Units.glance(d, hero, Parts.GLANCE_ACTIONS, null);
+            if (line != null) {
+                said.add(line);
+            }
+        }
+        tell(said.isEmpty() ? null : String.join("; ", said));
+    }
+
+    /** V and B: the foes in sight or the heroes, the nearest to the cursor first. */
+    public void roster(boolean heroes) {
+        LegacyViewDependencies d = mission();
+        final Board board = Board.of(d);
+        final Board.Spot here = new Board.Spot(x, y);
+        List<Entity> all = new ArrayList<Entity>();
+        for (Entity e : shown(d, heroes)) {
+            if (MapLocation.any(e) != null) {
+                all.add(e);
+            }
+        }
+        java.util.Collections.sort(all, new java.util.Comparator<Entity>() {
+            @Override
+            public int compare(Entity a, Entity b) {
+                return Double.compare(source.distance(here, board.spot(MapLocation.of(a))),
+                        source.distance(here, board.spot(MapLocation.of(b))));
+            }
+        });
+        List<String> said = new ArrayList<String>();
+        for (Entity e : all) {
+            String line = Units.glance(d, e, heroes ? Parts.GLANCE_HEROES : Parts.GLANCE_ENEMIES, here);
+            if (line != null) {
+                said.add(line);
+            }
+        }
+        tell(said.isEmpty() ? null : String.join("; ", said));
     }
 
     // ---- skipping ----

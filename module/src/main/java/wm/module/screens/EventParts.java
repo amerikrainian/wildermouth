@@ -25,6 +25,8 @@ public final class EventParts {
     public static final String ABILITY = "ability";
     /** What stopped an attack: a dodge, a block, cover, armor. */
     public static final String DEFENSE = "defense";
+    /** What the game floats over the ones fighting: a stunt, how much was blocked, armor ignored. */
+    public static final String DETAIL = "detail";
     /** Health, armor and warding lost. */
     public static final String DAMAGE = "damage";
     public static final String HEALING = "healing";
@@ -63,7 +65,7 @@ public final class EventParts {
                 new ChoiceSetting.Option(LAST, Setting.loc("wording.last")),
                 new ChoiceSetting.Option(NONE, Setting.loc("wording.none"))), TURNS));
         move.add(new BoolSetting("way", Setting.loc("settings.say_way"), false));
-        for (String someones : new String[] {ABILITY, DEFENSE, DAMAGE, HEALING, EFFECT, DEATH, REVEAL}) {
+        for (String someones : new String[] {ABILITY, DEFENSE, DETAIL, DAMAGE, HEALING, EFFECT, DEATH, REVEAL}) {
             a.event(someones, none, all);
         }
         a.event(LOST, none, none);

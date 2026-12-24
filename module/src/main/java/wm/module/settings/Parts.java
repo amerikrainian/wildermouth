@@ -26,7 +26,13 @@ public final class Parts {
     public static final String ARMOR = "armor";
     public static final String WARDING = "warding";
     public static final String CONDITIONS = "conditions";
+    /** Beside an ally, the two shielding each other. */
+    public static final String WALLING = "walling";
     public static final String ACTIONS = "actions";
+    /** The free action of the turn, while it is left. */
+    public static final String SWIFT = "swift";
+    /** What they are to the hero in hand: friend, rival, lover. */
+    public static final String RELATION = "relation";
     /** Whose it is, with several at the table. */
     public static final String PLAYER = "player";
     /** The door or scenery a unit stands on. */
@@ -45,6 +51,10 @@ public final class Parts {
     /** What moving there costs, or that what is aimed can be used there. */
     public static final String AIM = "aim";
     public static final String FORECAST = "forecast";
+    /** Whom the hero in hand could attack from there, and whom flank. */
+    public static final String REACH = "reach";
+    /** Whom they would wall with there, and with whom no more. */
+    public static final String WALLING_CHANGE = "walling_change";
     public static final String COORDS = "coords";
 
     // ---- a land, a hero on the map, a stop of the Omenroad ----
@@ -100,6 +110,16 @@ public final class Parts {
     public static final String AFAR = Announcements.GLANCES + ".afar";
     /** S on the board. */
     public static final String AROUND = Announcements.GLANCES + ".around";
+    /** H: how whoever is in focus stands; with Shift, what helps and hinders them. */
+    public static final String GLANCE_VITALS = Announcements.GLANCES + ".vitals";
+    public static final String GLANCE_CONDITIONS = Announcements.GLANCES + ".conditions";
+    /** Ctrl+A: what the hero in hand can still do; with Shift in its place, each of the heroes. */
+    public static final String GLANCE_ACTIONS = Announcements.GLANCES + ".actions";
+    /** V and B: the foes in sight and the heroes, the nearest first. */
+    public static final String GLANCE_ENEMIES = Announcements.GLANCES + ".enemies";
+    public static final String GLANCE_HEROES = Announcements.GLANCES + ".heroes";
+    /** What is worked out only once the cursor has come. */
+    public static final List<String> FORESEEN = Arrays.asList(FORECAST, REACH, WALLING_CHANGE);
     public static final String[] SIDES = {"north", "east", "south", "west"};
 
     /** The ways a number can be said, and the default first. */
@@ -110,6 +130,7 @@ public final class Parts {
     public static final String COUNT = "count";
     public static final String CHANCE = "chance";
     public static final String NAMES = "names";
+    public static final String FLANKED = "flanked";
 
     /** The setting that says how much of its neighbours S tells. */
     static final String DETAIL = "detail";
@@ -118,7 +139,7 @@ public final class Parts {
 
     private static final List<String> ON_TILE = Arrays.asList(HAZARD, INTERFUSED, GROUND, ESCAPE, ZONES, GOALS,
             TURNS_LEFT);
-    private static final List<String> LAST = Arrays.asList(AIM, FORECAST, COORDS);
+    private static final List<String> LAST = Arrays.asList(AIM, FORECAST, REACH, WALLING_CHANGE, COORDS);
     private static final List<String> VITAL = Arrays.asList(HEALTH, ARMOR, WARDING);
 
     static void declare(Announcements a) {
@@ -128,13 +149,18 @@ public final class Parts {
         }
         a.choice(CONDITIONS, WORDING, options(FULL, HARMFUL, COUNT));
         a.choice(FORECAST, WORDING, options(FULL, CHANCE));
+        a.choice(REACH, WORDING, options(FULL, COUNT, FLANKED));
 
-        List<String> unit = join(Arrays.asList(LABEL, SIZE), VITAL, Arrays.asList(CONDITIONS));
+        List<String> unit = join(Arrays.asList(LABEL, SIZE), VITAL, Arrays.asList(CONDITIONS, WALLING));
         List<String> after = join(Arrays.asList(BENEATH), ON_TILE, Arrays.asList(SIGHT), LAST);
         List<String> tip = Arrays.asList(EXTENT, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS, GROUND_EXPLAINED);
         tile(a, "enemy", join(unit, after), tip);
-        tile(a, "hero", join(unit, Arrays.asList(ACTIONS, PLAYER), after), tip);
-        tile(a, "ally", join(unit, Arrays.asList(PLAYER), after), tip);
+        List<String> hero = join(unit, Arrays.asList(ACTIONS, SWIFT, RELATION, PLAYER), after);
+        a.readout(Announcements.TILES, "hero", hero);
+        a.off("tiles.hero", SWIFT, RELATION);
+        a.buffer("hero", join(hero, tip));
+        tile(a, "ally", join(unit, Arrays.asList(RELATION, PLAYER), after), tip);
+        a.off("tiles.ally", RELATION);
 
         List<String> rest = join(ON_TILE, Arrays.asList(SIGHT), LAST);
         List<String> thing = Arrays.asList(VITALS, COVER, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS,
@@ -159,9 +185,9 @@ public final class Parts {
         a.readout(Announcements.MAP, LAND, join(land, Arrays.asList(EXITS)));
         List<String> mapTip = Arrays.asList(VITALS, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS);
         a.buffer(LAND, join(land, Arrays.asList(EXITS), mapTip, Arrays.asList(ROUTES, NEIGHBOURS, REGION)));
-        List<String> hero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DAYS_LEFT, PLACE, PLAYER));
-        a.readout(Announcements.MAP, MAP_HERO, join(hero, Arrays.asList(AnnouncementKinds.POSITION)));
-        a.buffer(MAP_HERO, join(hero, mapTip));
+        List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DAYS_LEFT, PLACE, PLAYER));
+        a.readout(Announcements.MAP, MAP_HERO, join(mapHero, Arrays.asList(AnnouncementKinds.POSITION)));
+        a.buffer(MAP_HERO, join(mapHero, mapTip));
         a.readout(Announcements.MAP, STOP, Arrays.asList(MARKED, LABEL, STOP_STATE, LEADS_TO, GIVES_UP,
                 AnnouncementKinds.POSITION));
 
@@ -174,6 +200,17 @@ public final class Parts {
         a.off(AFAR, COORDS);
         a.readout(Announcements.GLANCES, "around", Arrays.asList(SIDES), false)
                 .add(new ChoiceSetting(DETAIL, Setting.loc("settings." + DETAIL), options(FULL, NAMES), FULL));
+        a.readout(Announcements.GLANCES, "vitals", join(Arrays.asList(LABEL), VITAL));
+        a.off(GLANCE_VITALS, LABEL);
+        a.readout(Announcements.GLANCES, "conditions", Arrays.asList(LABEL, CONDITIONS, WALLING));
+        a.off(GLANCE_CONDITIONS, LABEL);
+        a.readout(Announcements.GLANCES, "actions", Arrays.asList(LABEL, ACTIONS, SWIFT));
+        a.readout(Announcements.GLANCES, "enemies", join(Arrays.asList(LABEL), VITAL, Arrays.asList(CONDITIONS, WALLING,
+                WAY, COORDS)));
+        a.off(GLANCE_ENEMIES, ARMOR, WARDING, CONDITIONS, WALLING, COORDS);
+        a.readout(Announcements.GLANCES, "heroes", join(Arrays.asList(LABEL), VITAL, Arrays.asList(CONDITIONS, WALLING,
+                ACTIONS, SWIFT, WAY, COORDS)));
+        a.off(GLANCE_HEROES, ARMOR, WARDING, CONDITIONS, WALLING, SWIFT, COORDS);
     }
 
     private static void tile(Announcements a, String kind, List<String> spoken, List<String> tip) {

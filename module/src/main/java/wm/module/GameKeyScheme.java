@@ -22,7 +22,7 @@ import wm.core.settings.StringSetting;
  * they had.
  */
 public final class GameKeyScheme {
-    private static final int LATEST = 1;
+    private static final int LATEST = 2;
 
     private static final class Extra {
         final int since; // the additions it came with
@@ -46,6 +46,11 @@ public final class GameKeyScheme {
         EXTRAS.add(new Extra(1, Keymap.Actions.mission_selectOtherAbility_1, KeyChord.of(45).ctrl())); // Q
         EXTRAS.add(new Extra(1, Keymap.Actions.mission_selectOtherAbility_2, KeyChord.of(33).ctrl())); // E
         EXTRAS.add(new Extra(1, Keymap.Actions.campaign_notificationAction, KeyChord.of(66).ctrl())); // Enter
+    }
+
+    static {
+        // H is the mod's in a mission: what is in focus and how it stands.
+        EXTRAS.add(new Extra(2, Keymap.Actions.mission_endTurn_3, KeyChord.of(36).ctrl()));
     }
 
     private final StringSetting had;

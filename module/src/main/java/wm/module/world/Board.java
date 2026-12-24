@@ -158,6 +158,12 @@ public final class Board {
         return null;
     }
 
+    static String doorName(Entity door) {
+        Status status = Status.any(door);
+        return Loc.get("ui", Door.of(door).open ? "board.door_open"
+                : status != null && status.hasAspect("lockedDoor") ? "board.door_locked" : "board.door_closed");
+    }
+
     /** What the tile's unit, else its door or scenery, is: whose tooltip and sheet it has. */
     public Entity subject(int x, int y) {
         if (!known(x, y)) {
@@ -486,7 +492,7 @@ public final class Board {
             case doors:
                 Entity door = door(at.x, at.y);
                 if (door != null) {
-                    out.add(Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed"));
+                    out.add(doorName(door));
                 }
                 break;
             case scenery:
@@ -802,65 +808,11 @@ public final class Board {
         return (at[0] - x) * (at[0] - x) + (at[1] - y) * (at[1] - y);
     }
 
-    /**
-     * What the action being aimed would do, once the game has worked it out:
-     * "72%, 2-3 damage, Rubble: 1 damage", the thing aimed at first and unnamed,
-     * then whatever else it touches. Null before, and where
-     * nothing is aimed.
-     */
-    public static String prediction(LegacyViewDependencies d, Entity aimedAt, boolean chanceOnly) {
-        UISelectionState selection = UISelectionState.any(d.entities);
-        PotentialAction action = selection == null ? null : selection.getHighestPriorityAction();
-        ActionOutcomeSummary p = outcome(d);
-        if (p == null || !p.adequate || p.numberOfRuns <= 0 || action.effect.verb == Effect.Verb.MOVE) {
-            return null;
-        }
-        List<String> parts = new ArrayList<String>();
-        // An attack of several parts counts a success for each.
-        float chance = Math.min(1f, p.successfulRuns / p.numberOfRuns);
-        if (action.effect.verb == Effect.Verb.ATTACK || chance < 1f) {
-            parts.add((int) Math.floor(chance * 100) + "%");
-        }
-        if (chanceOnly && !parts.isEmpty()) {
-            return parts.get(0);
-        }
-        int first = parts.size();
-        for (ActionOutcomeSummary.EntityPrediction ep : p.entitySummaries.values()) {
-            Entity e = d.entities.entity(ep.entityId);
-            List<String> does = new ArrayList<String>();
-            amount(does, d, "prediction.damage", ep.runsWithAnyDamage, ep.minDamage, ep.maxDamage);
-            amount(does, d, "prediction.shred", ep.runsWithAnyShred, ep.minShred, ep.maxShred);
-            amount(does, d, "prediction.wardingShred", ep.runsWithAnyWardingShred, ep.minWardingShred,
-                    ep.maxWardingShred);
-            if (e == null || does.isEmpty()) {
-                continue;
-            }
-            if (e == aimedAt) {
-                parts.add(first, Actors.join(does));
-            } else {
-                parts.add(Loc.get("ui", "comic.says", "who", Units.name(d, e), "text", Actors.join(does)));
-            }
-        }
-        return parts.isEmpty() ? null : Actors.join(parts);
-    }
-
     /** The game's forecast as it stands: a new one for each target, a frame after the cursor has moved. */
     public static ActionOutcomeSummary outcome(LegacyViewDependencies d) {
         UISelectionState selection = UISelectionState.any(d.entities);
         PotentialAction action = selection == null ? null : selection.getHighestPriorityAction();
         return action == null ? null : action.prediction;
-    }
-
-    private static void amount(List<String> out, LegacyViewDependencies d, String key, float runs, float min,
-            float max) {
-        if (runs > 0) {
-            out.add(Actors.clean(min == max ? d.gameStrings.ui(key + "Exact", number(max))
-                    : d.gameStrings.ui(key + "Range", number(min), number(max))));
-        }
-    }
-
-    private static String number(float v) {
-        return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(Math.round(v * 10) / 10f);
     }
 
     /** What the ground over a tile does, a line each. */

@@ -183,11 +183,12 @@ class ConfiguredSpeechTest {
         log.say("damage", "enemies", 2, roe, "Roe the Swift took 1 shred.", false);
         others[0]++; // the player looked elsewhere
         log.say("damage", "enemies", 2, roe, "Roe took 1 damage.", false);
+        log.say("damage", "enemies", 2, roe, "Roe: Stunt (+3)", false);
         log.say("turn", null, "It is now your turn.", false);
         log.say("damage", "enemies", 2, roe, "Roe took 2 damage.", false);
         log.say("damage", "enemies", 2, roe, "The roe died.", false); // begins with no name of its
         assertEquals(Arrays.asList("Roe moves to 5 5", "Used Antlers.", "Roe used Antlers.", "Took 1 shred.",
-                "Roe took 1 damage.", "It is now your turn.", "Roe took 2 damage.", "The roe died."), spoken);
+                "Roe took 1 damage.", "Stunt (+3)", "It is now your turn.", "Roe took 2 damage.", "The roe died."), spoken);
         assertTrue(log.lines().contains("Roe the Swift took 1 shred."));
 
         spoken.clear();

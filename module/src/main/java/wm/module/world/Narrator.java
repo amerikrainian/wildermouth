@@ -438,8 +438,50 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
     /** d: the mission on screen. */
     public void units(LegacyViewDependencies d) {
         if (d != null && d.entities != null) {
+            floats(d);
             say(watch.tick(d));
         }
+    }
+
+    // ---- what is only floated over the ones fighting ----
+
+    private static final String[] FLOATED = {"stunt", "daggerDoubleDamage", "grayplaneIgnoresArmor",
+            "grayplaneIgnoresWarding", "pierce", "pierceWarding", "bloodrage", "nearBarricadeDamage", "nearBarricadeBlock",
+            "shield", "knockback", "loverPassion", "blocked", "wardedBlocked", "absorb"};
+    private final Set<Object> floated = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+    private List<java.util.regex.Pattern> patterns;
+    private String patternsIn; // the language they were made in
+
+    // Damage, conditions and shred float too, and are in the log or said by the watch.
+    private void floats(LegacyViewDependencies d) {
+        String language = d.gameStrings.ui("floatingText.stunt", "9") + d.gameStrings.ui("floatingText.blocked", "9");
+        if (!language.equals(patternsIn)) {
+            patternsIn = language;
+            patterns = new ArrayList<java.util.regex.Pattern>();
+            for (String key : FLOATED) {
+                String text = Actors.clean(d.gameStrings.ui("floatingText." + key, "987"));
+                patterns.add(java.util.regex.Pattern.compile("\\Q" + text.replace("987", "\\E-?\\d+\\Q") + "\\E"));
+            }
+        }
+        Set<Object> up = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+        List<Happening> out = new ArrayList<Happening>();
+        for (com.worldwalkergames.legacy.mission.FloatingText text
+                : d.entities.components(com.worldwalkergames.legacy.mission.FloatingText.class)) {
+            up.add(text);
+            Entity over = text.associatedPuppet == null || text.params == null || !floated.add(text) ? null
+                    : d.entities.entity(text.associatedPuppet);
+            String said = over == null || !over.contains(Individual.class) ? null : Actors.clean(text.params.text);
+            for (java.util.regex.Pattern pattern : said == null ? new ArrayList<java.util.regex.Pattern>() : patterns) {
+                if (pattern.matcher(said).matches()) {
+                    String bare = said.startsWith("(") && said.endsWith(")") ? said.substring(1, said.length() - 1) : said;
+                    out.add(Happening.of(d, EventParts.DETAIL, over, Loc.get("ui", "event.detail", "who",
+                            Actors.clean(d.gameStrings.shortName(d.entities, over)), "what", bare)));
+                    break;
+                }
+            }
+        }
+        floated.retainAll(up);
+        say(out);
     }
 
     private void say(List<Happening> lines) {

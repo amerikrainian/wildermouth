@@ -308,6 +308,70 @@ final class WmKeys {
                     }
                 }));
 
+        keys.register(InputAction.of("path", "help.path").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(66).shift()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.path();
+                    }
+                }));
+        keys.register(InputAction.of("glance.vitals", "help.glance.vitals").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(36)).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.glance(wm.module.settings.Parts.GLANCE_VITALS);
+                    }
+                }));
+        keys.register(InputAction.of("glance.conditions", "help.glance.conditions").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(36).shift()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.glance(wm.module.settings.Parts.GLANCE_CONDITIONS);
+                    }
+                }));
+        keys.register(InputAction.of("glance.actions", "help.glance.actions").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(29).ctrl()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.actions(false);
+                    }
+                }));
+        keys.register(InputAction.of("glance.actions_all", "help.glance.actions_all").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(29).shift()).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.actions(true);
+                    }
+                }));
+        keys.register(InputAction.of("glance.enemies", "help.glance.enemies").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(50)).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.roster(false);
+                    }
+                }));
+        keys.register(InputAction.of("glance.heroes", "help.glance.heroes").group(mission).at(Place.MISSION)
+                .bind(KeyChord.of(30)).exact()
+                .when(on(nav, battle)).yieldsToGame()
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        battle.roster(true);
+                    }
+                }));
+
         final GraphDir[] dirs = {GraphDir.UP, GraphDir.DOWN, GraphDir.LEFT, GraphDir.RIGHT};
         for (int i = 0; i < dirs.length; i++) {
             final GraphDir dir = dirs[i];

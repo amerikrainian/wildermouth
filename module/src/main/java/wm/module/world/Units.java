@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.GameStrings;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.campaign.model.Relationships;
 import com.worldwalkergames.legacy.game.common.ui.AbilityIcon;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
@@ -168,12 +169,61 @@ public final class Units {
         if (s != null) {
             vitals(d, s, id, out);
             out.put(Parts.CONDITIONS, conditions(d, s, ModSettings.get().announcements.chosen(id, Parts.CONDITIONS)));
+            if (s.hasAspect("walling")) {
+                out.put(Parts.WALLING, Loc.get("ui", "unit.walling"));
+            }
             if (mine(d, e)) {
                 int left = (int) s.getStat(Stats.ACTIONS);
                 out.put(Parts.ACTIONS, Loc.get("ui", left == 1 ? "unit.action" : "unit.actions", "n", left));
+                if (left > 0 && !s.hasAspect("usedFreeAction")) {
+                    out.put(Parts.SWIFT, Loc.get("ui", "unit.swift"));
+                }
             }
+            out.put(Parts.RELATION, relation(d, e));
             player(d, e, out);
         }
+    }
+
+    // "friend of Arthtia, level 4, adjacent": the mark the game draws by a hero's bar while another is in hand.
+    // Its friend's mark is filled in where the two are side by side.
+    private static String relation(LegacyViewDependencies d, Entity e) {
+        com.worldwalkergames.legacy.game.common.UISelectionState selection =
+                com.worldwalkergames.legacy.game.common.UISelectionState.any(d.entities);
+        Entity hero = selection == null ? null : d.entities.entity(selection.selectedEntity());
+        Relationships all = hero == null || hero == e ? null : Relationships.any(e);
+        for (int i = 0; all != null && i < all.ships.size; i++) {
+            Relationships.Ship ship = all.ships.get(i);
+            if (!hero.id.equals(ship.with) || ship.tier <= 0 || ship.type != Relationships.RelationshipType.friend
+                    && ship.type != Relationships.RelationshipType.rival
+                    && ship.type != Relationships.RelationshipType.lover) {
+                continue;
+            }
+            com.worldwalkergames.legacy.game.mission.model.MapLocation a =
+                    com.worldwalkergames.legacy.game.mission.model.MapLocation.any(e);
+            com.worldwalkergames.legacy.game.mission.model.MapLocation b =
+                    com.worldwalkergames.legacy.game.mission.model.MapLocation.any(hero);
+            String said = Loc.get("ui", "relation." + ship.type.name(), "who",
+                    Actors.clean(d.gameStrings.shortName(d.entities, hero)), "n", ship.tier);
+            return ship.type == Relationships.RelationshipType.friend && a != null && b != null
+                    && a.distanceTo(b.x, b.y) <= 1.1f
+                    ? Actors.join(Arrays.asList(said, Loc.get("ui", "ability.adjacent"))) : said;
+        }
+        return null;
+    }
+
+    /** What a key tells of it, as the player arranged glance id; here: where the way to it is told from, or null. */
+    public static String glance(LegacyViewDependencies d, Entity e, String id, Board.Spot here) {
+        Map<String, String> facts = new HashMap<String, String>();
+        facts(d, e, id, facts);
+        com.worldwalkergames.legacy.game.mission.model.MapLocation at =
+                com.worldwalkergames.legacy.game.mission.model.MapLocation.any(e);
+        if (here != null && at != null) {
+            Board board = Board.of(d);
+            Board.Spot there = board.spot(at);
+            facts.put(Parts.WAY, here.equals(there) ? Loc.get("ui", "overland.here") : Board.way(here, there));
+            facts.put(Parts.COORDS, board.coords(there.x, there.y));
+        }
+        return ModSettings.get().announcements.compose(id, facts);
     }
 
     static void player(LegacyViewDependencies d, Entity e, Map<String, String> out) {
@@ -234,6 +284,18 @@ public final class Units {
             }
         }
         add(out, Parts.MEANINGS, Actors.definitions(tip));
+        // The game draws this between the two, and has it in no tooltip.
+        Status status = Status.any(e);
+        List<String> walls = new ArrayList<String>();
+        for (AspectInstance a : status == null ? new ArrayList<AspectInstance>() : status.aspects.values()) {
+            if (a.aspect.id.startsWith("wallingWith|") && a.value > 0) {
+                walls.add(Actors.clean(d.gameStrings.aspectName(d.entities, a.aspect.id, status.id())));
+            }
+        }
+        if (!walls.isEmpty()) {
+            walls.add(Actors.clean(d.gameStrings.aspectBlurb(status, "walling", d.entities)));
+            add(out, Parts.EXPLAINED, walls);
+        }
         return out;
     }
 
