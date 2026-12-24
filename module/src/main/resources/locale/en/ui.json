@@ -356,7 +356,7 @@
   "sound.barrier": "Low barrier",
   "sound.barrier.about": "A fence or the like: blocks movement, but can be seen and shot over.",
   "sound.pit": "Pit",
-  "sound.pit.about": "Blocks movement, not sight, and gives no cover.",
+  "sound.pit.about": "Blocks movement, not sight.",
   "sound.scenery-cover-good": "Scenery, good cover",
   "sound.scenery-cover-good.about": "An object in the way that protects well whoever stands beside it.",
   "sound.scenery-cover-some": "Scenery, some cover",

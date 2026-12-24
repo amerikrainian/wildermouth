@@ -968,6 +968,11 @@ public final class Board {
         if (e != null) {
             out.addAll(Units.tooltip(d, e,
                     com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
+        } else if (known(x, y)) {
+            String cover = terrainCover(map.getTile(x, y));
+            if (cover != null) {
+                out.add(cover);
+            }
         }
         if (known(x, y)) {
             for (GridMapBase.RegionEntry ground : ground(x, y)) {
@@ -986,6 +991,23 @@ public final class Board {
             }
         }
         return out;
+    }
+
+    // Walls and fences have no tooltip to say the cover they give, so it is said as scenery's does,
+    // by the strengths of the game's CoverCalculator. Null for what gives none.
+    private String terrainCover(TerrainTile tile) {
+        switch (tile.type) {
+            case WALL:
+            case SCENERY_WALL:
+            case PIT_WALL:
+            case BLOCKED_FLOOR:
+            case SCENERY_FENCE:
+                return Actors.clean(d.gameStrings.ui("characterTip.goodCover"));
+            case FENCE:
+                return Actors.clean(d.gameStrings.ui("characterTip.midCover"));
+            default:
+                return null;
+        }
     }
 
     /** What stands beside it, "north: wall. east: Bookshelf": cover, walls, whoever is adjacent. Null for nothing. */
