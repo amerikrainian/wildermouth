@@ -1,5 +1,6 @@
 package wm.module.screens;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -135,6 +136,19 @@ public final class AbilityNodes {
         return (int) target.range.asFloat(host, RangeUtil.maxRandom) == 1;
     }
 
+    // Drawn on the button in a circle, and nowhere in words.
+    private static Integer number(AbilityButton button, String label) {
+        com.worldwalkergames.ui.NiceLabel drawn = Game.field(button, AbilityButton.class, label);
+        String text = drawn == null ? null : Actors.clean(drawn.getText().toString());
+        return text == null || !text.matches("-?\\d+") ? null : Integer.valueOf(text);
+    }
+
+    private static boolean cooling(Entity self, PotentialAction action) {
+        com.worldwalkergames.legacy.game.model.status.Status status = self == null ? null
+                : com.worldwalkergames.legacy.game.model.status.Status.any(self);
+        return status != null && status.hasAspect("cooldown|" + action.effect.id);
+    }
+
     private static NodeVtable node(final LegacyViewDependencies d, final AbilityButton button, final Chosen then) {
         final PotentialAction action = button.getPotentialAction();
         final Entity self = d.entities.entity(action.getFirstEntity(Role.self));
@@ -165,6 +179,22 @@ public final class AbilityNodes {
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
+                        Integer left = number(button, "remainingUsesLabel");
+                        return left == null ? null : Loc.get("ui", left == 1 ? "ability.use_left" : "ability.uses_left",
+                                "n", Math.max(0, left));
+                    }
+                }, Parts.USES),
+                NodeAnnouncement.kinded(new Supplier<String>() {
+                    @Override
+                    public String get() {
+                        Integer turns = cooling(self, action) ? number(button, "cooldownLabel") : null;
+                        return turns == null || turns <= 0 ? null
+                                : Loc.get("ui", turns == 1 ? "ability.ready_in_one" : "ability.ready_in", "n", turns);
+                    }
+                }, Parts.COOLDOWN),
+                NodeAnnouncement.kinded(new Supplier<String>() {
+                    @Override
+                    public String get() {
                         UISelectionState s = UISelectionState.any(d.entities);
                         return s != null && action.equals(s.getSelectedAction()) ? Loc.get("ui", "state.selected")
                                 : null;
@@ -181,7 +211,13 @@ public final class AbilityNodes {
             public Map<String, List<String>> get() {
                 AbilityTooltip tip = new AbilityTooltip(d);
                 tip.setTargetAction(action);
-                return Collections.singletonMap(Parts.SUMMARY, Actors.lines(tip));
+                List<String> lines = new ArrayList<String>(Actors.lines(tip));
+                // Ready, its button shows how long it will take to be so again.
+                Integer turns = cooling(self, action) ? null : number(button, "cooldownLabel");
+                if (turns != null && turns > 0) {
+                    lines.add(Loc.get("ui", turns == 1 ? "ability.cooldown_one" : "ability.cooldown", "n", turns));
+                }
+                return Collections.singletonMap(Parts.SUMMARY, lines);
             }
         };
         vt.onActivate = new Runnable() {

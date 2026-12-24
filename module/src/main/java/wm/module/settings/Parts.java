@@ -83,6 +83,9 @@ public final class Parts {
     // ---- an ability ----
     public static final String STATS = "stats";
     public static final String SOURCE = "source";
+    /** How often it can still be used, and in how many turns it can be again. */
+    public static final String USES = "uses";
+    public static final String COOLDOWN = "cooldown";
 
     // ---- the control buffer's own: lines of the game's tooltips and the mod's ----
     /** The corners of a big unit. */
@@ -209,9 +212,9 @@ public final class Parts {
                 AnnouncementKinds.POSITION));
 
         a.readout(Announcements.READOUTS, ABILITY, Arrays.asList(LABEL, AnnouncementKinds.ROLE, STATS, SOURCE,
-                AnnouncementKinds.SELECTED, AnnouncementKinds.ENABLED, AnnouncementKinds.POSITION));
-        a.buffer(ABILITY, Arrays.asList(LABEL, STATS, SOURCE, AnnouncementKinds.SELECTED, AnnouncementKinds.ENABLED,
-                SUMMARY));
+                USES, COOLDOWN, AnnouncementKinds.SELECTED, AnnouncementKinds.ENABLED, AnnouncementKinds.POSITION));
+        a.buffer(ABILITY, Arrays.asList(LABEL, STATS, SOURCE, USES, COOLDOWN, AnnouncementKinds.SELECTED,
+                AnnouncementKinds.ENABLED, SUMMARY));
 
         a.readout(Announcements.GLANCES, "afar", Arrays.asList(WHAT, WAY, COORDS));
         a.off(AFAR, COORDS);

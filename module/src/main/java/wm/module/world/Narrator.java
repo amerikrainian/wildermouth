@@ -358,6 +358,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             // Something the game has no name for; or told with how much of it there is, by the watch; or heard already.
             text = null;
         }
+        if (text != null && nameless(line)) {
+            text = null; // "Pyarc used .": the name is floated over him, and told by the watch
+        }
         if (text != null && opensItself(line)) {
             events.keep(EventParts.NEWS, text); // its dialog says its title
         } else if (text != null) {
@@ -403,6 +406,17 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             }
         }
         return null;
+    }
+
+    private static boolean nameless(PlayerFacingEventLog.Entry line) {
+        LegacyViewDependencies d = BattleScreen.mission();
+        for (int i = 0; d != null && line.parameters != null && i < line.parameters.length; i++) {
+            Object about = line.parameters[i].userData;
+            if (about instanceof ActionOutcomeSummary && UnitWatch.name(d, (ActionOutcomeSummary) about) == null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // "Koligan gained Poisoned.", where "Koligan Poisoned 3." is said for the same.
@@ -452,7 +466,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
     // Told by the log or the watch: conditions, who used what, and the names of effects.
     private static final Set<String> TOLD = new HashSet<String>(java.util.Arrays.asList(
             "ui.aspectChangedText", "ui.aspectChangedTextLess", "ui.aspectRemovedText", "ui.aspectConsumedText",
-            "ui.abilityUseText", "ui.countdownText", UnitWatch.CAUSE));
+            "ui.countdownText", UnitWatch.ABILITY, UnitWatch.CAUSE));
+    // Who has just been seen to take cover: the log says it of no one, and what is behind may stand undamaged.
+    private final Set<EID> covered = new HashSet<EID>();
     private final Set<Object> floated = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
     private List<java.util.regex.Pattern> patterns;
     private String patternsIn; // the language they were made in
@@ -494,6 +510,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             Entity over = text.associatedPuppet == null || text.params == null || !floated.add(text) ? null
                     : d.entities.entity(text.associatedPuppet);
             String said = over == null || !over.contains(Individual.class) ? null : Actors.clean(text.params.text);
+            if (said != null && said.equals(Actors.clean(d.gameStrings.dynamic("script.tookCover")))) {
+                covered.add(over.id);
+            }
             if (said != null && !said.isEmpty() && special(text, said)) {
                 String bare = said.startsWith("(") && said.endsWith(")") ? said.substring(1, said.length() - 1) : said;
                 out.add(Happening.of(d, EventParts.DETAIL, over, Loc.get("ui", "event.detail", "who",
@@ -523,13 +542,18 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         for (int i = 0; line.parameters != null && i < line.parameters.length; i++) {
             if (line.parameters[i].userData instanceof ActionOutcomeSummary) {
                 used = (ActionOutcomeSummary) line.parameters[i].userData;
+                LegacyViewDependencies in = BattleScreen.mission();
+                if (in != null) {
+                    watch.logged(in, used); // "Rager used Gore." is the log's to say
+                }
             }
         }
         LegacyViewDependencies d = BattleScreen.mission();
         if (used == null || !line.endLine || d == null) {
             return;
         }
-        say(results(d, used));
+        say(results(d, used, covered));
+        covered.clear();
         say(watch.compare(d, used));
         used = null;
     }
@@ -539,7 +563,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
      * stopped, that cover took, or that wore armor down it only floats over
      * the one attacked: "Koligan took 1 shred."
      */
-    static List<Happening> results(LegacyViewDependencies d, ActionOutcomeSummary used) {
+    static List<Happening> results(LegacyViewDependencies d, ActionOutcomeSummary used, Set<EID> covered) {
         List<Happening> out = new ArrayList<Happening>();
         Effect effect = d.dataContext.getAspectIndex().effect(used.effectId);
         boolean attack = effect != null && effect.verb == Effect.Verb.ATTACK;
@@ -557,7 +581,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             List<String> took = new ArrayList<String>();
             boolean unhurt = attack && p.minDamage <= 0 && e.contains(Individual.class) && attacked(used, p)
                     && !defended(d, p);
-            if (unhurt && p.minShred <= 0 && p.minWardingShred <= 0 && coverHit) {
+            if (unhurt && p.minShred <= 0 && p.minWardingShred <= 0 && (coverHit || covered.contains(e.id))) {
                 out.add(Happening.of(d, EventParts.DEFENSE, e, Loc.get("ui", "event.cover", "who", who)));
                 continue;
             }

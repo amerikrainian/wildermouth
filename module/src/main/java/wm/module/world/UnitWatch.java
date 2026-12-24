@@ -72,31 +72,42 @@ final class UnitWatch {
     /**
      * The name of an effect the game floats over a unit: "Poison", by damage
      * no one dealt it, and told with that; or "Golden Shield (2 Blocked)", on
-     * an attack, and then a line of its own.
+     * an attack, and then a line of its own. So too the name of an ability:
+     * the log leaves out one that harms no one and changes little, "Talonjacks".
      */
     private static final class Cause {
         final EID over;
         final String text;
+        final boolean used; // the action under way, and not something it set off
+        final ActionOutcomeSummary under; // that action, or null for none
         boolean gone; // from the screen: what it did to the unit is shown before that, if anything is
         boolean told;
 
-        Cause(EID over, String text) {
+        Cause(EID over, String text, boolean used, ActionOutcomeSummary under) {
+            this.under = under;
             this.over = over;
             this.text = text;
+            this.used = used;
         }
     }
 
     static final String CAUSE = "ui.effectNameText";
+    static final String ABILITY = "ui.abilityUseText";
     private final Map<FloatingText, Cause> causes = new java.util.IdentityHashMap<FloatingText, Cause>();
 
-    private void causes(LegacyViewDependencies d) {
+    private void causes(LegacyViewDependencies d, ActionOutcomeSummary under) {
         Set<FloatingText> up = java.util.Collections.newSetFromMap(
                 new java.util.IdentityHashMap<FloatingText, Boolean>());
         for (FloatingText text : d.entities.components(FloatingText.class)) {
             up.add(text);
-            if (text.associatedPuppet != null && text.params != null && !causes.containsKey(text)
-                    && scripts(text).contains(CAUSE)) {
-                causes.put(text, new Cause(text.associatedPuppet, Actors.clean(text.params.text)));
+            if (text.associatedPuppet == null || text.params == null || causes.containsKey(text)) {
+                continue;
+            }
+            List<String> scripts = scripts(text);
+            if (scripts.contains(CAUSE) || scripts.contains(ABILITY)) {
+                String said = Actors.clean(text.params.text);
+                causes.put(text, new Cause(text.associatedPuppet, said, scripts.contains(ABILITY) && said != null
+                        && under != null && said.equals(name(d, under)), under));
             }
         }
         for (java.util.Iterator<Map.Entry<FloatingText, Cause>> i = causes.entrySet().iterator(); i.hasNext();) {
@@ -105,6 +116,19 @@ final class UnitWatch {
             if (e.getValue().told && e.getValue().gone) {
                 i.remove();
             }
+        }
+    }
+
+    static String name(LegacyViewDependencies d, ActionOutcomeSummary action) {
+        return Actors.clean(d.gameStrings.abilityLongNameById(action.effectId, d.entities, action.roles));
+    }
+
+    /** The log tells of this one: its name is not to be told again. */
+    void logged(LegacyViewDependencies d, ActionOutcomeSummary action) {
+        EID self = action.roles == null ? null : action.roles.getFirstEntity(Role.self);
+        String name = name(d, action);
+        for (Cause cause : causes.values()) {
+            cause.told |= cause.over.equals(self) && cause.text != null && cause.text.equals(name);
         }
     }
 
@@ -120,7 +144,7 @@ final class UnitWatch {
 
     private String cause(EID of) {
         for (Cause cause : causes.values()) {
-            if (cause.over.equals(of) && !cause.told) {
+            if (cause.over.equals(of) && !cause.told && !cause.used) {
                 cause.told = true;
                 return cause.text;
             }
@@ -128,17 +152,25 @@ final class UnitWatch {
         return null;
     }
 
-    // Those nothing was told with, once nothing can be: they have gone, or the action done was theirs.
+    // Those nothing was told with, once nothing can be: they have gone and the game has no more to show, which it
+    // may hold back for a dialog, or the action they came of is done.
     private void alone(Set<Happening> out, LegacyViewDependencies d, ActionOutcomeSummary done) {
+        com.worldwalkergames.legacy.game.common.StoryQueue queue =
+                com.worldwalkergames.legacy.game.common.StoryQueue.any(d.entities);
+        boolean over = (queue == null || queue.isEmpty()) && d.popUpManager.isEmpty();
         for (Cause cause : causes.values()) {
-            if (cause.told || !cause.gone && (done == null || done.entitySummaries.get(cause.over) == null)) {
+            if (cause.told || !(cause.gone && over) && !(cause.used && done == null) && (done == null || cause.under != done)) {
                 continue;
             }
             cause.told = true;
             Entity e = d.entities.entity(cause.over);
             String who = e == null || !e.contains(Individual.class) ? null
                     : Actors.clean(d.gameStrings.shortName(d.entities, e));
-            if (who != null && cause.text != null) {
+            if (who != null && cause.text != null && cause.used) {
+                out.add(Happening.of(d, EventParts.ABILITY, e, Actors.clean(d.gameStrings.presentation(d.entities,
+                        com.worldwalkergames.legacy.game.action.RoleMap.with(Role.self, e.id),
+                        "console.genericAbilityUse", cause.text))));
+            } else if (who != null && cause.text != null) {
                 out.add(Happening.of(d, EventParts.DETAIL, e,
                         Loc.get("ui", "event.detail", "who", who, "what", cause.text)));
             }
@@ -147,12 +179,12 @@ final class UnitWatch {
 
     /** Every frame: while an action is under way nothing is compared. */
     List<Happening> tick(LegacyViewDependencies d) {
-        causes(d);
         ours |= d.api != null && Boolean.TRUE.equals(Game.<Boolean>field(d.api, ClientAPI.class, "isWaiting"));
         StateChangeHandler handler = d.api == null ? null
                 : Game.<StateChangeHandler>field(d.api, ClientAPI.class, "stateChangeHandler");
         ActionOutcomeSummary under = handler == null ? null
                 : Game.<ActionOutcomeSummary>field(handler, StateChangeHandler.class, "outcomeSummary");
+        causes(d, under);
         if (under != null) {
             actor = under.roles == null ? null : under.roles.getFirstEntity(Role.self);
             quiet = 0;
@@ -219,7 +251,10 @@ final class UnitWatch {
         }
         int healed = Math.round(was.injury - s.getRawStat(Stats.INJURY));
         if (healed > 0) {
-            out.add(Happening.of(d, EventParts.HEALING, e, Loc.get("ui", "event.healed", "who", who, "n", healed)));
+            String cause = cause(e.id);
+            out.add(Happening.of(d, EventParts.HEALING, e, cause == null
+                    ? Loc.get("ui", "event.healed", "who", who, "n", healed)
+                    : Loc.get("ui", "event.healed_by", "who", who, "n", healed, "what", cause)));
         }
         ActionOutcomeSummary.EntityPrediction by = done == null ? null : done.entitySummaries.get(e.id);
         Float logged = told.get(e.id);
