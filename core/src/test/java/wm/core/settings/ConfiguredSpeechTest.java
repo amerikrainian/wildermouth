@@ -162,6 +162,45 @@ class ConfiguredSpeechTest {
     }
 
     @Test
+    void aNameIsLeftOutOnlyRightAfterALineOfTheSameOne() {
+        CategorySetting root = new CategorySetting("root", () -> "Settings");
+        Announcements events = new Announcements(root);
+        for (String key : new String[] {"move", "ability", "damage"}) {
+            events.event(key, Collections.<String>emptyList(), Arrays.asList("enemies"));
+        }
+        events.event("turn", Collections.<String>emptyList());
+        Settings all = new Settings(root);
+        List<String> spoken = new ArrayList<String>();
+        SpeechPipeline speech = new SpeechPipeline();
+        speech.setTap((text, interrupt, source) -> spoken.add(text));
+        EventLog log = new EventLog(speech, events);
+        long[] others = {0};
+        log.setOthers(() -> others[0]);
+        List<String> roe = Arrays.asList("Roe", "Roe the Swift");
+        log.say("move", "enemies", 1, roe, "Roe moves to 5 5", false);
+        log.say("ability", "enemies", 1, roe, "Roe used Antlers.", false);
+        log.say("ability", "enemies", 2, roe, "Roe used Antlers.", false); // another roe
+        log.say("damage", "enemies", 2, roe, "Roe the Swift took 1 shred.", false);
+        others[0]++; // the player looked elsewhere
+        log.say("damage", "enemies", 2, roe, "Roe took 1 damage.", false);
+        log.say("turn", null, "It is now your turn.", false);
+        log.say("damage", "enemies", 2, roe, "Roe took 2 damage.", false);
+        log.say("damage", "enemies", 2, roe, "The roe died.", false); // begins with no name of its
+        assertEquals(Arrays.asList("Roe moves to 5 5", "Used Antlers.", "Roe used Antlers.", "Took 1 shred.",
+                "Roe took 1 damage.", "It is now your turn.", "Roe took 2 damage.", "The roe died."), spoken);
+        assertTrue(log.lines().contains("Roe the Swift took 1 shred."));
+
+        spoken.clear();
+        ((ChoiceSetting) all.find("events.damage.names")).set("always");
+        log.say("damage", "enemies", 2, roe, "Roe took 3 damage.", false);
+        log.say("move", "enemies", 2, roe, "Roe moves to 6 6", false);
+        ((ChoiceSetting) all.find("events.names")).set("always");
+        log.say("move", "enemies", 2, roe, "Roe moves to 7 7", false);
+        ((BoolSetting) all.find("events.ability.of_enemies")).set(false);
+        assertEquals(Arrays.asList("Roe took 3 damage.", "Moves to 6 6", "Roe moves to 7 7"), spoken);
+    }
+
+    @Test
     void whatComesToTheTileIsOneLineOfNews() {
         List<String> spoken = new ArrayList<String>();
         SpeechPipeline speech = new SpeechPipeline();

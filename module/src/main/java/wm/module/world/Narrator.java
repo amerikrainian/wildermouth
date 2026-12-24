@@ -24,6 +24,7 @@ import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.action.ActionOutcomeSummary;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
+import com.worldwalkergames.legacy.game.common.StoryQueue;
 import com.worldwalkergames.legacy.game.mission.event.StateChange;
 import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
@@ -36,6 +37,7 @@ import com.worldwalkergames.legacy.game.model.player.PlayerModel;
 
 import wm.core.buffers.EventLog;
 import wm.core.loc.Loc;
+import wm.core.nav.Walk;
 import wm.module.Game;
 import wm.module.screens.Actors;
 import wm.module.screens.BattleScreen;
@@ -110,24 +112,33 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         }
     }
 
-    // ---- foes moving: shown by the game, logged nowhere ----
+    // ---- foes moving: shown by the game a tile at a time, logged nowhere ----
 
-    private static final int AT_REST = 12; // frames in one place: a walk passes each tile faster
+    private static final int AT_REST = 12; // frames in one place with no step of its own to come
 
     private static final class Stand {
-        Board.Spot shown; // the tile to say: one of its own that is in sight
-        int saidX;
-        int saidY;
-        int x;
-        int y;
+        final EID id;
+        final Entity foe;
+        final String name;
+        final List<String> names;
+        final String side;
+        Walk walk; // since its last move was said
         int frames;
-        String name;
-        String side;
         boolean lost; // its going was said, or there is nothing to say: it fell
+
+        Stand(LegacyViewDependencies d, Entity foe, MapLocation at) {
+            this.id = foe.id;
+            this.foe = foe;
+            this.name = Units.name(d, foe);
+            this.names = Happening.names(d, foe);
+            this.side = Units.side(d, foe);
+            this.walk = new Walk(at.x, at.y);
+        }
     }
 
+    private LegacyViewDependencies standsIn;
     private Object standsOf;
-    private final Map<EID, Stand> stands = new HashMap<EID, Stand>();
+    private final Map<EID, Stand> stands = new java.util.LinkedHashMap<EID, Stand>();
 
     /**
      * foes: those the mission on screen shows. One that goes out of sight stays
@@ -135,6 +146,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
      * forgets it.
      */
     public void moves(LegacyViewDependencies d, List<Entity> foes) {
+        standsIn = d;
         if (d.entities != standsOf) {
             standsOf = d.entities;
             stands.clear();
@@ -152,29 +164,27 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             }
             Stand s = stands.get(foe.id);
             if (s == null) {
-                s = new Stand(); // newly met: its revealing was said, and where it is is on the board
-                s.saidX = at.x;
-                s.saidY = at.y;
-                s.name = Units.name(d, foe);
-                s.side = Units.side(d, foe);
+                s = new Stand(d, foe, at); // newly met: its revealing was said, and where it is is on the board
                 stands.put(foe.id, s);
             }
             boolean hidden = foe.contains(LastKnown.class);
             s.lost &= hidden;
-            if (!hidden || s.shown == null) {
-                s.shown = board.spot(at);
-            }
-            if (s.x != at.x || s.y != at.y) {
-                s.x = at.x;
-                s.y = at.y;
-                s.frames = 0;
+            if (step(s, board)) {
+                // One at a time: whoever went before has come to rest, or its way so far is told.
+                for (Stand other : stands.values()) {
+                    if (other != s) {
+                        moved(other);
+                    }
+                }
                 continue;
             }
             s.frames++;
-            if (hidden && !s.lost && s.frames >= AT_REST) {
-                lost(s, board);
-            } else if (!hidden && s.frames == AT_REST) {
-                moved(s, board);
+            if (s.frames >= AT_REST && !s.lost && !toCome(d, s.id)) {
+                if (hidden) {
+                    lost(s);
+                } else {
+                    moved(s);
+                }
             }
         }
         for (Map.Entry<EID, Stand> e : stands.entrySet()) {
@@ -182,27 +192,78 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 continue;
             }
             if (d.entities.entity(e.getKey()) == null) {
-                lost(e.getValue(), board); // forgotten before it had come to rest
+                lost(e.getValue()); // forgotten before it had come to rest
             } else {
                 e.getValue().lost = true; // it fell where it stands, and its death is said
             }
         }
     }
 
-    private void moved(Stand s, Board board) {
-        if (s.saidX != s.x || s.saidY != s.y) {
-            String way = Board.way(s.saidX, s.saidY, s.x, s.y);
-            s.saidX = s.x;
-            s.saidY = s.y;
-            events.say(EventParts.MOVE, s.side,
-                    EventParts.moved(s.name, way, board.coords(s.shown.x, s.shown.y)), false);
+    // Whether it has gone on since the last look; the tile told is one of its own that is in sight.
+    private static boolean step(Stand s, Board board) {
+        MapLocation at = MapLocation.any(s.foe);
+        int[] was = s.walk.last();
+        if (at == null || was[0] == at.x && was[1] == at.y) {
+            return false;
+        }
+        Board.Spot shown = board.spot(at);
+        s.walk.to(at.x, at.y, board.coords(shown.x, shown.y));
+        s.frames = 0;
+        return true;
+    }
+
+    // Whether the game has a step of its still to show: a walk comes whole, and is shown tile by tile.
+    private static boolean toCome(LegacyViewDependencies d, EID id) {
+        StoryQueue queue = StoryQueue.any(d.entities);
+        for (int i = 0; queue != null && i < queue.topLevel.size(); i++) {
+            if (toCome((StoryQueue.ChangeContext) queue.topLevel.getItemAt(i), id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean toCome(StoryQueue.ChangeContext changes, EID id) {
+        for (int i = changes.index; i < changes.changes.size; i++) {
+            StateChange change = changes.changes.get(i);
+            if (change instanceof StateChange.EntityMoved && id.equals(((StateChange.EntityMoved) change).entityId)
+                    || change instanceof StoryQueue.ChangeContext && toCome((StoryQueue.ChangeContext) change, id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void moved(Stand s) {
+        if (!s.walk.started()) {
+            return;
+        }
+        int[] from = s.walk.first();
+        int[] to = s.walk.last();
+        String line = EventParts.moved(s.name, Board.way(from[0], from[1], to[0], to[1]), s.walk.turns());
+        s.walk = new Walk(to[0], to[1]);
+        events.say(EventParts.MOVE, s.side, s.id, s.names, line, false);
+    }
+
+    // Before anything else is told: what has been walked so far came first.
+    private void movedSoFar() {
+        Board board = standsIn == null || standsIn.entities != standsOf || BattleScreen.mission() != standsIn ? null
+                : Board.of(standsIn);
+        if (board == null) {
+            return;
+        }
+        for (Stand s : stands.values()) {
+            if (!s.lost) {
+                step(s, board);
+                moved(s);
+            }
         }
     }
 
-    private void lost(Stand s, Board board) {
+    private void lost(Stand s) {
         s.lost = true;
-        moved(s, board); // where it was last, if that is news
-        events.say(EventParts.LOST, Loc.get("ui", "event.lost", "who", s.name), false);
+        moved(s); // where it was last, if that is news
+        events.say(EventParts.LOST, null, s.id, s.names, Loc.get("ui", "event.lost", "who", s.name), false);
     }
 
     // ---- what the game floats over the page: tips, warnings, refusals, achievements ----
@@ -279,6 +340,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         if (catchingUp || "debug".equals(line.category)) {
             return;
         }
+        movedSoFar();
         String text = Actors.clean(line.message);
         if ("chatMessage".equals(line.category)) {
             Object from = line.parameters == null || line.parameters.length == 0 ? null : line.parameters[0].userData;
@@ -292,14 +354,14 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 watch.told((StateChange.StatusChange) line.parameters[i].userData);
             }
         }
-        if (text != null && (text.contains("**") || counted(line))) {
-            text = null; // something the game has no name for; or told with how much of it there is, by the watch
+        if (text != null && (text.contains("**") || counted(line) || walked(line))) {
+            // Something the game has no name for; or told with how much of it there is, by the watch; or heard already.
+            text = null;
         }
         if (text != null && opensItself(line)) {
             events.keep(EventParts.NEWS, text); // its dialog says its title
         } else if (text != null) {
-            Happening told = happening(line, text);
-            events.say(told.event, told.side, text, false);
+            say(java.util.Collections.singletonList(happening(line, text)));
         }
         results(line);
     }
@@ -326,8 +388,8 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             event = EventParts.DAMAGE; // the one line of an action that refers to nothing
             of = hurt(d, text);
         }
-        return new Happening(event != null ? event : EventParts.NOTICE,
-                d == null || of == null ? null : Units.side(d, d.entities.entity(of)), text);
+        return Happening.of(d, event != null ? event : EventParts.NOTICE,
+                d == null || of == null ? null : d.entities.entity(of), text);
     }
 
     // Whose "Koligan takes 3 damage." it is: whoever the game would say it of.
@@ -354,6 +416,21 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         return false;
     }
 
+    // "Rager used Move.", which the game logs of a walk that broke something: its way was told, and what broke is.
+    // A dash is an ability of its own.
+    static boolean walked(PlayerFacingEventLog.Entry line) {
+        LegacyViewDependencies d = BattleScreen.mission();
+        for (int i = 0; d != null && line.parameters != null && i < line.parameters.length; i++) {
+            Object about = line.parameters[i].userData;
+            Effect effect = !(about instanceof ActionOutcomeSummary) ? null
+                    : d.dataContext.getAspectIndex().effect(((ActionOutcomeSummary) about).effectId);
+            if (effect != null && effect.verb == Effect.Verb.MOVE && !"heroicDash".equals(effect.id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ---- what an ability did that the log leaves out ----
 
     private final UnitWatch watch = new UnitWatch();
@@ -366,8 +443,11 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
     }
 
     private void say(List<Happening> lines) {
+        if (!lines.isEmpty()) {
+            movedSoFar();
+        }
         for (Happening line : lines) {
-            events.say(line.event, line.side, line.text, false);
+            events.say(line.event, line.side, line.who, line.names, line.text, false);
         }
     }
 
@@ -416,7 +496,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             boolean unhurt = attack && p.minDamage <= 0 && e.contains(Individual.class) && attacked(used, p)
                     && !defended(d, p);
             if (unhurt && p.minShred <= 0 && p.minWardingShred <= 0 && coverHit) {
-                out.add(new Happening(EventParts.DEFENSE, Units.side(d, e), Loc.get("ui", "event.cover", "who", who)));
+                out.add(Happening.of(d, EventParts.DEFENSE, e, Loc.get("ui", "event.cover", "who", who)));
                 continue;
             }
             if (p.minShred > 0) {
@@ -429,8 +509,8 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 took.add(Loc.get("ui", "event.no_damage")); // else the attack would seem to have done nothing at all
             }
             if (!took.isEmpty()) {
-                out.add(new Happening(p.minShred > 0 || p.minWardingShred > 0 ? EventParts.DAMAGE : EventParts.DEFENSE,
-                        Units.side(d, e), Loc.get("ui", "event.took", "who", who, "what", Actors.join(took))));
+                out.add(Happening.of(d, p.minShred > 0 || p.minWardingShred > 0 ? EventParts.DAMAGE : EventParts.DEFENSE,
+                        e, Loc.get("ui", "event.took", "who", who, "what", Actors.join(took))));
             }
         }
         return out;

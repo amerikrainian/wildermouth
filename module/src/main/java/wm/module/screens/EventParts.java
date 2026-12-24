@@ -7,6 +7,7 @@ import java.util.List;
 import wm.core.settings.Announcements;
 import wm.core.settings.BoolSetting;
 import wm.core.settings.CategorySetting;
+import wm.core.settings.ChoiceSetting;
 import wm.core.settings.Setting;
 import wm.module.settings.ModSettings;
 
@@ -57,21 +58,35 @@ public final class EventParts {
         List<String> none = Collections.<String>emptyList();
         List<String> all = Arrays.asList(YOURS, ALLIES, ENEMIES);
         CategorySetting move = a.event(MOVE, none, all);
-        move.add(new BoolSetting("way", Setting.loc("settings.say_way"), true));
-        move.add(new BoolSetting("where", Setting.loc("settings.say_where"), true));
+        move.add(new ChoiceSetting("path", Setting.loc("settings.path"), Arrays.asList(
+                new ChoiceSetting.Option(TURNS, Setting.loc("wording.turns")),
+                new ChoiceSetting.Option(LAST, Setting.loc("wording.last")),
+                new ChoiceSetting.Option(NONE, Setting.loc("wording.none"))), TURNS));
+        move.add(new BoolSetting("way", Setting.loc("settings.say_way"), false));
         for (String someones : new String[] {ABILITY, DEFENSE, DAMAGE, HEALING, EFFECT, DEATH, REVEAL}) {
             a.event(someones, none, all);
         }
-        for (String whole : new String[] {LOST, TURN, GOAL, NEWS, NOTICE, PLAYERS, CHAT, STORY, UPDATE}) {
+        a.event(LOST, none, none);
+        for (String whole : new String[] {TURN, GOAL, NEWS, NOTICE, PLAYERS, CHAT, STORY, UPDATE}) {
             a.event(whole, none);
         }
     }
 
-    /** "Rager moves 2 east, to 14 5", as much of it as the player wants. */
-    public static String moved(String who, String way, String where) {
+    private static final String TURNS = "turns";
+    private static final String LAST = "last";
+    private static final String NONE = "none";
+
+    /**
+     * "Rager moves to 14 10, 17 10": the tiles it turned on and the one it
+     * came to, that one alone, or none, and "3 east, 4 north" from where it
+     * set out, as the player wants. way: null where it is back there.
+     */
+    public static String moved(String who, String way, List<String> turns) {
         CategorySetting page = ModSettings.get().announcements.page(Announcements.EVENTS + "." + MOVE);
-        boolean sayWay = ((BoolSetting) page.child("way")).get();
-        boolean sayWhere = ((BoolSetting) page.child("where")).get();
+        String path = ((ChoiceSetting) page.child("path")).get();
+        boolean sayWay = ((BoolSetting) page.child("way")).get() && way != null && !way.isEmpty();
+        boolean sayWhere = !NONE.equals(path);
+        String where = LAST.equals(path) ? turns.get(turns.size() - 1) : String.join(", ", turns);
         return wm.core.loc.Loc.get("ui", sayWay ? sayWhere ? "event.moved" : "event.moved_way"
                 : sayWhere ? "event.moved_to" : "event.moved_only", "who", who, "way", way, "where", where);
     }

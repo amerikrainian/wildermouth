@@ -76,6 +76,12 @@ public class WmModule implements ModModule {
         nav = new GraphNavigator(h.speech());
         screens = new ScreenManager(nav, h.speech());
         events = new EventLog(h.speech(), settings.announcements);
+        events.setOthers(new java.util.function.LongSupplier() {
+            @Override
+            public long getAsLong() {
+                return nav.spoken();
+            }
+        });
         screens.register(new StageScreen());
         screens.register(new RootMenuNodes());
         sounds = new BoardSounds(settings.sounds);

@@ -55,6 +55,7 @@ public final class Announcements implements GraphAnnouncer.PartPolicy, NodeLines
         BoolSetting announce;
         BoolSetting log;
         final Map<String, ChoiceSetting> choices = new HashMap<String, ChoiceSetting>();
+        ChoiceSetting names;
         final Map<String, BoolSetting> whose = new LinkedHashMap<String, BoolSetting>();
     }
 
@@ -277,10 +278,36 @@ public final class Announcements implements GraphAnnouncer.PartPolicy, NodeLines
         return page;
     }
 
-    /** As {@link #event(String, List)}, for one that befalls someone: its page also has whose the player hears of. */
+    /** A name is left out where the line before was of the same one; or it is always said. */
+    public static final String NAMES_NEW = "new";
+    public static final String NAMES_ALWAYS = "always";
+    private ChoiceSetting names;
+
+    private ChoiceSetting names() {
+        if (names == null) {
+            names = group(EVENTS).add(new ChoiceSetting("names", Setting.loc("settings.names"), java.util.Arrays.asList(
+                    new ChoiceSetting.Option(NAMES_NEW, Setting.loc("wording.names_new")),
+                    new ChoiceSetting.Option(NAMES_ALWAYS, Setting.loc("wording.names_always"))), NAMES_NEW));
+            names.sortPriority = -1;
+        }
+        return names;
+    }
+
+    /** Whether event key leaves out a name just said. */
+    public boolean dropsNames(String key) {
+        Readout r = readout(EVENTS + "." + key);
+        return r != null && r.names != null && NAMES_NEW.equals(r.names.get());
+    }
+
+    /**
+     * As {@link #event(String, List)}, for one that befalls someone: its page
+     * also has whether a name just said is said again, and whose the player
+     * hears of.
+     */
     public CategorySetting event(String key, List<String> parts, List<String> sides) {
         CategorySetting page = event(key, parts);
         Readout r = readouts.get(EVENTS + "." + key);
+        r.names = page.add(ChoiceSetting.inheriting("names", Setting.loc("settings.names"), names()));
         for (String side : sides) {
             r.whose.put(side, page.add(new BoolSetting("of_" + side, Setting.loc("settings.of_" + side), true)));
         }

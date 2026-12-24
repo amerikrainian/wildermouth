@@ -66,7 +66,15 @@ public final class GraphNavigator {
     }
 
     private void speak(String text, boolean interrupt) {
+        spoken++;
         speech.speak(text, interrupt);
+    }
+
+    private long spoken;
+
+    /** How many lines it has spoken: whether the player heard something between two others. */
+    public long spoken() {
+        return spoken;
     }
 
     public boolean hasFocus() {

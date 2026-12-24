@@ -3,6 +3,7 @@ package wm.core.buffers;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 import wm.contracts.speech.SpeechPipeline;
 import wm.contracts.speech.TextFilter;
@@ -39,6 +40,25 @@ public final class EventLog {
 
     /** The same, of something that befell one of side: neither spoken nor kept where the player hears of none of theirs. */
     public void say(String event, String side, String text, boolean interrupt) {
+        say(event, side, null, null, text, interrupt);
+    }
+
+    private LongSupplier others;
+    private Object last; // whom the line last spoken was of, or null
+    private long lastAt;
+
+    /** others: how many lines have been spoken by the player's own going about, which come between those of events. */
+    public void setOthers(LongSupplier others) {
+        this.others = others;
+    }
+
+    /**
+     * The same, of one the line begins with a name of. Where the last thing
+     * heard was of that very one, the name is left out if the settings say
+     * so: "Raccoon moves to 14 10", "Uses Tail Spikes". Another of the same
+     * name is named. The log has every name.
+     */
+    public void say(String event, String side, Object who, List<String> names, String text, boolean interrupt) {
         trace.add("[" + event + (side == null ? "" : ", " + side) + "] " + text);
         if (trace.size() > 60) {
             trace.removeFirst();
@@ -47,9 +67,30 @@ public final class EventLog {
             return; // every part of the line was silenced
         }
         if (announcements.announces(event)) {
-            speech.speak(text, interrupt);
+            long now = others == null ? 0 : others.getAsLong();
+            boolean again = who != null && who.equals(last) && now == lastAt && announcements.dropsNames(event);
+            speech.speak(again ? unnamed(names, text) : text, interrupt);
+            last = who;
+            lastAt = now;
         }
         keep(event, text);
+    }
+
+    // The longest name the line begins with is taken off it.
+    private static String unnamed(List<String> names, String text) {
+        String clean = TextFilter.clean(text);
+        String found = "";
+        for (String name : names) {
+            if (name != null && name.length() > found.length() && clean.startsWith(name + " ")) {
+                found = name;
+            }
+        }
+        if (found.isEmpty()) {
+            return text;
+        }
+        int first = clean.codePointAt(found.length() + 1);
+        return new StringBuilder().appendCodePoint(Character.toUpperCase(first))
+                .append(clean, found.length() + 1 + Character.charCount(first), clean.length()).toString();
     }
 
     /** Keep the line without speaking it, as its settings say: something else is about to say the same. */
