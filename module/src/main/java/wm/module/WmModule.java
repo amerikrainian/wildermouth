@@ -215,6 +215,9 @@ public class WmModule implements ModModule {
         if ("buffers".equals(command)) {
             return buffers.devDump();
         }
+        if ("events".equals(command)) {
+            return events.devDump();
+        }
         if ("sounds".equals(command)) {
             return sounds.devDump();
         }

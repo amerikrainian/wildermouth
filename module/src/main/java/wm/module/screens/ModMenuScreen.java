@@ -14,12 +14,15 @@ import wm.core.graph.AnnouncementKinds;
 import wm.core.graph.CompositeKey;
 import wm.core.graph.ControlId;
 import wm.core.graph.ControlTypes;
+import wm.core.graph.GraphAnnouncer;
 import wm.core.graph.GraphBuilder;
+import wm.core.graph.GraphNode;
 import wm.core.graph.NodeAnnouncement;
 import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
+import wm.core.settings.Announcements;
 import wm.core.settings.BoolSetting;
 import wm.core.settings.CategorySetting;
 import wm.core.settings.ChoiceSetting;
@@ -73,6 +76,34 @@ public final class ModMenuScreen extends AccessScreen {
         open = true;
     }
 
+    /** Open the page that arranges what this node says, in its place in the menu; nothing for a node with none. */
+    public void configure(GraphNode node) {
+        String readout = node == null ? null : Announcements.id(GraphAnnouncer.readoutOf(node));
+        CategorySetting page = readout == null ? null : ModSettings.get().announcements.page(readout);
+        if (open || page == null) {
+            return;
+        }
+        pages.clear();
+        pages.add(ModSettings.get().settings.root);
+        pages.add(page.parent());
+        pages.add(page);
+        open = true;
+        landing = page;
+    }
+
+    // Opened straight at a page: the focus can go to its first setting only once the menu is the screen.
+    private CategorySetting landing;
+
+    // What the control buffer shows of the kind of thing a page is of; from there, the page itself again.
+    private static CategorySetting other(CategorySetting page) {
+        Announcements all = ModSettings.get().announcements;
+        String group = page.parent() == null ? null : page.parent().key;
+        if (Announcements.TILES.equals(group) || Announcements.MAP.equals(group) || Announcements.READOUTS.equals(group)) {
+            return all.page(Announcements.BUFFERS + "." + page.key);
+        }
+        return null;
+    }
+
     @Override
     public String key() {
         return "mod-menu";
@@ -124,6 +155,10 @@ public final class ModMenuScreen extends AccessScreen {
     @Override
     public void build(GraphBuilder b) {
         b.beginStop(CompositeKey.of("menu", pages.size()));
+        if (landing != null) {
+            nav.focusNode(firstId(landing, landing.shown().get(0)), true);
+            landing = null;
+        }
         if (pages.isEmpty()) {
             hub(b);
             return;
@@ -132,6 +167,15 @@ public final class ModMenuScreen extends AccessScreen {
         b.pushContext(page.label());
         if (page.partOrder != null || page.resettable) {
             resetButton(b, page);
+        }
+        final CategorySetting other = other(page);
+        if (other != null) {
+            button(b, entryId(other), Setting.loc("settings.in_buffer"), new Runnable() {
+                @Override
+                public void run() {
+                    openPage(other);
+                }
+            });
         }
         for (Setting s : page.shown()) {
             if (page.partOrder != null && page.partOrder.defaults().contains(s.key)) {
@@ -364,7 +408,8 @@ public final class ModMenuScreen extends AccessScreen {
         final Supplier<String> value = new Supplier<String>() {
             @Override
             public String get() {
-                return s.chosen().label();
+                String label = s.chosen().label();
+                return s.custom() ? Loc.get("ui", "settings.custom", "value", label) : label;
             }
         };
         vt.announcements = Arrays.asList(

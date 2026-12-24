@@ -1,24 +1,36 @@
 package wm.module.world;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.GameStrings;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
+import com.worldwalkergames.legacy.game.common.ui.AbilityIcon;
+import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
 import com.worldwalkergames.legacy.game.mission.data.LocalPlayer;
 import com.worldwalkergames.legacy.game.model.Controlled;
+import com.worldwalkergames.legacy.game.model.Faction;
 import com.worldwalkergames.legacy.game.model.status.Aspect;
 import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Stats;
 import com.worldwalkergames.legacy.game.model.status.Status;
 
 import wm.core.loc.Loc;
+import wm.module.Game;
 import wm.module.screens.Actors;
+import wm.module.screens.EventParts;
+import wm.module.settings.ModSettings;
+import wm.module.settings.Parts;
 
 /** Units and scenery in words, from their components and the game's own phrases. */
 public final class Units {
@@ -52,29 +64,56 @@ public final class Units {
         return s != null && s.isAlive() && (c == null || c.active);
     }
 
-    /** "9/9 Health, 1 Armor": as the game's unit tooltip counts them. */
-    public static List<String> vitals(LegacyViewDependencies d, Status s) {
-        List<String> out = new ArrayList<String>();
+    /** Whether it stands with the player: of their side, of none, or of one that takes their part. */
+    static boolean friendly(LegacyViewDependencies d, Entity e) {
+        com.worldwalkergames.engine.EID theirs = Controlled.getFactionId(e);
+        LocalPlayer me = LocalPlayer.any(d.entities);
+        if (theirs == null || me != null && me.participant != null && theirs.equals(me.participant.factionId)) {
+            return true;
+        }
+        // The game's health bars take a rescued villager for a foe: another side is not always the other side.
+        Entity side = d.entities.entity(theirs);
+        Faction faction = side == null ? null : (Faction) side.anyComponent(Faction.class);
+        return faction != null && (faction.role == Faction.FactionRole.BYSTANDER_ALLY
+                || faction.role == Faction.FactionRole.HERO);
+    }
+
+    /** Whose it is, by the names of the events' settings; null for a thing of no side. */
+    public static String side(LegacyViewDependencies d, Entity e) {
+        return e == null || !e.contains(com.worldwalkergames.legacy.game.model.Individual.class) ? null
+                : mine(d, e) ? EventParts.YOURS : friendly(d, e) ? EventParts.ALLIES : EventParts.ENEMIES;
+    }
+
+    /** "9/9 Health", "1 Armor", as the game's unit tooltip counts them, each worded as readout id has it. */
+    static void vitals(LegacyViewDependencies d, Status s, String id, Map<String, String> out) {
         GameStrings strings = d.gameStrings;
         int max = (int) s.getStat(Stats.HEALTH);
         if (max > 0) {
             int shield = (int) Math.floor(s.getStat(Stats.TEMP_HP) + s.getStat(Stats.SHIELD) + s.getTempShield());
             int now = max - (int) s.getStat(Stats.INJURY) + Math.max(0, shield);
-            out.add(Actors.clean(strings.ui("characterTip.health", String.valueOf(now), String.valueOf(max))));
+            out.put(Parts.HEALTH, worded(id, Parts.HEALTH,
+                    strings.ui("characterTip.health", String.valueOf(now), String.valueOf(max)), now, max, false));
         }
-        protection(out, strings, "characterTip.armor", (int) s.getStat(Stats.ARMOR),
+        protection(out, id, strings, Parts.ARMOR, "characterTip.armor", (int) s.getStat(Stats.ARMOR),
                 (int) s.getStat(Stats.TEMP_ARMOR) - (int) s.getStat(Stats.SHRED));
-        protection(out, strings, "characterTip.warding", (int) s.getStat(Stats.WARDING),
+        protection(out, id, strings, Parts.WARDING, "characterTip.warding", (int) s.getStat(Stats.WARDING),
                 (int) s.getStat(Stats.TEMP_WARDING) - (int) s.getStat(Stats.WARDING_SHRED));
-        return out;
     }
 
-    private static void protection(List<String> out, GameStrings strings, String key, int full, int change) {
+    private static void protection(Map<String, String> out, String id, GameStrings strings, String part, String key,
+            int full, int change) {
         if (full > 0) {
             int now = Math.max(full + change, 0);
-            out.add(Actors.clean(now == full ? strings.ui(key, String.valueOf(now))
-                    : strings.ui(key + "Fraction", String.valueOf(now), String.valueOf(full))));
+            out.put(part, worded(id, part, now == full ? strings.ui(key, String.valueOf(now))
+                    : strings.ui(key + "Fraction", String.valueOf(now), String.valueOf(full)), now, full, now == full));
         }
+    }
+
+    // In the game's words, "5/8", or "5".
+    private static String worded(String id, String part, String whole, int now, int full, boolean plain) {
+        String how = ModSettings.get().announcements.chosen(id, part);
+        return Parts.NUMBER.equals(how) || Parts.SHORT.equals(how) && plain ? String.valueOf(now)
+                : Parts.SHORT.equals(how) ? now + "/" + full : Actors.clean(whole);
     }
 
     /**
@@ -83,10 +122,11 @@ public final class Units {
      * once, and the game's own count where that is more than one. What a
      * calamity gave its kind is there for good, and left to the review.
      */
-    public static List<String> conditions(LegacyViewDependencies d, Status s) {
+    private static String conditions(LegacyViewDependencies d, Status s, String how) {
         List<AspectInstance> all = new ArrayList<AspectInstance>();
         for (AspectInstance a : s.aspects.values()) {
-            if ((a.aspect.boostType == Aspect.BoostType.ADVANTAGE || a.aspect.boostType == Aspect.BoostType.DISADVANTAGE)
+            if ((a.aspect.boostType == Aspect.BoostType.ADVANTAGE && !Parts.HARMFUL.equals(how)
+                    || a.aspect.boostType == Aspect.BoostType.DISADVANTAGE)
                     && a.aspect.listImportance >= 0 && a.aspect.origin != Aspect.Origin.CALAMITY) {
                 all.add(a);
             }
@@ -107,56 +147,144 @@ public final class Units {
                 counts.put(name, before == null ? n : before + n);
             }
         }
+        if (counts.isEmpty()) {
+            return null;
+        }
+        if (Parts.COUNT.equals(how)) {
+            return Loc.get("ui", counts.size() == 1 ? "unit.condition" : "unit.conditions", "n", counts.size());
+        }
         List<String> out = new ArrayList<String>();
         for (Map.Entry<String, Integer> e : counts.entrySet()) {
             out.add(e.getValue() <= 1 ? e.getKey()
                     : Loc.get("ui", "cards.count", "who", e.getKey(), "n", e.getValue()));
         }
+        return Actors.join(out);
+    }
+
+    /** Name, vitals, buffs and debuffs, and for the player's own the actions left. */
+    static void facts(LegacyViewDependencies d, Entity e, String id, Map<String, String> out) {
+        out.put(Parts.LABEL, name(d, e));
+        Status s = Status.any(e);
+        if (s != null) {
+            vitals(d, s, id, out);
+            out.put(Parts.CONDITIONS, conditions(d, s, ModSettings.get().announcements.chosen(id, Parts.CONDITIONS)));
+            if (mine(d, e)) {
+                int left = (int) s.getStat(Stats.ACTIONS);
+                out.put(Parts.ACTIONS, Loc.get("ui", left == 1 ? "unit.action" : "unit.actions", "n", left));
+            }
+            player(d, e, out);
+        }
+    }
+
+    static void player(LegacyViewDependencies d, Entity e, Map<String, String> out) {
+        String other = Company.commander(d, e);
+        if (other != null) {
+            out.put(Parts.PLAYER, Loc.get("ui", "unit.player", "who", other));
+        }
+    }
+
+    // ---- the game's own tooltip, by what its lines are ----
+
+    /** The lines of the game's tooltip for it, abilities and all, by {@link Parts}, its name left out. */
+    public static Map<String, List<String>> sections(LegacyViewDependencies d, Entity e, EntityTooltip.Mode mode) {
+        Map<String, List<String>> out = new HashMap<String, List<String>>();
+        EntityTooltip tip = new EntityTooltip(d, mode);
+        tip.setCharacter(e);
+        Table body = Game.field(tip, EntityTooltip.class, "tooltipBody");
+        if (body == null) {
+            return out; // the player has the game's tooltips off
+        }
+        String sheet = Actors.clean(d.gameStrings.ui("tooltip.characterSheet")); // a mouse's way in
+        List<Actor> rows = Arrays.asList(body.getChildren().toArray());
+        // What helps and hinders it is the last of the plain tables, there even when empty.
+        int boosts = -1;
+        for (int i = 0; i < rows.size(); i++) {
+            boosts = rows.get(i).getClass() == Table.class && !iconed(rows.get(i), 2) ? i : boosts;
+        }
+        boolean divided = false;
+        for (int i = 0; i < rows.size(); i++) {
+            Actor row = rows.get(i);
+            if (row instanceof Image) {
+                divided = true;
+                continue;
+            }
+            List<String> lines = Actors.shownLines(row);
+            lines.remove(sheet);
+            if (lines.isEmpty()) {
+                continue;
+            }
+            if (divided && i == boosts) {
+                boosts(d, tip, lines, out);
+            } else if (divided) {
+                add(out, Parts.ABILITIES, lines);
+            } else if (i == 0) {
+                // The name is said already, but for what has more to its title than that.
+                lines.remove(name(d, e));
+                add(out, Parts.SUMMARY, lines);
+            } else if (row.getClass() == Table.class) {
+                add(out, Parts.VITALS, lines);
+            } else {
+                add(out, covers(d, lines.get(0)) ? Parts.COVER : Parts.SUMMARY, lines);
+            }
+        }
+        List<Actor> parts = Arrays.asList(tip.getChildren().toArray());
+        for (Actor part : parts) {
+            if (part != body) {
+                add(out, Parts.MEANINGS, Actors.shownLines(part));
+            }
+        }
+        add(out, Parts.MEANINGS, Actors.definitions(tip));
         return out;
     }
 
-    /** Actions left to a unit of the player's. */
-    public static String actions(Status s) {
-        int left = (int) s.getStat(Stats.ACTIONS);
-        return Loc.get("ui", left == 1 ? "unit.action" : "unit.actions", "n", left);
+    // An ability's row is its icon and its line; the table of boosts holds many of either, or none.
+    private static boolean iconed(Actor row, int most) {
+        com.badlogic.gdx.utils.SnapshotArray<Actor> inside = ((Table) row).getChildren();
+        return inside.size > 0 && inside.size <= most && inside.first() instanceof AbilityIcon;
+    }
+
+    private static boolean covers(LegacyViewDependencies d, String line) {
+        for (String key : new String[] {"characterTip.goodCover", "characterTip.midCover", "characterTip.noCover"}) {
+            if (line.equals(Actors.clean(d.gameStrings.ui(key)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The game lists what can be interfused with after all else.
+    private static void boosts(LegacyViewDependencies d, EntityTooltip tip, List<String> lines,
+            Map<String, List<String>> out) {
+        com.badlogic.gdx.utils.Array<AspectInstance> fusing = Game.field(tip, EntityTooltip.class,
+                "interfuseAspectsToList");
+        int from = lines.size();
+        if (fusing != null && fusing.size > 0) {
+            String first = Actors.clean(d.gameStrings.aspectName(d.entities, fusing.first().aspect.id));
+            for (int i = lines.size() - 1; first != null && i >= 0; i--) {
+                from = lines.get(i).startsWith(first) ? i : from;
+            }
+        }
+        add(out, Parts.EXPLAINED, lines.subList(0, from));
+        add(out, Parts.INTERFUSIONS, lines.subList(from, lines.size()));
+    }
+
+    private static void add(Map<String, List<String>> out, String part, List<String> lines) {
+        if (!lines.isEmpty()) {
+            List<String> before = out.get(part);
+            if (before == null) {
+                before = new ArrayList<String>();
+                out.put(part, before);
+            }
+            before.addAll(lines);
+        }
     }
 
     /** The game's own tooltip for it, abilities and all, a line each. */
-    public static List<String> tooltip(LegacyViewDependencies d, Entity e,
-            com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode mode) {
-        com.worldwalkergames.legacy.game.common.ui.EntityTooltip tip =
-                new com.worldwalkergames.legacy.game.common.ui.EntityTooltip(d, mode);
+    public static List<String> tooltip(LegacyViewDependencies d, Entity e, EntityTooltip.Mode mode) {
+        EntityTooltip tip = new EntityTooltip(d, mode);
         tip.setCharacter(e);
         List<String> lines = Actors.lines(tip);
         lines.remove(Actors.clean(d.gameStrings.ui("tooltip.characterSheet"))); // a mouse's way in
         return lines;
-    }
-
-    /** One line: name, vitals, buffs and debuffs, and for the player's own the actions left. */
-    public static String line(LegacyViewDependencies d, Entity e) {
-        return line(d, e, null);
-    }
-
-    /** The same, with its size after the name, "Gorgon 2x2"; null for a unit of one tile. */
-    static String line(LegacyViewDependencies d, Entity e, String size) {
-        List<String> parts = new ArrayList<String>();
-        String name = name(d, e);
-        parts.add(name == null || size == null ? name : name + " " + size);
-        Status s = Status.any(e);
-        if (s != null) {
-            parts.addAll(vitals(d, s));
-            parts.addAll(conditions(d, s));
-            if (mine(d, e)) {
-                parts.add(actions(s));
-            }
-            String other = Company.commander(d, e);
-            if (other != null) {
-                parts.add(Loc.get("ui", "unit.player", "who", other));
-            }
-        }
-        while (parts.remove(null)) {
-            continue;
-        }
-        return Actors.join(parts);
     }
 }

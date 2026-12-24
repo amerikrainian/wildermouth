@@ -35,6 +35,7 @@ import com.worldwalkergames.legacy.game.world.model.TileContents;
 import wm.core.loc.Loc;
 import wm.core.nav.Compass;
 import wm.module.screens.Actors;
+import wm.module.settings.Parts;
 
 /** The overland map in words: its lands, the borders between them, and who is where. */
 public final class Lands {
@@ -296,62 +297,89 @@ public final class Lands {
         return out;
     }
 
-    /** One line: the land's name, what is known of it, its sites, foes and heroes. */
+    /** The land's name, what is known of it, its sites, foes and heroes, all in one: what a word is looked for in. */
     public static String line(LegacyViewDependencies d, EID id) {
+        return Actors.join(new ArrayList<String>(facts(d, id).values()));
+    }
+
+    /** What is so of a land, or of a border between two, by {@link Parts}, in their default order. */
+    public static Map<String, String> facts(LegacyViewDependencies d, EID id) {
+        Map<String, String> out = new java.util.LinkedHashMap<String, String>();
         Entity e = d.entities.entity(id);
         if (e == null) {
-            return null;
+            return out;
         }
         GameStrings strings = d.gameStrings;
-        List<String> parts = new ArrayList<String>();
-        parts.add(Units.name(d, e));
+        put(out, Parts.LABEL, Units.name(d, e));
         OverlandTile tile = OverlandTile.any(e);
         String goal = tile == null ? null : goals(d).get(tile.id());
-        if (goal != null) {
-            parts.add(Loc.get("ui", "event.goal", "goal", goal));
-        }
+        put(out, Parts.GOALS, goal == null ? null : Loc.get("ui", "event.goal", "goal", goal));
         if (tile != null && tile.biome.passable) {
+            List<String> state = new ArrayList<String>();
             switch (tile.condition) {
                 case flooded:
-                    parts.add(Actors.clean(strings.ui("entityTip.floodedTile")));
+                    state.add(Actors.clean(strings.ui("entityTip.floodedTile")));
                     break;
                 case onFire:
-                    parts.add(Actors.clean(strings.ui("entityTip.onFireTile")));
+                    state.add(Actors.clean(strings.ui("entityTip.onFireTile")));
                     break;
                 case desolate:
-                    parts.add(Actors.clean(strings.ui("entityTip.desolateTile")));
+                    state.add(Actors.clean(strings.ui("entityTip.desolateTile")));
                     break;
                 default:
             }
+            List<String> sites = new ArrayList<String>();
             if (!scouted(tile)) {
-                parts.add(Loc.get("ui", "overland.unscouted"));
+                state.add(Loc.get("ui", "overland.unscouted"));
             } else {
-                sites(d, tile, parts);
+                sites(d, tile, sites);
             }
+            put(out, Parts.LAND_STATE, state);
+            put(out, Parts.SITES, sites);
+            List<String> foes = new ArrayList<String>();
             Array<Threat> threats = tile.filterContents(Threat.class);
             for (int i = 0; i < threats.size; i++) {
                 if (threats.get(i).inhabitingSite == null || !scouted(tile)) {
-                    parts.add(Units.name(d, threats.get(i).entity()));
+                    foes.add(Units.name(d, threats.get(i).entity()));
                 }
             }
             if (Status.of(tile).hasAnyAspect("infestedTile")) {
-                parts.add(Loc.get("ui", "overland.infested"));
+                foes.add(Loc.get("ui", "overland.infested"));
             }
-            incursions(d, tile, parts);
+            put(out, Parts.THREATS, foes);
+            List<String> armies = new ArrayList<String>();
+            incursions(d, tile, armies);
+            put(out, Parts.INCURSION, armies);
             AspectInstance defense = Status.of(tile).getAspectInstance("overlandPreparedDefense");
             if (defense != null && defense.value > 0) {
-                parts.add(Loc.get("ui", "overland.defense", "n", (int) defense.value));
+                put(out, Parts.DEFENSE, Loc.get("ui", "overland.defense", "n", (int) defense.value));
             }
+            List<String> here = new ArrayList<String>();
             Array<Hero> heroes = tile.filterContents(Hero.class);
             for (int i = 0; i < heroes.size; i++) {
-                parts.add(Actors.clean(strings.shortName(d.entities, heroes.get(i).entity())));
+                here.add(Actors.clean(strings.shortName(d.entities, heroes.get(i).entity())));
             }
+            put(out, Parts.HEROES, here);
         }
-        actions(d, Status.any(e), parts);
-        while (parts.remove(null)) {
+        List<String> work = new ArrayList<String>();
+        actions(d, Status.any(e), work);
+        put(out, Parts.WORK, work);
+        return out;
+    }
+
+    private static void put(Map<String, String> out, String part, String text) {
+        if (text != null && !text.isEmpty()) {
+            out.put(part, text);
+        }
+    }
+
+    private static void put(Map<String, String> out, String part, List<String> texts) {
+        while (texts.remove(null)) {
             continue;
         }
-        return Actors.join(parts);
+        if (!texts.isEmpty()) {
+            out.put(part, Actors.join(texts));
+        }
     }
 
     // ---- incursions: armies on the march, their route drawn on the game's map ----
@@ -467,19 +495,21 @@ public final class Lands {
         }
     }
 
-    /** The game's tooltip for it, then the lands around it and its part of the region, a line each. */
-    public static List<String> details(LegacyViewDependencies d, EID id) {
+    /** The game's tooltip for it, then the lands around it and its part of the region, by {@link Parts}. */
+    public static Map<String, List<String>> sections(LegacyViewDependencies d, EID id) {
         Entity e = d.entities.entity(id);
         if (e == null) {
-            return new ArrayList<String>();
+            return new HashMap<String, List<String>>();
         }
-        List<String> out = new ArrayList<String>(Units.tooltip(d, e, EntityTooltip.Mode.overland));
-        routes(d, id, out);
-        out.addAll(neighbours(d, id));
-        out.add(part(d, id));
-        while (out.remove(null)) {
-            continue;
-        }
+        Map<String, List<String>> out = Units.sections(d, e, EntityTooltip.Mode.overland);
+        List<String> routes = new ArrayList<String>();
+        routes(d, id, routes);
+        out.put(Parts.ROUTES, routes);
+        out.put(Parts.NEIGHBOURS, neighbours(d, id));
+        String part = part(d, id);
+        out.put(Parts.REGION, part == null ? new ArrayList<String>() : java.util.Arrays.asList(part));
+        String exits = exits(d, id);
+        out.put(Parts.EXITS, exits == null ? new ArrayList<String>() : java.util.Arrays.asList(exits));
         return out;
     }
 
@@ -524,39 +554,39 @@ public final class Lands {
         return (int) Math.ceil(remaining / (best + labor.helperContributionSpeed * (sum - best)));
     }
 
-    /** A hero on the map: name, class, vitals, what they are about, where. */
-    public static String hero(LegacyViewDependencies d, Entity hero) {
-        Status status = Status.of(hero);
-        List<String> parts = new ArrayList<String>();
-        parts.add(Units.name(d, hero));
-        parts.add(Actors.clean(d.gameStrings.occupation(status, false, 0)));
-        parts.addAll(Units.vitals(d, status));
+    /** A hero on the map: name, class, vitals, what they are about, where; worded as readout id has it. */
+    public static Map<String, String> hero(LegacyViewDependencies d, Entity hero, String id) {
+        Map<String, String> out = who(d, hero, id);
         Job job = job(d, hero);
         if (job != null) {
             String task = Actors.clean(d.gameStrings.getJobCurrentTask(d.entities, job.effect, job.choices));
-            parts.add(task != null ? task : Actors.clean(d.gameStrings.abilityName(job.effect)));
+            put(out, Parts.TASK, task != null ? task : Actors.clean(d.gameStrings.abilityName(job.effect)));
             int days = daysLeft(d, job);
             if (days > 0) {
-                parts.add(Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days));
+                put(out, Parts.DAYS_LEFT, Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days));
             }
         } else {
             // As the game's own card has it: a party's orders, else idle.
             Party party = Party.findPartyForMember(d.entities, hero.id);
-            parts.add(party != null && party.orders.size > 0
+            put(out, Parts.TASK, party != null && party.orders.size > 0
                     ? Actors.clean(d.gameStrings.orderSummary(d.entities, party.orders.getItemAt(0)))
                     : Actors.clean(d.gameStrings.ui("currentActivity.idleHero")));
         }
         OverlandTile at = OverlandTile.best(d.entities, hero);
         if (at != null) {
-            parts.add(Units.name(d, at.entity()));
+            put(out, Parts.PLACE, Units.name(d, at.entity()));
         }
-        String other = Company.commander(d, hero);
-        if (other != null) {
-            parts.add(Loc.get("ui", "unit.player", "who", other));
-        }
-        while (parts.remove(null)) {
-            continue;
-        }
-        return Actors.join(parts);
+        Units.player(d, hero, out);
+        return out;
+    }
+
+    /** Name, class and vitals alone, as the Omenroad's page has its heroes. */
+    public static Map<String, String> who(LegacyViewDependencies d, Entity hero, String id) {
+        Map<String, String> out = new java.util.LinkedHashMap<String, String>();
+        Status status = Status.of(hero);
+        put(out, Parts.LABEL, Units.name(d, hero));
+        put(out, Parts.OCCUPATION, Actors.clean(d.gameStrings.occupation(status, false, 0)));
+        Units.vitals(d, status, id, out);
+        return out;
     }
 }

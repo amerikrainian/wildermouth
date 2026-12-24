@@ -64,6 +64,11 @@ public final class SoundSettings {
         return volumes.get(cue);
     }
 
+    /** Whether a tile's sound is played at all. */
+    public boolean plays(Cue cue) {
+        return enabled.get() && volume(cue).get() > 0;
+    }
+
     /** The sound a volume is of, or null. */
     public Cue cue(Setting volume) {
         for (Map.Entry<Cue, VolumeSetting> e : volumes.entrySet()) {

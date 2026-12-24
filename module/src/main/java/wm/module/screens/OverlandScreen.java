@@ -2,6 +2,7 @@ package wm.module.screens;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -44,8 +45,11 @@ import wm.core.nav.NavAction;
 import wm.core.nav.PointCycle;
 import wm.core.nav.QuickLists;
 import wm.core.nav.Scanner;
+import wm.core.settings.Announcements;
 import wm.module.Game;
 import wm.module.Lists;
+import wm.module.settings.ModSettings;
+import wm.module.settings.Parts;
 import wm.module.world.Lands;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
@@ -346,25 +350,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             final EID to = border ? way.border : way.to;
             NodeVtable vt = new NodeVtable();
             vt.controlType = ControlTypes.TEXT;
-            vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
-                @Override
-                public String get() {
-                    List<String> parts = new ArrayList<String>();
-                    // Two rivers may share a name: the land beyond tells them apart.
-                    parts.add(border ? Units.name(d, d.entities.entity(way.to)) : way.crossing());
-                    parts.add(Lands.line(d, to));
-                    while (parts.remove(null)) {
-                        continue;
-                    }
-                    return Actors.join(parts);
-                }
-            }, AnnouncementKinds.LABEL), terrain(d, to));
-            vt.details = new Supplier<List<String>>() {
-                @Override
-                public List<String> get() {
-                    return Lands.details(d, to);
-                }
-            };
+            land(vt, d, to, border ? Units.name(d, d.entities.entity(way.to)) : way.crossing(), false);
             vt.onActivate = new Runnable() {
                 @Override
                 public void run() {
@@ -409,13 +395,40 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
         return aimed;
     }
 
-    private static NodeAnnouncement terrain(final LegacyViewDependencies d, final EID id) {
-        return NodeAnnouncement.kinded(new Supplier<String>() {
+    private static final String LAND = Announcements.MAP + "." + Parts.LAND;
+    // Said again whenever one changes; not the days, which count down as time runs.
+    private static final List<String> LIVE = Arrays.asList(Parts.LABEL, Parts.GOALS, Parts.LAND_STATE, Parts.SITES,
+            Parts.THREATS, Parts.INCURSION, Parts.DEFENSE, Parts.HEROES, Parts.WORK);
+
+    // crossing: said ahead of the name, where several lands lie one way: what is between, or for a border the
+    // land beyond, since two rivers may share a name.
+    private void land(NodeVtable vt, final LegacyViewDependencies d, final EID id, final String crossing,
+            final boolean onMap) {
+        FactNodes.give(vt, LAND, new FactNodes.Facts() {
             @Override
-            public String get() {
-                return Lands.terrain(d, id);
+            public Map<String, String> of(String readout) {
+                Map<String, String> facts = Lands.facts(d, id);
+                facts.put(Parts.CROSSING, crossing);
+                facts.put(Parts.TERRAIN, Lands.terrain(d, id));
+                if (onMap) {
+                    facts.put(Parts.ARRIVAL, Lands.arrival(d, id));
+                    facts.put(Parts.WAY, id.equals(cameTo) ? Lands.whereabouts(d, cameFrom, id) : null);
+                    // A line of its own in the control buffer.
+                    facts.put(Parts.EXITS, LAND.equals(readout) ? Lands.exits(d, id) : null);
+                }
+                return facts;
             }
-        }, AnnouncementKinds.VALUE);
+        }, onMap ? LIVE : null, Parts.LAND);
+        vt.sections = new Supplier<Map<String, List<String>>>() {
+            @Override
+            public Map<String, List<String>> get() {
+                Map<String, List<String>> sections = Lands.sections(d, id);
+                if (!onMap) {
+                    sections.remove(Parts.EXITS);
+                }
+                return sections;
+            }
+        };
     }
 
     private NodeVtable land(final LegacyViewDependencies d, final EID id) {
@@ -428,39 +441,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 return id.equals(here);
             }
         };
-        NodeAnnouncement line = NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Lands.line(d, id);
-            }
-        }, AnnouncementKinds.LABEL);
-        line.live = true;
-        NodeAnnouncement whereabouts = NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return id.equals(cameTo) ? Lands.whereabouts(d, cameFrom, id) : null;
-            }
-        }, AnnouncementKinds.VALUE);
-        // Apart from the line, which is read again whenever it changes: the days count down as time runs.
-        NodeAnnouncement arrival = NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Lands.arrival(d, id);
-            }
-        }, AnnouncementKinds.VALUE);
-        vt.announcements = Arrays.asList(line, arrival, whereabouts, terrain(d, id),
-                NodeAnnouncement.kinded(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Lands.exits(d, id);
-            }
-        }, AnnouncementKinds.TOOLTIP));
-        vt.details = new Supplier<List<String>>() {
-            @Override
-            public List<String> get() {
-                return Lands.details(d, id);
-            }
-        };
+        land(vt, d, id, null, true);
         vt.onArrow = new NodeVtable.Arrow() {
             @Override
             public void arrow(GraphDir dir) {
@@ -571,12 +552,14 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             @Override
             protected String afar(EID here, EID to) {
                 LegacyViewDependencies d = campaign();
-                List<String> parts = new ArrayList<String>(Arrays.asList(Lands.line(d, to), Lands.arrival(d, to),
-                        Lands.whereabouts(d, here, to)));
-                while (parts.remove(null)) {
-                    continue;
-                }
-                return Actors.join(parts);
+                Announcements settings = ModSettings.get().announcements;
+                Map<String, String> land = Lands.facts(d, to);
+                land.put(Parts.ARRIVAL, Lands.arrival(d, to));
+                Map<String, String> parts = new HashMap<String, String>();
+                parts.put(Parts.WHAT, settings.compose(LAND, land));
+                parts.put(Parts.WAY, Lands.whereabouts(d, here, to));
+                String said = settings.compose(Parts.AFAR, parts);
+                return said != null ? said : Units.name(d, d.entities.entity(to));
             }
 
             @Override
@@ -615,16 +598,16 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             NodeVtable vt = new NodeVtable();
             vt.controlType = ControlTypes.TEXT;
             vt.subject = hero;
-            vt.announcements = Arrays.asList(NodeAnnouncement.kinded(new Supplier<String>() {
+            FactNodes.give(vt, Announcements.MAP + "." + Parts.MAP_HERO, new FactNodes.Facts() {
                 @Override
-                public String get() {
-                    return Lands.hero(d, hero);
+                public Map<String, String> of(String readout) {
+                    return Lands.hero(d, hero, readout);
                 }
-            }, AnnouncementKinds.LABEL));
-            vt.details = new Supplier<List<String>>() {
+            }, null, Parts.MAP_HERO);
+            vt.sections = new Supplier<Map<String, List<String>>>() {
                 @Override
-                public List<String> get() {
-                    return Units.tooltip(d, hero,
+                public Map<String, List<String>> get() {
+                    return Units.sections(d, hero,
                             com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.overland);
                 }
             };

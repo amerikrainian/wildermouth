@@ -95,8 +95,29 @@ public final class Settings {
         return null;
     }
 
+    private int held;
+    private boolean due;
+
+    /** Do several changes as one, written once at the end. */
+    void together(Runnable changes) {
+        held++;
+        try {
+            changes.run();
+        } finally {
+            held--;
+            if (held == 0 && due) {
+                due = false;
+                changed(root);
+            }
+        }
+    }
+
     void changed(Setting s) {
         if (writer == null) {
+            return;
+        }
+        if (held > 0) {
+            due = true;
             return;
         }
         writer.accept(snapshot());

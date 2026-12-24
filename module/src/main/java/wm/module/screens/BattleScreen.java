@@ -36,10 +36,13 @@ import wm.core.nav.GraphNavigator;
 import wm.core.nav.PointCycle;
 import wm.core.nav.QuickLists;
 import wm.core.nav.Scanner;
+import wm.core.settings.Announcements;
 import wm.module.Game;
 import wm.module.Lists;
 import wm.module.sound.BoardSounds;
+import wm.module.settings.Parts;
 import wm.module.world.Board;
+import wm.module.world.Tiles;
 import wm.module.world.Units;
 import wm.module.world.VirtualPad;
 
@@ -205,37 +208,45 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
                 return tx == x && ty == y;
             }
         };
-        NodeAnnouncement foresight = new NodeAnnouncement(new Supplier<String>() {
+        final String kind = Tiles.kind(Board.of(d), tx, ty);
+        final String readout = Tiles.readout(kind);
+        final Announcements settings = wm.module.settings.ModSettings.get().announcements;
+        vt.readout = readout;
+        vt.announcements = new ArrayList<NodeAnnouncement>();
+        for (final String part : settings.parts(readout)) {
+            boolean foresight = Parts.FORECAST.equals(part);
+            NodeAnnouncement said = new NodeAnnouncement(new Supplier<String>() {
+                @Override
+                public String get() {
+                    return fact(d, tx, ty, readout, part);
+                }
+            }, !Parts.AIM.equals(part) && !Parts.COORDS.equals(part), part);
+            // Live: a hero arriving or a foe falling is said where the cursor stands, whole. The forecast is
+            // worked out over the frames after the cursor arrives.
+            said.liveGroup = said.live && !foresight ? "tile" : null;
+            vt.announcements.add(said);
+        }
+        vt.announcements.add(new NodeAnnouncement(new Supplier<String>() {
             @Override
             public String get() {
-                // Worked out over the frames after the cursor arrives, for the tile it is on.
-                return tx == pad.x() && ty == pad.y() && !staleForecast(d) ? Board.prediction(d, Board.of(d).subject(tx, ty)) : null;
+                return Tiles.unheard(d, tx, ty, fact(d, tx, ty, readout, Parts.FORECAST));
             }
-        }, true, null);
-        // Live: a hero arriving or a foe falling is said where the cursor stands.
-        NodeAnnouncement contents = new NodeAnnouncement(new Supplier<String>() {
+        }));
+        vt.buffer = kind;
+        vt.head = new Supplier<java.util.Map<String, String>>() {
             @Override
-            public String get() {
-                return Board.of(d).contents(tx, ty);
+            public java.util.Map<String, String> get() {
+                String page = Announcements.BUFFERS + "." + kind;
+                java.util.Map<String, String> head = new java.util.HashMap<String, String>(Tiles.facts(d, tx, ty, page));
+                head.put(Parts.FORECAST, fact(d, tx, ty, page, Parts.FORECAST));
+                head.remove(Parts.COVER); // the tooltip's own words for it are among the sections
+                return head;
             }
-        }, true, null);
-        NodeAnnouncement aim = new NodeAnnouncement(new Supplier<String>() {
+        };
+        vt.sections = new Supplier<java.util.Map<String, List<String>>>() {
             @Override
-            public String get() {
-                return Board.of(d).aim(tx, ty);
-            }
-        });
-        NodeAnnouncement where = new NodeAnnouncement(new Supplier<String>() {
-            @Override
-            public String get() {
-                return Board.of(d).coords(tx, ty);
-            }
-        });
-        vt.announcements = Arrays.asList(contents, aim, foresight, where);
-        vt.details = new Supplier<List<String>>() {
-            @Override
-            public List<String> get() {
-                return Board.of(d).details(tx, ty);
+            public java.util.Map<String, List<String>> get() {
+                return Tiles.sections(d, tx, ty);
             }
         };
         vt.onFocus = new Runnable() {
@@ -268,6 +279,16 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
             }
         };
         return vt;
+    }
+
+    // The forecast is for the tile the cursor is on alone.
+    private String fact(LegacyViewDependencies d, int tx, int ty, String id, String part) {
+        if (!Parts.FORECAST.equals(part)) {
+            return Tiles.facts(d, tx, ty, id).get(part);
+        }
+        return tx != pad.x() || ty != pad.y() || staleForecast(d) ? null
+                : Board.prediction(d, Board.of(d).subject(tx, ty), Parts.CHANCE.equals(
+                        wm.module.settings.ModSettings.get().announcements.chosen(id, part)));
     }
 
     private static void sheet(LegacyViewDependencies d, Entity unit) {
@@ -342,7 +363,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
             @Override
             protected String afar(Board.Spot here, Board.Spot to) {
-                return Board.of(mission()).fromAfar(here, to);
+                return Tiles.fromAfar(mission(), here, to);
             }
 
             @Override
@@ -417,7 +438,7 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
 
     /** S: what stands beside the cursor's tile. */
     public void around() {
-        String said = Board.of(mission()).around(x, y);
+        String said = Tiles.around(mission(), x, y);
         if (said != null) {
             nav.say(said);
         }
@@ -434,13 +455,13 @@ public final class BattleScreen extends AccessScreen implements PointsScreen {
     public void skip(GraphDir dir) {
         int[] by = AROUND[Arrays.asList(DIRS).indexOf(dir)];
         Board board = Board.of(mission());
-        String same = board.reading(x, y);
+        String same = Tiles.reading(mission(), x, y);
         int tx = x;
         int ty = y;
         while (board.contains(tx + by[0], ty + by[1])) {
             tx += by[0];
             ty += by[1];
-            if (!same.equals(board.reading(tx, ty))) {
+            if (!same.equals(Tiles.reading(mission(), tx, ty))) {
                 break;
             }
         }

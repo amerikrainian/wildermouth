@@ -2,6 +2,7 @@ package wm.core.nav;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -289,13 +290,57 @@ public final class GraphNavigator {
     // on a new identity (the focus announcement already spoke the state).
     private ControlId liveKey;
     private final List<String> liveValues = new ArrayList<String>();
+    private final Map<String, String> liveGroups = new HashMap<String, String>();
+
+    // What a node is may change under the focus, and its parts with it: a hero comes to a bare tile. Groups
+    // are followed by name, so that is one line of news.
+    private void watchGroups(GraphNode node, List<NodeAnnouncement> anns, boolean landed) {
+        Map<String, List<NodeAnnouncement>> groups = new LinkedHashMap<String, List<NodeAnnouncement>>();
+        for (NodeAnnouncement a : anns) {
+            if (a != null && a.live && a.liveGroup != null) {
+                List<NodeAnnouncement> group = groups.get(a.liveGroup);
+                if (group == null) {
+                    group = new ArrayList<NodeAnnouncement>();
+                    groups.put(a.liveGroup, group);
+                }
+                group.add(a);
+            }
+        }
+        if (landed) {
+            liveGroups.clear();
+        }
+        for (Map.Entry<String, List<NodeAnnouncement>> group : groups.entrySet()) {
+            String now;
+            try {
+                now = GraphAnnouncer.joined(node, group.getValue());
+            } catch (Throwable t) {
+                WmLog.error("live parts threw", t);
+                continue;
+            }
+            String old = liveGroups.put(group.getKey(), now);
+            if (!landed && now != null && !now.equals(old)) {
+                speak(now, false);
+            }
+        }
+    }
 
     private void watchLive(GraphNode node) {
         List<NodeAnnouncement> anns = GraphAnnouncer.effectiveAnnouncements(node);
+        boolean landed = liveKey == null || !liveKey.equals(node.id);
+        watchGroups(node, anns, landed);
+        for (int i = anns.size() - 1; i >= 0; i--) {
+            if (anns.get(i) != null && anns.get(i).liveGroup != null) {
+                anns.remove(i);
+            }
+        }
         if (anns.isEmpty()) {
+            if (landed) {
+                liveKey = node.id;
+                liveValues.clear();
+            }
             return;
         }
-        boolean baseline = liveKey == null || !liveKey.equals(node.id) || liveValues.size() != anns.size();
+        boolean baseline = landed || liveValues.size() != anns.size();
         if (baseline) {
             liveKey = node.id;
             liveValues.clear();

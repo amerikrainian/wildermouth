@@ -111,6 +111,13 @@ final class SoundPlayer {
         return group != null;
     }
 
+    /** Whether the game has sound, and its master and effects sliders are up. */
+    static boolean audible() {
+        AudioManager audio = audio();
+        return audio != null && Boolean.TRUE.equals(Game.<Boolean>field(audio, AudioManager.class, "fmodAvailable"))
+                && gameVolume() > 0;
+    }
+
     private static AudioManager audio() {
         LegacyViewDependencies d = Game.root();
         return d == null ? null : d.audioManager;

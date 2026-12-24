@@ -68,6 +68,21 @@ final class WmKeys {
                     }
                 }));
 
+        keys.register(InputAction.of("configure", "help.configure")
+                .bind(KeyChord.of(43).ctrl().shift()).group(general)
+                .when(new java.util.function.BooleanSupplier() {
+                    @Override
+                    public boolean getAsBoolean() {
+                        return nav.focusedNode() != null;
+                    }
+                })
+                .handle(new IntConsumer() {
+                    @Override
+                    public void accept(int digit) {
+                        menu.configure(nav.focusedNode());
+                    }
+                }));
+
         keys.register(InputAction.of("help", "help.title")
                 .bind(KeyChord.of(131)).exact().group(general)
                 .overOverlay().unlisted()

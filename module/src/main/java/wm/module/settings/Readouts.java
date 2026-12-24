@@ -30,6 +30,7 @@ final class Readouts {
         }
         a.readout(Announcements.READOUTS, GraphBuilder.CONTAINER_READOUT,
                 Arrays.asList(AnnouncementKinds.LABEL, AnnouncementKinds.ROLE));
+        Parts.declare(a);
         wm.module.screens.EventParts.declare(a);
     }
 }

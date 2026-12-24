@@ -122,7 +122,7 @@ public final class Company {
     private void told(HostInfo host, String key) {
         if (!key.equals(status)) {
             status = key;
-            events.say(EventParts.NOTICE, Actors.join(java.util.Arrays.asList(host.name, Actors.clean(Game.ui(key)))),
+            events.say(EventParts.PLAYERS, Actors.join(java.util.Arrays.asList(host.name, Actors.clean(Game.ui(key)))),
                     false);
         }
     }
@@ -134,7 +134,7 @@ public final class Company {
     private void choices() {
         Object now = Choices.decided();
         if (now != null && now != decided) {
-            events.say(EventParts.NOTICE, Loc.get("ui", "player.chosen", "what", Choices.made(now)), false);
+            events.say(EventParts.PLAYERS, Loc.get("ui", "player.chosen", "what", Choices.made(now)), false);
         }
         decided = now;
     }
@@ -162,7 +162,7 @@ public final class Company {
             games = now;
             still = 0;
         } else if (++still == COMPLETE) {
-            events.say(EventParts.NOTICE, now == 0 ? Actors.clean(Game.ui("newHost.noLobbiesFound"))
+            events.say(EventParts.PLAYERS, now == 0 ? Actors.clean(Game.ui("newHost.noLobbiesFound"))
                     : now == 1 ? Loc.get("ui", "lobby.one") : Loc.get("ui", "lobby.many", "n", now), false);
         }
     }
@@ -189,12 +189,12 @@ public final class Company {
         if (here != null && Game.content() instanceof RootMenuScreen) {
             for (Map.Entry<EID, String> one : now.entrySet()) {
                 if (!here.containsKey(one.getKey())) {
-                    events.say(EventParts.NOTICE, Loc.get("ui", "player.joined", "who", one.getValue()), false);
+                    events.say(EventParts.PLAYERS, Loc.get("ui", "player.joined", "who", one.getValue()), false);
                 }
             }
             for (Map.Entry<EID, String> one : here.entrySet()) {
                 if (!now.containsKey(one.getKey())) {
-                    events.say(EventParts.NOTICE, Loc.get("ui", "player.left", "who", one.getValue()), false);
+                    events.say(EventParts.PLAYERS, Loc.get("ui", "player.left", "who", one.getValue()), false);
                 }
             }
         }
@@ -221,7 +221,7 @@ public final class Company {
         }
         if (line == null) {
             if (waiting != null && reading) {
-                events.say(EventParts.NOTICE, Loc.get("ui", "player.all_ready"), false);
+                events.say(EventParts.PLAYERS, Loc.get("ui", "player.all_ready"), false);
             }
             waiting = null;
             seen = null;
@@ -247,7 +247,7 @@ public final class Company {
         if (looks >= LASTING && !now.equals(waiting)) {
             waiting = now;
             reading = stories;
-            events.say(EventParts.NOTICE, now.isEmpty() ? null : now, false);
+            events.say(EventParts.PLAYERS, now.isEmpty() ? null : now, false);
         }
     }
 
@@ -342,7 +342,7 @@ public final class Company {
                 if (!line.getValue().isEmpty() && !line.getValue().equals(was) && !landed) {
                     // A calamity stands over the box that cancels it.
                     boolean box = page instanceof CalamitiesPopup && was != null && over != null;
-                    events.say(EventParts.NOTICE, box ? Actors.join(java.util.Arrays.asList(over, line.getValue()))
+                    events.say(EventParts.PLAYERS, box ? Actors.join(java.util.Arrays.asList(over, line.getValue()))
                             : line.getValue(), false);
                 }
                 over = line.getValue();
@@ -373,7 +373,7 @@ public final class Company {
             for (int i = 0; gear != null && i < gear.equipped.size; i++) {
                 Entity item = d.entities.entity(gear.equipped.get(i));
                 if (item != null && worn.add(item.id) && !first && nav.sinceActivated() > OWN_NANOS) {
-                    events.say(EventParts.NOTICE, Loc.get("ui", "event.gained", "who",
+                    events.say(EventParts.PLAYERS, Loc.get("ui", "event.gained", "who",
                             Units.name(d, hero.getParentEntity()), "what", Units.name(d, item)), false);
                 }
             }
@@ -399,11 +399,11 @@ public final class Company {
                 theirs = nav.sinceActivated() > OWN_NANOS;
             }
             if (running == PASSING && theirs) {
-                events.say(EventParts.NOTICE, Loc.get("ui", "player.time_starts"), false);
+                events.say(EventParts.PLAYERS, Loc.get("ui", "player.time_starts"), false);
             }
         } else {
             if (running >= PASSING && theirs) {
-                events.say(EventParts.NOTICE, Loc.get("ui", "player.time_stops", "when", OverlandScreen.date()), false);
+                events.say(EventParts.PLAYERS, Loc.get("ui", "player.time_stops", "when", OverlandScreen.date()), false);
             }
             running = 0;
         }

@@ -52,9 +52,16 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
     private static final Map<String, String> EVENTS = new HashMap<String, String>();
 
     static {
-        EVENTS.put("damageDealt", EventParts.COMBAT);
-        EVENTS.put("unitRevealed", EventParts.COMBAT);
+        EVENTS.put("damageDealt", EventParts.DAMAGE);
+        EVENTS.put("unitRevealed", EventParts.REVEAL);
+        EVENTS.put("aspectChanged", EventParts.EFFECT);
+        EVENTS.put("relationship", EventParts.NEWS);
         EVENTS.put("myTurn", EventParts.TURN);
+        EVENTS.put("eventAdded", EventParts.NEWS);
+        EVENTS.put("timeStopped", EventParts.NEWS);
+        EVENTS.put("playerJoined", EventParts.PLAYERS);
+        EVENTS.put("playerLeft", EventParts.PLAYERS);
+        EVENTS.put("participantConnected", EventParts.PLAYERS);
     }
 
     private final EventLog events;
@@ -97,7 +104,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         }
         for (Objective goal : Objective.all(d.entities)) {
             if (goal.type == type && goal.visible && goals.add(goal.id())) {
-                events.say(EventParts.NOTICE, Loc.get("ui", "event.goal", "goal",
+                events.say(EventParts.GOAL, Loc.get("ui", "event.goal", "goal",
                         Actors.clean(d.gameStrings.objectiveName(d.entities, goal))), false);
             }
         }
@@ -115,6 +122,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         int y;
         int frames;
         String name;
+        String side;
         boolean lost; // its going was said, or there is nothing to say: it fell
     }
 
@@ -148,6 +156,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 s.saidX = at.x;
                 s.saidY = at.y;
                 s.name = Units.name(d, foe);
+                s.side = Units.side(d, foe);
                 stands.put(foe.id, s);
             }
             boolean hidden = foe.contains(LastKnown.class);
@@ -185,15 +194,15 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             String way = Board.way(s.saidX, s.saidY, s.x, s.y);
             s.saidX = s.x;
             s.saidY = s.y;
-            events.say(EventParts.COMBAT, Loc.get("ui", "event.moved", "who", s.name, "way", way, "where",
-                    board.coords(s.shown.x, s.shown.y)), false);
+            events.say(EventParts.MOVE, s.side,
+                    EventParts.moved(s.name, way, board.coords(s.shown.x, s.shown.y)), false);
         }
     }
 
     private void lost(Stand s, Board board) {
         s.lost = true;
         moved(s, board); // where it was last, if that is news
-        events.say(EventParts.COMBAT, Loc.get("ui", "event.lost", "who", s.name), false);
+        events.say(EventParts.LOST, Loc.get("ui", "event.lost", "who", s.name), false);
     }
 
     // ---- what the game floats over the page: tips, warnings, refusals, achievements ----
@@ -273,7 +282,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         String text = Actors.clean(line.message);
         if ("chatMessage".equals(line.category)) {
             Object from = line.parameters == null || line.parameters.length == 0 ? null : line.parameters[0].userData;
-            events.say(EventParts.NOTICE, from instanceof PlayerModel && text != null
+            events.say(EventParts.CHAT, from instanceof PlayerModel && text != null
                     ? Loc.get("ui", "comic.says", "who", ((PlayerModel) from).name, "text", text) : text, false);
             return;
         }
@@ -287,13 +296,51 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             text = null; // something the game has no name for; or told with how much of it there is, by the watch
         }
         if (text != null && opensItself(line)) {
-            events.keep(EventParts.COMBAT, text); // its dialog says its title
+            events.keep(EventParts.NEWS, text); // its dialog says its title
         } else if (text != null) {
-            String event = EVENTS.get(line.category);
-            events.say(event != null ? event : "error".equals(line.category) ? EventParts.NOTICE : EventParts.COMBAT,
-                    text, false);
+            Happening told = happening(line, text);
+            events.say(told.event, told.side, text, false);
         }
         results(line);
+    }
+
+    // Which event a line of the game's log is, and whose, by what it refers to.
+    private Happening happening(PlayerFacingEventLog.Entry line, String text) {
+        LegacyViewDependencies d = BattleScreen.mission();
+        String event = EVENTS.get(line.category);
+        EID of = null;
+        for (int i = 0; line.parameters != null && i < line.parameters.length; i++) {
+            Object about = line.parameters[i].userData;
+            Role role = line.parameters[i].role;
+            if (about instanceof StateChange.StatusChange) {
+                of = ((StateChange.StatusChange) about).entityId;
+            } else if (about instanceof StateChange.AspectChanged) {
+                of = ((StateChange.AspectChanged) about).entityId;
+                event = "dead".equals(((StateChange.AspectChanged) about).aspectId) ? EventParts.DEATH : EventParts.EFFECT;
+            } else if (about instanceof EID && of == null) {
+                of = (EID) about;
+                event = event != null ? event : role == Role.defender ? EventParts.DEFENSE : EventParts.ABILITY;
+            }
+        }
+        if (event == null && "abilityUse".equals(line.category)) {
+            event = EventParts.DAMAGE; // the one line of an action that refers to nothing
+            of = hurt(d, text);
+        }
+        return new Happening(event != null ? event : EventParts.NOTICE,
+                d == null || of == null ? null : Units.side(d, d.entities.entity(of)), text);
+    }
+
+    // Whose "Koligan takes 3 damage." it is: whoever the game would say it of.
+    private EID hurt(LegacyViewDependencies d, String text) {
+        for (ActionOutcomeSummary.EntityPrediction p : d == null || used == null
+                ? new ArrayList<ActionOutcomeSummary.EntityPrediction>() : used.entitySummaries.values()) {
+            if (p.minDamage > 0 && text.equals(Actors.clean(d.gameStrings.presentation(d.entities,
+                    com.worldwalkergames.legacy.game.action.RoleMap.with(Role.target, p.entityId),
+                    "console.entityTakesDamageSimple", Integer.toString((int) p.minDamage))))) {
+                return p.entityId;
+            }
+        }
+        return null;
     }
 
     // "Koligan gained Poisoned.", where "Koligan Poisoned 3." is said for the same.
@@ -318,9 +365,9 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         }
     }
 
-    private void say(List<String> lines) {
-        for (String line : lines) {
-            events.say(EventParts.COMBAT, line, false);
+    private void say(List<Happening> lines) {
+        for (Happening line : lines) {
+            events.say(line.event, line.side, line.text, false);
         }
     }
 
@@ -340,9 +387,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
         if (used == null || !line.endLine || d == null) {
             return;
         }
-        for (String result : results(d, used)) {
-            events.say(EventParts.COMBAT, result, false);
-        }
+        say(results(d, used));
         say(watch.compare(d, used));
         used = null;
     }
@@ -352,8 +397,8 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
      * stopped, that cover took, or that wore armor down it only floats over
      * the one attacked: "Koligan took 1 shred."
      */
-    static List<String> results(LegacyViewDependencies d, ActionOutcomeSummary used) {
-        List<String> out = new ArrayList<String>();
+    static List<Happening> results(LegacyViewDependencies d, ActionOutcomeSummary used) {
+        List<Happening> out = new ArrayList<Happening>();
         Effect effect = d.dataContext.getAspectIndex().effect(used.effectId);
         boolean attack = effect != null && effect.verb == Effect.Verb.ATTACK;
         boolean coverHit = false;
@@ -371,7 +416,7 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
             boolean unhurt = attack && p.minDamage <= 0 && e.contains(Individual.class) && attacked(used, p)
                     && !defended(d, p);
             if (unhurt && p.minShred <= 0 && p.minWardingShred <= 0 && coverHit) {
-                out.add(Loc.get("ui", "event.cover", "who", who));
+                out.add(new Happening(EventParts.DEFENSE, Units.side(d, e), Loc.get("ui", "event.cover", "who", who)));
                 continue;
             }
             if (p.minShred > 0) {
@@ -384,7 +429,8 @@ public final class Narrator implements PlayerFacingEventLog.IHistoricalLogTarget
                 took.add(Loc.get("ui", "event.no_damage")); // else the attack would seem to have done nothing at all
             }
             if (!took.isEmpty()) {
-                out.add(Loc.get("ui", "event.took", "who", who, "what", Actors.join(took)));
+                out.add(new Happening(p.minShred > 0 || p.minWardingShred > 0 ? EventParts.DAMAGE : EventParts.DEFENSE,
+                        Units.side(d, e), Loc.get("ui", "event.took", "who", who, "what", Actors.join(took))));
             }
         }
         return out;

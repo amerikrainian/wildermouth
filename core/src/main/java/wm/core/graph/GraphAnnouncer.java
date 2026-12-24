@@ -36,6 +36,9 @@ public final class GraphAnnouncer {
 
         /** What follows part's text in readout before the next part: "," or "". */
         String suffix(String readout, String part);
+
+        /** Whether part runs on from the one before it, with nothing between. */
+        boolean joins(String part);
     }
 
     /** "n of m" wording, localized by the host. */
@@ -159,9 +162,25 @@ public final class GraphAnnouncer {
      * expandable group's state, the sibling position), sorted by the
      * readout's order (unknown/kindless parts append in declaration order),
      * then filtered by the player's settings. This is the single list
-     * readouts, the live watch and the control buffer operate on.
+     * readouts and the live watch operate on.
      */
     public static List<NodeAnnouncement> effectiveAnnouncements(GraphNode node) {
+        List<NodeAnnouncement> result = announcements(node);
+        String readout = readoutOf(node);
+        PartPolicy policy = partPolicy;
+        if (policy != null) {
+            for (int i = result.size() - 1; i >= 0; i--) {
+                String kind = result.get(i).kind;
+                if (kind != null && !policy.enabled(readout, kind)) {
+                    result.remove(i);
+                }
+            }
+        }
+        return result;
+    }
+
+    /** The same with those the player silenced among them: what the control buffer has to review. */
+    public static List<NodeAnnouncement> announcements(GraphNode node) {
         List<NodeAnnouncement> result = new ArrayList<NodeAnnouncement>();
         NodeVtable vt = node != null ? node.vtable : null;
         if (vt == null) {
@@ -217,15 +236,6 @@ public final class GraphAnnouncer {
             result.clear();
             for (Integer idx : indices) {
                 result.add(unsorted.get(idx));
-            }
-        }
-
-        if (policy != null) {
-            for (int i = result.size() - 1; i >= 0; i--) {
-                String kind = result.get(i).kind;
-                if (kind != null && !policy.enabled(readout, kind)) {
-                    result.remove(i);
-                }
             }
         }
         return result;
@@ -287,17 +297,22 @@ public final class GraphAnnouncer {
      * text, its suffix (a comma unless the player turned it off), a space.
      */
     public static String leafText(GraphNode node) {
+        return joined(node, effectiveAnnouncements(node));
+    }
+
+    /** These parts of a node in a line, as its readout joins them; null for nothing to say. */
+    public static String joined(GraphNode node, List<NodeAnnouncement> parts) {
         PartPolicy policy = partPolicy;
         String readout = readoutOf(node);
         StringBuilder sb = new StringBuilder();
         String pending = null;
-        for (NodeAnnouncement a : effectiveAnnouncements(node)) {
+        for (NodeAnnouncement a : parts) {
             String t = a.text != null ? a.text.get() : null;
             if (t == null || t.isEmpty()) {
                 continue;
             }
             if (pending != null) {
-                sb.append(pending).append(' ');
+                sb.append(policy != null && a.kind != null && policy.joins(a.kind) ? "" : pending).append(' ');
             }
             sb.append(t);
             pending = policy != null && a.kind != null ? policy.suffix(readout, a.kind) : ",";

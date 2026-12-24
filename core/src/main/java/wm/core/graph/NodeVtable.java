@@ -56,6 +56,16 @@ public final class NodeVtable {
     public Supplier<List<String>> details;
 
     /**
+     * The control buffer's page of settings for this kind of thing, or null
+     * for all of its parts and {@link #details}. Its parts are the node's own
+     * by kind, or {@link #head}'s, joined in a line where they stand together,
+     * and {@link #sections}, a line for each of theirs.
+     */
+    public String buffer;
+    public Supplier<java.util.Map<String, String>> head;
+    public Supplier<java.util.Map<String, List<String>>> sections;
+
+    /**
      * Optional. Whether this is the selected member of its stop, for a control
      * that does not SAY so: where entering the stop lands, exactly as a
      * non-empty {@link AnnouncementKinds#SELECTED} part does for one that

@@ -117,7 +117,7 @@ public final class Board {
     }
 
     // "2x2": how wide and high a unit of several tiles is; null for one tile.
-    private String size(Entity unit) {
+    String size(Entity unit) {
         int[] box = box(unit, false);
         return box == null ? null
                 : Loc.get("ui", "board.size", "w", box[2] - box[0] + 1, "h", box[3] - box[1] + 1);
@@ -127,7 +127,7 @@ public final class Board {
      * "22 17 to 23 18": the corners of a unit of several tiles, or the tiles
      * one by one where some of it stands on ground nobody has explored.
      */
-    private String extent(Entity unit) {
+    String extent(Entity unit) {
         int[] box = box(unit, true);
         if (box == null) {
             return null;
@@ -183,80 +183,8 @@ public final class Board {
         return null;
     }
 
-    /** What is on the tile; null for bare floor. */
-    public String contents(int x, int y) {
-        if (!known(x, y)) {
-            String ground = Loc.get("ui", map.getTile(x, y) == null ? "board.nothing" : "board.unseen");
-            Entity shown = shownUnexplored(x, y);
-            List<String> far = new ArrayList<String>();
-            if (shown != null && Units.name(d, shown) != null) {
-                far.add(Units.name(d, shown));
-            }
-            far.add(ground);
-            stakes(far, x, y);
-            return Actors.join(far);
-        }
-        List<String> parts = new ArrayList<String>();
-        contents(parts, x, y);
-        stakes(parts, x, y);
-        if (!seen(x, y)) {
-            parts.add(Loc.get("ui", "board.out_of_sight"));
-        }
-        return parts.isEmpty() ? null : Actors.join(parts);
-    }
-
-    private void contents(List<String> parts, int x, int y) {
-        Entity unit = unit(x, y);
-        if (unit != null) {
-            parts.add(Units.line(d, unit, size(unit)));
-        }
-        Entity door = door(x, y);
-        if (door != null) {
-            parts.add(Loc.get("ui", Door.of(door).open ? "board.door_open" : "board.door_closed"));
-        }
-        Entity scenery = standing(x, y, StaticScenery.class);
-        if (scenery != null && door == null && named(scenery)) {
-            parts.add(Units.name(d, scenery));
-        }
-        Entity hazard = standing(x, y, Hazard.class);
-        if (hazard != null) {
-            parts.add(Units.name(d, hazard));
-        }
-        if (scenery != null && interfused(Status.any(scenery)) || hazard != null && interfused(Status.any(hazard))) {
-            parts.add(Loc.get("ui", "board.interfused"));
-        }
-        TerrainTile tile = map.getTile(x, y);
-        if (parts.isEmpty() && !tile.walkable()) {
-            switch (tile.type) {
-                case WALL:
-                case SCENERY_WALL:
-                case PIT_WALL:
-                    parts.add(Loc.get("ui", "board.wall"));
-                    break;
-                case FENCE:
-                case SCENERY_FENCE:
-                    parts.add(Loc.get("ui", "board.fence"));
-                    break;
-                case PIT:
-                    parts.add(Loc.get("ui", "board.pit"));
-                    break;
-                default:
-                    parts.add(Loc.get("ui", "board.blocked"));
-            }
-        }
-        for (GridMapBase.RegionEntry ground : ground(x, y)) {
-            String name = groundName(ground.region);
-            if (!parts.contains(name)) { // a fire is a hazard and burns the ground under it
-                parts.add(name);
-            }
-        }
-        while (parts.remove(null)) {
-            continue;
-        }
-    }
-
     /** What lies over the tile that the game explains on hover: corruption, acid, fire, fog. */
-    private List<GridMapBase.RegionEntry> ground(int x, int y) {
+    List<GridMapBase.RegionEntry> ground(int x, int y) {
         List<GridMapBase.RegionEntry> out = new ArrayList<GridMapBase.RegionEntry>();
         GridMapBase.GridEntry entry = map.tiles.get(x, y);
         if (entry != null) {
@@ -670,7 +598,7 @@ public final class Board {
      * What else the game draws on a tile, explored or not: ambushes, guarded
      * ground, traps, attacks about to land, auras. It gives these no words.
      */
-    private void zones(List<String> parts, int x, int y) {
+    void zones(List<String> parts, int x, int y) {
         GridMapBase.GridEntry entry = map.tiles.get(x, y);
         if (entry == null) {
             return;
@@ -819,45 +747,26 @@ public final class Board {
         return out;
     }
 
-    // What is at stake on a tile: a way out, the goal it serves, and how long a reward there lasts.
-    private void stakes(List<String> parts, int x, int y) {
-        if (escape(x, y)) {
-            parts.add(Loc.get("ui", "board.escape"));
-        }
-        zones(parts, x, y);
+    /** The goals' marks on a tile. */
+    List<Mark> marks(int x, int y) {
+        List<Mark> out = new ArrayList<Mark>();
         for (Mark mark : marks()) {
             if (mark.at == null ? mark.tile.x == x && mark.tile.y == y : mark.at.has(x, y)) {
-                String name = mark.at == null ? null : Units.name(d, mark.at.entity());
-                if (!known(x, y) && name != null && !parts.contains(name)) {
-                    parts.add(0, name);
-                }
-                String goal = mark.spawn ? Loc.get("ui", "mark.ENEMY_SPAWN")
-                        : Loc.get("ui", "event.goal", "goal", mark.goal);
-                if (!parts.contains(goal)) {
-                    parts.add(goal);
-                }
+                out.add(mark);
             }
         }
-        Entity reward = known(x, y) ? standing(x, y, Status.class) : shownUnexplored(x, y);
-        Status status = reward == null ? null : Status.any(reward);
-        if (status != null && status.hasAspect(REWARD_TIMER)) {
-            int left = (int) status.getAspectInstance(REWARD_TIMER).value;
-            parts.add(Loc.get("ui", left == 1 ? "board.turn_left" : "board.turns_left", "n", left));
-        }
+        return out;
     }
 
-    /** A tile told from another: what is there, then the way, "Rager, 5/8 Health, 2 east, 3 north". */
-    public String fromAfar(Spot here, Spot there) {
-        List<String> parts = new ArrayList<String>();
-        parts.add(contents(there.x, there.y));
-        way(parts, here, there);
-        if (here.equals(there)) {
-            parts.add(Loc.get("ui", "overland.here"));
+    /** How long a reward there lasts, or null. */
+    String turnsLeft(int x, int y) {
+        Entity reward = known(x, y) ? standing(x, y, Status.class) : shownUnexplored(x, y);
+        Status status = reward == null ? null : Status.any(reward);
+        if (status == null || !status.hasAspect(REWARD_TIMER)) {
+            return null;
         }
-        while (parts.remove(null)) {
-            continue;
-        }
-        return Actors.join(parts);
+        int left = (int) status.getAspectInstance(REWARD_TIMER).value;
+        return Loc.get("ui", left == 1 ? "board.turn_left" : "board.turns_left", "n", left);
     }
 
     /** "2 east, 3 north"; empty for the same tile. */
@@ -889,11 +798,6 @@ public final class Board {
         }
     }
 
-    /** What a tile reads, but for where it is: tiles with the same are skipped over together. */
-    public String reading(int x, int y) {
-        return contents(x, y) + "|" + aim(x, y);
-    }
-
     private static int distance(int[] at, int x, int y) {
         return (at[0] - x) * (at[0] - x) + (at[1] - y) * (at[1] - y);
     }
@@ -904,7 +808,7 @@ public final class Board {
      * then whatever else it touches. Null before, and where
      * nothing is aimed.
      */
-    public static String prediction(LegacyViewDependencies d, Entity aimedAt) {
+    public static String prediction(LegacyViewDependencies d, Entity aimedAt, boolean chanceOnly) {
         UISelectionState selection = UISelectionState.any(d.entities);
         PotentialAction action = selection == null ? null : selection.getHighestPriorityAction();
         ActionOutcomeSummary p = outcome(d);
@@ -916,6 +820,9 @@ public final class Board {
         float chance = Math.min(1f, p.successfulRuns / p.numberOfRuns);
         if (action.effect.verb == Effect.Verb.ATTACK || chance < 1f) {
             parts.add((int) Math.floor(chance * 100) + "%");
+        }
+        if (chanceOnly && !parts.isEmpty()) {
+            return parts.get(0);
         }
         int first = parts.size();
         for (ActionOutcomeSummary.EntityPrediction ep : p.entitySummaries.values()) {
@@ -956,82 +863,45 @@ public final class Board {
         return v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(Math.round(v * 10) / 10f);
     }
 
-    /** The map's own tooltip for what stands there, abilities and all, a line each, then for the ground itself; S says what is beside it. */
-    public List<String> details(int x, int y) {
+    /** What the ground over a tile does, a line each. */
+    List<String> groundExplained(int x, int y) {
         List<String> out = new ArrayList<String>();
-        Entity unit = known(x, y) ? unit(x, y) : null;
-        String extent = unit == null ? null : extent(unit);
-        if (extent != null) {
-            out.add(extent);
-        }
-        Entity e = subject(x, y);
-        if (e != null) {
-            out.addAll(Units.tooltip(d, e,
-                    com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.mission));
-        } else if (known(x, y)) {
-            String cover = terrainCover(map.getTile(x, y));
-            if (cover != null) {
-                out.add(cover);
-            }
-        }
-        if (known(x, y)) {
-            for (GridMapBase.RegionEntry ground : ground(x, y)) {
-                String does = Actors.clean(d.gameStrings.processTags(
-                        d.gameStrings.dynamic("regionTooltip." + ground.region.id + ".blurb"), d.entities,
-                        RoleMap.with(Role.self, ground.mapLocation.id())));
-                String line = does == null ? groundName(ground.region)
-                        : Loc.get("ui", "comic.says", "who", groundName(ground.region), "text", does);
-                boolean said = false; // a foe that leaves corruption has it explained in its own tooltip
-                for (String other : out) {
-                    said |= other.startsWith(line);
-                }
-                if (!said) {
-                    out.add(line);
-                }
+        for (GridMapBase.RegionEntry ground : ground(x, y)) {
+            String does = Actors.clean(d.gameStrings.processTags(
+                    d.gameStrings.dynamic("regionTooltip." + ground.region.id + ".blurb"), d.entities,
+                    RoleMap.with(Role.self, ground.mapLocation.id())));
+            String line = does == null ? groundName(ground.region)
+                    : Loc.get("ui", "comic.says", "who", groundName(ground.region), "text", does);
+            if (!out.contains(line)) {
+                out.add(line);
             }
         }
         return out;
     }
 
-    // Walls and fences have no tooltip to say the cover they give, so it is said as scenery's does,
-    // by the strengths of the game's CoverCalculator. Null for what gives none.
-    private String terrainCover(TerrainTile tile) {
+    // Walls and fences have no tooltip to say the cover they give, so it is said as scenery's does.
+    String terrainCover(int x, int y) {
+        int strength = coverOf(map.getTile(x, y));
+        return strength == 0 ? null
+                : Actors.clean(d.gameStrings.ui(strength > 1 ? "characterTip.goodCover" : "characterTip.midCover"));
+    }
+
+    /** The cover of the ground itself, by the strengths of the game's CoverCalculator: 2 good, 1 some, 0 none. */
+    static int coverOf(TerrainTile tile) {
+        if (tile == null) {
+            return 0;
+        }
         switch (tile.type) {
             case WALL:
             case SCENERY_WALL:
             case PIT_WALL:
             case BLOCKED_FLOOR:
             case SCENERY_FENCE:
-                return Actors.clean(d.gameStrings.ui("characterTip.goodCover"));
+                return 2;
             case FENCE:
-                return Actors.clean(d.gameStrings.ui("characterTip.midCover"));
+                return 1;
             default:
-                return null;
+                return 0;
         }
-    }
-
-    /** What stands beside it, "north: wall. east: Bookshelf": cover, walls, whoever is adjacent. Null for nothing. */
-    public String around(int x, int y) {
-        List<String> out = new ArrayList<String>();
-        String[] sides = {"compass.n", "compass.e", "compass.s", "compass.w"};
-        int[][] steps = {{0, 1}, {-1, 0}, {0, -1}, {1, 0}};
-        for (int i = 0; i < 4; i++) {
-            int nx = x + steps[i][0];
-            int ny = y + steps[i][1];
-            List<String> beside = new ArrayList<String>();
-            Entity unit = unit(x, y);
-            boolean same = unit != null && MapLocation.of(unit).has(nx, ny); // a big one is not its own neighbour
-            if (contains(nx, ny) && known(nx, ny) && !same) {
-                contents(beside, nx, ny);
-            }
-            if (!beside.isEmpty()) {
-                out.add(Loc.get("ui", "comic.says", "who", Loc.get("ui", sides[i]), "text", Actors.join(beside)));
-            }
-        }
-        StringBuilder said = new StringBuilder();
-        for (String side : out) {
-            said.append(said.length() > 0 ? ". " : "").append(side);
-        }
-        return said.length() == 0 ? null : said.toString();
     }
 }

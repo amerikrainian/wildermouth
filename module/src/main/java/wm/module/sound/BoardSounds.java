@@ -25,6 +25,11 @@ public final class BoardSounds {
         this.settings = settings;
     }
 
+    /** Whether a tile's sound can be heard: played, and the game itself not silenced. */
+    public static boolean heard(Cue cue) {
+        return wm.module.settings.ModSettings.get().sounds.plays(cue) && SoundPlayer.audible();
+    }
+
     /** The cursor has come to a tile. */
     public void tile(LegacyViewDependencies d, int x, int y) {
         if (!settings.enabled.get()) {

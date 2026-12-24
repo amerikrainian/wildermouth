@@ -49,7 +49,9 @@ import wm.core.nav.AccessScreen;
 import wm.core.nav.GraphNavigator;
 import wm.core.nav.RoadCursor;
 import wm.module.Game;
+import wm.core.settings.Announcements;
 import wm.module.settings.ModSettings;
+import wm.module.settings.Parts;
 import wm.module.settings.RoadSettings;
 import wm.module.world.Units;
 
@@ -379,8 +381,14 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
             final Dungeon.Node node, boolean open) {
         NodeVtable vt = new NodeVtable();
         vt.controlType = ControlTypes.TEXT;
-        vt.announcements = Arrays.asList(ActorNodes.part(describe(d, page, node.nodeId,
-                here == null ? Collections.<Integer>emptyList() : way.ahead(here.nodeId)), AnnouncementKinds.LABEL));
+        final Map<String, String> facts = facts(d, page, node.nodeId,
+                here == null ? Collections.<Integer>emptyList() : way.ahead(here.nodeId));
+        FactNodes.give(vt, STOP, new FactNodes.Facts() {
+            @Override
+            public Map<String, String> of(String readout) {
+                return facts;
+            }
+        }, null, null);
         vt.onFocus = new Runnable() {
             @Override
             public void run() {
@@ -436,19 +444,28 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
 
     /** A stop in a line: its mark, what is there, whether it was passed, and which marks this branch keeps or gives up. */
     private String describe(LegacyViewDependencies d, Dungeon.Page page, Integer stop, List<Integer> branches) {
+        Map<String, String> facts = facts(d, page, stop, branches);
+        String said = ModSettings.get().announcements.compose(STOP, facts);
+        return said != null ? said : facts.get(Parts.LABEL);
+    }
+
+    private static final String STOP = Announcements.MAP + "." + Parts.STOP;
+
+    private Map<String, String> facts(LegacyViewDependencies d, Dungeon.Page page, Integer stop,
+            List<Integer> branches) {
         Dungeon.Node node = page.getNodeById(stop);
         Dungeon.Node here = here(page);
-        List<String> said = new ArrayList<String>();
+        Map<String, String> out = new java.util.HashMap<String, String>();
         if (marked.contains(stop)) {
-            said.add(Loc.get("ui", "road.marked"));
+            out.put(Parts.MARKED, Loc.get("ui", "road.marked"));
         }
-        said.addAll(name(d, node));
+        out.put(Parts.LABEL, Actors.join(name(d, node)));
         if (isHere(node)) {
-            said.add(Loc.get("ui", "road.here"));
+            out.put(Parts.STOP_STATE, Loc.get("ui", "road.here"));
         } else if (node.status != Dungeon.NodeStatus.unvisited) {
-            said.add(Loc.get("ui", "road.visited"));
+            out.put(Parts.STOP_STATE, Loc.get("ui", "road.visited"));
         } else if (here != null && !RoadCursor.reach(way, here.nodeId).containsKey(stop)) {
-            said.add(Loc.get("ui", "road.passed"));
+            out.put(Parts.STOP_STATE, Loc.get("ui", "road.passed"));
         }
         if (!marked.isEmpty()) {
             Set<Integer> kept = new LinkedHashSet<Integer>(RoadCursor.reach(way, stop).keySet());
@@ -463,21 +480,18 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
             lost.retainAll(marked);
             lost.removeAll(kept);
             lost.remove(stop);
-            marks(said, "road.to", d, page, stop, kept);
-            marks(said, "road.from", d, page, stop, lost);
+            out.put(Parts.LEADS_TO, marks("road.to", d, page, kept));
+            out.put(Parts.GIVES_UP, marks("road.from", d, page, lost));
         }
-        return Actors.join(said);
+        return out;
     }
 
-    private void marks(List<String> said, String key, LegacyViewDependencies d, Dungeon.Page page, Integer from,
-            Set<Integer> stops) {
+    private static String marks(String key, LegacyViewDependencies d, Dungeon.Page page, Set<Integer> stops) {
         List<String> names = new ArrayList<String>();
         for (Integer stop : stops) {
             names.add(Actors.join(name(d, page.getNodeById(stop))));
         }
-        if (!names.isEmpty()) {
-            said.add(Loc.get("ui", key, "stops", String.join("; ", names)));
-        }
+        return names.isEmpty() ? null : Loc.get("ui", key, "stops", String.join("; ", names));
     }
 
     // ---- the cursor's keys ----
@@ -751,18 +765,16 @@ public final class RoadScreen extends AccessScreen implements PointsScreen {
             NodeVtable vt = new NodeVtable();
             vt.controlType = ControlTypes.TEXT;
             vt.subject = hero;
-            List<String> said = new ArrayList<String>();
-            said.add(Units.name(d, hero));
-            said.add(Actors.clean(d.gameStrings.occupation(Status.of(hero), false, 0)));
-            said.addAll(Units.vitals(d, Status.of(hero)));
-            while (said.remove(null)) {
-                continue;
-            }
-            vt.announcements = Arrays.asList(ActorNodes.part(Actors.join(said), AnnouncementKinds.LABEL));
-            vt.details = new Supplier<List<String>>() {
+            FactNodes.give(vt, Announcements.MAP + "." + Parts.MAP_HERO, new FactNodes.Facts() {
                 @Override
-                public List<String> get() {
-                    return Units.tooltip(d, hero, EntityTooltip.Mode.overland);
+                public Map<String, String> of(String readout) {
+                    return wm.module.world.Lands.who(d, hero, readout);
+                }
+            }, null, Parts.MAP_HERO);
+            vt.sections = new Supplier<Map<String, List<String>>>() {
+                @Override
+                public Map<String, List<String>> get() {
+                    return Units.sections(d, hero, EntityTooltip.Mode.overland);
                 }
             };
             vt.onActivate = new Runnable() {

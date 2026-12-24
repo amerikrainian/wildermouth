@@ -79,6 +79,7 @@ public final class ModSettings {
         });
         current = s;
         GraphAnnouncer.partPolicy = s.announcements;
+        wm.core.buffers.NodeLines.policy = s.announcements;
         return s;
     }
 

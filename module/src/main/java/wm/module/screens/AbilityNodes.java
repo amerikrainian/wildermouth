@@ -1,8 +1,10 @@
 package wm.module.screens;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -33,6 +35,7 @@ import wm.core.graph.NodeVtable;
 import wm.core.loc.Loc;
 import wm.core.nav.GraphNavigator;
 import wm.module.Game;
+import wm.module.settings.Parts;
 
 /** The ability bar, of a hero in a mission or a place on the map: the same widget, read from its actions. */
 public final class AbilityNodes {
@@ -137,6 +140,8 @@ public final class AbilityNodes {
         final Entity self = d.entities.entity(action.getFirstEntity(Role.self));
         NodeVtable vt = new NodeVtable();
         vt.controlType = ControlTypes.BUTTON;
+        vt.readout = Parts.ABILITY;
+        vt.buffer = Parts.ABILITY;
         vt.announcements = Arrays.asList(
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
@@ -150,13 +155,13 @@ public final class AbilityNodes {
                         return self == null || action.effect.verb != Effect.Verb.ATTACK ? null
                                 : attack(d, action, self);
                     }
-                }, AnnouncementKinds.VALUE),
+                }, Parts.STATS),
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
                         return wm.module.world.Board.source(d, action);
                     }
-                }, AnnouncementKinds.VALUE),
+                }, Parts.SOURCE),
                 NodeAnnouncement.kinded(new Supplier<String>() {
                     @Override
                     public String get() {
@@ -171,12 +176,12 @@ public final class AbilityNodes {
                         return button.isEnabled() ? null : Loc.get("ui", "state.unavailable");
                     }
                 }, AnnouncementKinds.ENABLED));
-        vt.details = new Supplier<List<String>>() {
+        vt.sections = new Supplier<Map<String, List<String>>>() {
             @Override
-            public List<String> get() {
+            public Map<String, List<String>> get() {
                 AbilityTooltip tip = new AbilityTooltip(d);
                 tip.setTargetAction(action);
-                return Actors.lines(tip);
+                return Collections.singletonMap(Parts.SUMMARY, Actors.lines(tip));
             }
         };
         vt.onActivate = new Runnable() {

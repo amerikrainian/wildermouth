@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 import wm.contracts.WmLog;
+import wm.core.buffers.NodeLines;
 import wm.core.graph.GraphAnnouncer;
 
 /**
@@ -29,12 +30,19 @@ import wm.core.graph.GraphAnnouncer;
  *
  * <p>Readouts live in groups, one settings page each: {@link #READOUTS} (the
  * focus lines, read by the navigator through {@link GraphAnnouncer.PartPolicy}),
- * {@link #BUFFERS}, {@link #GLANCES}, {@link #EVENTS}. A readout is named
+ * {@link #TILES}, {@link #MAP}, {@link #BUFFERS}, {@link #GLANCES}, {@link #EVENTS}. A readout is named
  * "group.key" ("events.intent"). Labels come from the "ui" locale table:
  * "part.&lt;part&gt;" and "&lt;group&gt;.&lt;key&gt;".</p>
+ *
+ * <p>A part may be worded in several ways ({@link #choice}), on the same
+ * global-then-readout terms. The control buffer's pages follow nothing: what
+ * is silenced in speech is still there to review.</p>
  */
-public final class Announcements implements GraphAnnouncer.PartPolicy {
+public final class Announcements implements GraphAnnouncer.PartPolicy, NodeLines.Policy {
     public static final String READOUTS = "readouts";
+    /** The board's tiles, a readout for each kind of thing on them. */
+    public static final String TILES = "tiles";
+    public static final String MAP = "map";
     public static final String BUFFERS = "buffers";
     public static final String GLANCES = "glances";
     public static final String EVENTS = "events";
@@ -46,6 +54,14 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
         final Map<String, BoolSetting> includeSuffix = new HashMap<String, BoolSetting>();
         BoolSetting announce;
         BoolSetting log;
+        final Map<String, ChoiceSetting> choices = new HashMap<String, ChoiceSetting>();
+        final Map<String, BoolSetting> whose = new LinkedHashMap<String, BoolSetting>();
+    }
+
+    private static final class Choice {
+        String key;
+        List<ChoiceSetting.Option> options;
+        String first;
     }
 
     /** What follows a part's text before the next part, unless the part has none or the player turned it off. */
@@ -53,6 +69,8 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
 
     private final Set<String> unsuffixed = new HashSet<String>();
     private final Set<String> offByDefault = new HashSet<String>();
+    private final Set<String> runsOn = new HashSet<String>();
+    private final Map<String, Choice> choices = new HashMap<String, Choice>();
 
     private final CategorySetting root;
     private final CategorySetting global;
@@ -94,6 +112,93 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
         unsuffixed.add(part);
     }
 
+    /** Declare part as one that runs on from the part before it: "Gorgon 2x2". */
+    public void runsOn(String part) {
+        runsOn.add(part);
+    }
+
+    @Override
+    public boolean joins(String part) {
+        return runsOn.contains(part);
+    }
+
+    /** Declare the ways part can be worded, the first being the default, before any readout uses it. */
+    public void choice(String part, String key, List<ChoiceSetting.Option> options) {
+        Choice c = new Choice();
+        c.key = key;
+        c.options = options;
+        c.first = options.get(0).key;
+        choices.put(part, c);
+        part(part).add(new ChoiceSetting(key, Setting.loc("settings." + key), options, c.first));
+    }
+
+    /** The way part is worded in readout id; null for a part with one way, or an id that is none. */
+    public String chosen(String id, String part) {
+        Choice c = choices.get(part);
+        if (c == null) {
+            return null;
+        }
+        Readout r = id == null ? null : readouts.get(id);
+        ChoiceSetting s = r == null ? null : r.choices.get(part);
+        return (s != null ? s : (ChoiceSetting) part(part).child(c.key)).get();
+    }
+
+    /** Declare parts of a readout as ones not spoken there until the player turns them on there. */
+    public void off(String id, String... parts) {
+        for (String part : parts) {
+            readouts.get(id).enabled.get(part).offHere();
+        }
+    }
+
+    /** The page of a readout, or null. */
+    public CategorySetting page(String id) {
+        Readout r = readouts.get(id);
+        return r == null ? null : r.page;
+    }
+
+    /** The full id of a node's readout: one of {@link #READOUTS} is named by its key alone. */
+    public static String id(String readout) {
+        return readout == null || readout.indexOf('.') >= 0 ? readout : READOUTS + "." + readout;
+    }
+
+    // ---- the control buffer: pages of their own, that follow no other ----
+
+    /** Declare what the control buffer holds of one kind of thing, in order; hidden: those left out until asked for. */
+    public CategorySetting buffer(String key, List<String> parts, String... hidden) {
+        Readout r = new Readout();
+        r.page = group(BUFFERS).add(new CategorySetting(key, Setting.loc(BUFFERS + "." + key)));
+        r.order = PartOrder.attach(r.page, parts);
+        for (String p : parts) {
+            CategorySetting partPage = r.page.add(new CategorySetting(p, Setting.loc("part." + p)));
+            BoolSetting show = partPage.add(new BoolSetting("enabled", Setting.loc("settings.show"),
+                    !java.util.Arrays.asList(hidden).contains(p)));
+            show.sortPriority = -1;
+            r.enabled.put(p, show);
+            Choice c = choices.get(p);
+            if (c != null) {
+                r.choices.put(p, partPage.add(new ChoiceSetting(c.key, Setting.loc("settings." + c.key), c.options,
+                        c.first)));
+            }
+        }
+        readouts.put(BUFFERS + "." + key, r);
+        return r.page;
+    }
+
+    @Override
+    public List<String> shown(String buffer) {
+        Readout r = readouts.get(BUFFERS + "." + buffer);
+        if (r == null) {
+            return null;
+        }
+        List<String> out = new ArrayList<String>();
+        for (String p : r.order.order()) {
+            if (r.enabled.get(p).get()) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
     /** The settings page of a group of readouts, made on first use. */
     public CategorySetting group(String group) {
         return root.category(group, Setting.loc("settings." + group));
@@ -132,6 +237,11 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
                 r.includeSuffix.put(p, partPage.add(BoolSetting.inheriting("include_suffix",
                         Setting.loc("settings.include_suffix"), globalSuffix)));
             }
+            Choice c = choices.get(p);
+            if (c != null) {
+                r.choices.put(p, partPage.add(ChoiceSetting.inheriting(c.key, Setting.loc("settings." + c.key),
+                        (ChoiceSetting) part(p).child(c.key))));
+            }
         }
         readouts.put(id, r);
         return r.page;
@@ -165,6 +275,23 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
         r.announce = page.add(new BoolSetting("announce", Setting.loc("settings.announce"), true));
         r.log = page.add(new BoolSetting("log", Setting.loc("settings.log"), true));
         return page;
+    }
+
+    /** As {@link #event(String, List)}, for one that befalls someone: its page also has whose the player hears of. */
+    public CategorySetting event(String key, List<String> parts, List<String> sides) {
+        CategorySetting page = event(key, parts);
+        Readout r = readouts.get(EVENTS + "." + key);
+        for (String side : sides) {
+            r.whose.put(side, page.add(new BoolSetting("of_" + side, Setting.loc("settings.of_" + side), true)));
+        }
+        return page;
+    }
+
+    /** Whether the player hears of event key for those of side; null for no one's, which is always heard. */
+    public boolean hears(String key, String side) {
+        Readout r = side == null ? null : readout(EVENTS + "." + key);
+        BoolSetting s = r == null ? null : r.whose.get(side);
+        return s == null || s.get();
     }
 
     /** Whether event key is spoken. */
@@ -212,7 +339,7 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
                 continue;
             }
             if (pending != null) {
-                sb.append(pending).append(' ');
+                sb.append(joins(p) ? "" : pending).append(' ');
             }
             sb.append(t);
             pending = suffixOf(id, p);
@@ -249,19 +376,19 @@ public final class Announcements implements GraphAnnouncer.PartPolicy {
 
     @Override
     public List<String> order(String readout) {
-        Readout r = readout(READOUTS + "." + readout);
+        Readout r = readout(id(readout));
         return r != null ? r.order.order() : null;
     }
 
     @Override
     public String suffix(String readout, String part) {
-        String id = READOUTS + "." + readout;
+        String id = id(readout);
         return suffixOf(readout != null && readouts.containsKey(id) ? id : null, part);
     }
 
     @Override
     public boolean enabled(String readout, String part) {
-        String id = READOUTS + "." + readout;
+        String id = id(readout);
         return readout != null && readouts.containsKey(id) ? speaks(id, part) : globalSpeaks(part);
     }
 }

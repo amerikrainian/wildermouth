@@ -17,6 +17,12 @@ public final class NodeAnnouncement {
     public boolean live;
 
     /**
+     * The live parts of one group are said together, in one line, when any of
+     * them changes: a hero who comes to a tile, whole. Null = by itself.
+     */
+    public String liveGroup;
+
+    /**
      * The part's kind ({@link AnnouncementKinds}), or null for a custom
      * one-off part. Kinds drive the control type's speak order, let a node's
      * part override the type's common part of the same kind, and key the

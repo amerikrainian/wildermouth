@@ -32,6 +32,7 @@ import com.worldwalkergames.legacy.render.ui.ScalableTextRenderer;
 import wm.core.loc.Loc;
 import wm.module.Game;
 import wm.module.screens.Actors;
+import wm.module.screens.EventParts;
 
 /**
  * What befalls a unit that the game's log says nothing of: that it died, was
@@ -83,7 +84,7 @@ final class UnitWatch {
     private static final String CAUSE = "ui.effectNameText";
 
     /** Every frame: while an action is under way nothing is compared. */
-    List<String> tick(LegacyViewDependencies d) {
+    List<Happening> tick(LegacyViewDependencies d) {
         causes(d);
         ours |= d.api != null && Boolean.TRUE.equals(Game.<Boolean>field(d.api, ClientAPI.class, "isWaiting"));
         StateChangeHandler handler = d.api == null ? null
@@ -93,13 +94,13 @@ final class UnitWatch {
         if (under != null) {
             actor = under.roles == null ? null : under.roles.getFirstEntity(Role.self);
             quiet = 0;
-            return new ArrayList<String>();
+            return new ArrayList<Happening>();
         }
-        return d.entities == of && ++quiet < SETTLED ? new ArrayList<String>() : compare(d, null);
+        return d.entities == of && ++quiet < SETTLED ? new ArrayList<Happening>() : compare(d, null);
     }
 
     /** done: the action just over, whose own lines have been said; or null. */
-    List<String> compare(LegacyViewDependencies d, ActionOutcomeSummary done) {
+    List<Happening> compare(LegacyViewDependencies d, ActionOutcomeSummary done) {
         if (d.entities != of) {
             of = d.entities;
             units.clear();
@@ -107,7 +108,7 @@ final class UnitWatch {
         if (done != null) {
             actor = done.roles == null ? null : done.roles.getFirstEntity(Role.self);
         }
-        Set<String> out = new LinkedHashSet<String>();
+        Set<Happening> out = new LinkedHashSet<Happening>();
         Board board = Board.of(d);
         for (Individual one : d.entities.components(Individual.class)) {
             Entity e = one.entity();
@@ -134,7 +135,7 @@ final class UnitWatch {
         quiet = 0;
         told.clear();
         causes.clear();
-        return new ArrayList<String>(out);
+        return new ArrayList<Happening>(out);
     }
 
     /** The log has told of damage done outside any action. */
@@ -145,17 +146,18 @@ final class UnitWatch {
         }
     }
 
-    private void changes(Set<String> out, LegacyViewDependencies d, Board board, Entity e, Status s, MapLocation at,
+    private void changes(Set<Happening> out, LegacyViewDependencies d, Board board, Entity e, Status s, MapLocation at,
             Was was, String who, ActionOutcomeSummary done) {
+        String side = Units.side(d, e);
         if (!s.isAlive()) {
             if (was.alive) {
-                out.add(Loc.get("ui", "event.died", "who", who));
+                out.add(new Happening(EventParts.DEATH, side, Loc.get("ui", "event.died", "who", who)));
             }
             return;
         }
         int healed = Math.round(was.injury - s.getRawStat(Stats.INJURY));
         if (healed > 0) {
-            out.add(Loc.get("ui", "event.healed", "who", who, "n", healed));
+            out.add(new Happening(EventParts.HEALING, side, Loc.get("ui", "event.healed", "who", who, "n", healed)));
         }
         ActionOutcomeSummary.EntityPrediction by = done == null ? null : done.entitySummaries.get(e.id);
         Float logged = told.get(e.id);
@@ -164,25 +166,26 @@ final class UnitWatch {
         if (damage > 0) {
             String amount = Loc.get("ui", "event.damage", "n", damage);
             String cause = causes.get(e.id);
-            out.add(Loc.get("ui", "event.took", "who", who, "what",
-                    cause == null ? amount : Actors.join(java.util.Arrays.asList(amount, cause))));
+            out.add(new Happening(EventParts.DAMAGE, side, Loc.get("ui", "event.took", "who", who, "what",
+                    cause == null ? amount : Actors.join(java.util.Arrays.asList(amount, cause)))));
         }
         int shred = Math.round(s.getRawStat(Stats.SHRED) - was.shred - (by == null ? 0 : by.minShred));
         int warding = Math.round(s.getRawStat(Stats.WARDING_SHRED) - was.wardingShred
                 - (by == null ? 0 : by.minWardingShred));
         if (shred > 0) {
-            out.add(Loc.get("ui", "event.took", "who", who, "what", Loc.get("ui", "event.shred", "n", shred)));
+            out.add(new Happening(EventParts.DAMAGE, side,
+                    Loc.get("ui", "event.took", "who", who, "what", Loc.get("ui", "event.shred", "n", shred))));
         }
         if (warding > 0) {
-            out.add(Loc.get("ui", "event.took", "who", who, "what",
-                    Loc.get("ui", "event.warding_shred", "n", warding)));
+            out.add(new Happening(EventParts.DAMAGE, side, Loc.get("ui", "event.took", "who", who, "what",
+                    Loc.get("ui", "event.warding_shred", "n", warding))));
         }
         // The player's own moves are no news to them, another player's are; foes' are told as they come to rest.
         boolean moved = was.x != at.x || was.y != at.y;
         if (moved && board != null && Units.mine(d, e) && (!Units.myTurn(d) || !ours && d.api.isMultiplayer() || actor != null && !actor.equals(e.id))) {
             Board.Spot spot = board.spot(at);
-            out.add(Loc.get("ui", "event.moved", "who", who, "way", Board.way(was.x, was.y, at.x, at.y), "where",
-                    board.coords(spot.x, spot.y)));
+            out.add(new Happening(EventParts.MOVE, side,
+                    EventParts.moved(who, Board.way(was.x, was.y, at.x, at.y), board.coords(spot.x, spot.y))));
         }
         for (AspectInstance effect : s.aspects.values()) {
             Float before = was.effects.get(effect.aspect.id);
@@ -211,8 +214,9 @@ final class UnitWatch {
     }
 
     // "Koligan Poisoned 2.": how much of it there now is. One that comes or goes whole is mostly in the log.
-    private static void effect(Set<String> out, LegacyViewDependencies d, Status s, String who, String id, Float before,
+    private static void effect(Set<Happening> out, LegacyViewDependencies d, Status s, String who, String id, Float before,
             Float after) {
+        String side = Units.side(d, s.entity());
         StateChange.AspectChanged change = new StateChange.AspectChanged();
         change.entityId = s.id();
         change.aspectId = id;
@@ -231,13 +235,15 @@ final class UnitWatch {
         Matcher count = COUNT.matcher(name);
         if (count.matches()) {
             if (!change.isNew || !"1".equals(count.group(2))) {
-                out.add(Loc.get("ui", "event.effect", "who", who, "what", count.group(1), "n", count.group(2)));
+                out.add(new Happening(EventParts.EFFECT, side,
+                        Loc.get("ui", "event.effect", "who", who, "what", count.group(1), "n", count.group(2))));
                 return;
             }
             name = count.group(1);
         }
         if ((change.isNew || change.removed) && !d.gameStrings.shouldShowAspectChange(change, LOGGED, LOGGED_STEP)) {
-            out.add(Loc.get("ui", more ? "event.gained" : "event.lost_effect", "who", who, "what", name));
+            out.add(new Happening(EventParts.EFFECT, side,
+                    Loc.get("ui", more ? "event.gained" : "event.lost_effect", "who", who, "what", name)));
         }
     }
 

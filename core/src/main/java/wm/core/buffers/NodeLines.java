@@ -1,8 +1,10 @@
 package wm.core.buffers;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import wm.contracts.WmLog;
@@ -21,10 +23,80 @@ import wm.core.graph.NodeAnnouncement;
  * only repeats the head line, a head part or a comma-separated piece of one
  * (an item tooltip whose title is the item's name, through markup or not) or
  * an earlier detail is folded; blank lines are dropped. Read live on every
- * buffer keypress.
+ * buffer keypress. A node with a buffer page ({@link NodeVtable#buffer}) has
+ * what the player set there instead, in their order. What is silenced in
+ * speech is among them either way.
  */
 public final class NodeLines {
     private NodeLines() {
+    }
+
+    /** The player's settings of the control buffer, installed by the module. */
+    public interface Policy {
+        /** The parts a buffer page shows, in order, or null for a page there is none of. */
+        List<String> shown(String buffer);
+
+        /** Whether part runs on from the one before it, with nothing between. */
+        boolean joins(String part);
+    }
+
+    /** Null (tests, boot) = every node has all its lines. */
+    public static volatile Policy policy;
+
+    private static List<String> arranged(GraphNode node, List<String> shown) {
+        Map<String, String> head = new HashMap<String, String>();
+        Map<String, List<String>> sections = new HashMap<String, List<String>>();
+        try {
+            if (node.vtable.head != null) {
+                head.putAll(node.vtable.head.get());
+            } else {
+                for (NodeAnnouncement part : GraphAnnouncer.announcements(node)) {
+                    String text = part == null || part.kind == null || part.text == null ? null : part.text.get();
+                    if (text != null && !text.trim().isEmpty()) {
+                        String before = head.get(part.kind);
+                        head.put(part.kind, before == null ? text : before + ", " + text);
+                    }
+                }
+            }
+            if (node.vtable.sections != null) {
+                sections.putAll(node.vtable.sections.get());
+            }
+        } catch (Throwable t) {
+            WmLog.error("buffer lines: a node's parts failed", t);
+        }
+        List<String> out = new ArrayList<String>();
+        Set<String> seen = new HashSet<String>();
+        StringBuilder line = new StringBuilder();
+        for (String part : shown) {
+            String text = head.get(part);
+            if (text != null && !text.trim().isEmpty()) {
+                line.append(line.length() == 0 ? "" : policy.joins(part) ? " " : ", ").append(text);
+                String clean = TextFilter.clean(text);
+                seen.add(clean);
+                for (String piece : clean.split(",")) {
+                    seen.add(piece.trim());
+                }
+            }
+            List<String> section = sections.get(part);
+            if (section == null) {
+                continue;
+            }
+            seen.add(TextFilter.clean(line.toString()));
+            split(line.toString(), out);
+            line.setLength(0);
+            List<String> single = new ArrayList<String>();
+            for (String one : section) {
+                split(one, single);
+            }
+            for (String one : single) {
+                String clean = TextFilter.clean(one);
+                if (!clean.isEmpty() && seen.add(clean)) {
+                    out.add(one);
+                }
+            }
+        }
+        split(line.toString(), out);
+        return out;
     }
 
     public static List<String> lines(GraphNode node) {
@@ -32,9 +104,13 @@ public final class NodeLines {
         if (node == null) {
             return out;
         }
+        List<String> shown = node.vtable.buffer == null || policy == null ? null : policy.shown(node.vtable.buffer);
+        if (shown != null) {
+            return arranged(node, shown);
+        }
         List<String> head = new ArrayList<String>();
         List<String> details = new ArrayList<String>();
-        for (NodeAnnouncement part : GraphAnnouncer.effectiveAnnouncements(node)) {
+        for (NodeAnnouncement part : GraphAnnouncer.announcements(node)) {
             if (part == null || part.text == null || AnnouncementKinds.ROLE.equals(part.kind)
                     || AnnouncementKinds.POSITION.equals(part.kind)
                     || AnnouncementKinds.EXPANDED.equals(part.kind)) {

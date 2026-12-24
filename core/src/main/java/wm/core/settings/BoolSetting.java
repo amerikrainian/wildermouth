@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 public final class BoolSetting extends Setting {
     private final boolean defaultValue;
     private final BoolSetting fallback;
+    private boolean offHere;
     private Boolean value;
 
     public BoolSetting(String key, Supplier<String> label, boolean defaultValue) {
@@ -35,7 +36,18 @@ public final class BoolSetting extends Setting {
         if (value != null) {
             return value;
         }
-        return fallback != null ? fallback.get() : defaultValue;
+        return unset();
+    }
+
+    // Off here follows the fallback only in being off.
+    private boolean unset() {
+        return fallback != null ? !offHere && fallback.get() : defaultValue;
+    }
+
+    /** Make an inheriting setting one that is off until the player sets it here, whatever its fallback. */
+    public BoolSetting offHere() {
+        offHere = true;
+        return this;
     }
 
     public void set(boolean v) {
@@ -50,7 +62,7 @@ public final class BoolSetting extends Setting {
      */
     public void toggle() {
         boolean next = !get();
-        if (fallback != null && next == fallback.get()) {
+        if (fallback != null && next == unset()) {
             value = null;
             changed();
         } else {

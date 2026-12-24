@@ -16,7 +16,6 @@ import com.worldwalkergames.legacy.game.mission.model.MapLocation;
 import com.worldwalkergames.legacy.game.mission.model.StaticScenery;
 import com.worldwalkergames.legacy.game.mission.model.TerrainTile;
 import com.worldwalkergames.legacy.game.model.Controlled;
-import com.worldwalkergames.legacy.game.model.Faction;
 import com.worldwalkergames.legacy.game.model.GridMapBase;
 import com.worldwalkergames.legacy.game.model.status.Status;
 
@@ -61,6 +60,11 @@ public final class TileCues {
         cues.overlays();
         cues.aim();
         return cues.out;
+    }
+
+    /** What stands on the tile, or what it is. */
+    static Cue base(Board board, int x, int y) {
+        return new TileCues(board, x, y).base();
     }
 
     private static Set<String> set(String... of) {
@@ -110,15 +114,7 @@ public final class TileCues {
         if (Units.mine(board.d, unit)) {
             return Cue.HERO;
         }
-        EID theirs = Controlled.getFactionId(unit);
-        if (theirs == null || theirs.equals(side)) {
-            return Cue.ALLY;
-        }
-        // The game's health bars take a rescued villager for a foe: another side is not always the other side.
-        Entity e = board.d.entities.entity(theirs);
-        Faction faction = e == null ? null : (Faction) e.anyComponent(Faction.class);
-        return faction != null && (faction.role == Faction.FactionRole.BYSTANDER_ALLY
-                || faction.role == Faction.FactionRole.HERO) ? Cue.ALLY : Cue.ENEMY;
+        return Units.friendly(board.d, unit) ? Cue.ALLY : Cue.ENEMY;
     }
 
     // The best that stands there, as the game's own CoverCalculator takes it.
@@ -165,10 +161,8 @@ public final class TileCues {
         if (board.escape(x, y)) {
             out.add(Cue.ESCAPE_ZONE);
         }
-        for (Board.Mark mark : board.marks()) {
-            if (mark.at == null ? mark.tile.x == x && mark.tile.y == y : mark.at.has(x, y)) {
-                out.add(mark.spawn ? Cue.INCOMING : Cue.GOAL);
-            }
+        for (Board.Mark mark : board.marks(x, y)) {
+            out.add(mark.spawn ? Cue.INCOMING : Cue.GOAL);
         }
         if (board.shownUnexplored(x, y) != null) {
             out.add(Cue.REWARD);

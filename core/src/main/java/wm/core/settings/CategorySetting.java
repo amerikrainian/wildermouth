@@ -110,8 +110,22 @@ public final class CategorySetting extends Setting {
     /** Every setting below this one back to its default (a part order is one of them). */
     @Override
     public void reset() {
-        for (Setting s : children) {
-            s.reset();
+        Runnable all = new Runnable() {
+            @Override
+            public void run() {
+                for (Setting s : children) {
+                    s.reset();
+                }
+            }
+        };
+        CategorySetting top = this;
+        while (top.owner == null && top.parent != null) {
+            top = top.parent;
+        }
+        if (top.owner == null) {
+            all.run();
+        } else {
+            top.owner.together(all);
         }
     }
 

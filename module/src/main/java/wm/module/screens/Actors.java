@@ -209,6 +209,11 @@ public final class Actors {
         return out;
     }
 
+    /** The same without the meanings. */
+    public static List<String> shownLines(Actor a) {
+        return Blocks.lines(a);
+    }
+
     private static final java.util.regex.Pattern EFFECT = java.util.regex.Pattern.compile("\\[:(statusEffect\\.[A-Za-z0-9_]+)\\]");
 
     /**
