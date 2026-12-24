@@ -45,10 +45,10 @@ public final class SoundSettings {
         CategorySetting all = put(page, new CategorySetting("volumes", Setting.loc("sounds.volumes")));
         all.resettable = true;
         master = put(all, new VolumeSetting("master", Setting.loc("sounds.master"), null));
-        CategorySetting ofMap = put(page, new CategorySetting("map_volumes", Setting.loc("sounds.map_volumes")));
-        ofMap.resettable = true;
         for (Cue cue : Cue.values()) {
-            volumes.put(cue, put(cue.group.ofMap() ? ofMap : all, new VolumeSetting(cue.id, Setting.loc("sound." + cue.id), master)));
+            VolumeSetting volume = put(all, new VolumeSetting(cue.id, Setting.loc("sound." + cue.id), master));
+            volume.section = Setting.loc("sounds.section." + cue.group.name().toLowerCase(java.util.Locale.ROOT));
+            volumes.put(cue, volume);
         }
     }
 

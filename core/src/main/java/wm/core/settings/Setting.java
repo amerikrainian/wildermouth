@@ -22,6 +22,9 @@ public abstract class Setting {
     /** Menu order among siblings; ties fall back to the label. */
     public int sortPriority;
 
+    /** The name of the part of its page it is in, where the page is long; null for none. */
+    public Supplier<String> section;
+
     /** Kept in the tree (and the file) but not shown in the menu. */
     public boolean hidden;
 

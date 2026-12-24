@@ -177,12 +177,28 @@ public final class ModMenuScreen extends AccessScreen {
                 }
             });
         }
+        String section = null;
         for (Setting s : page.shown()) {
+            String its = s.section == null ? null : s.section.get();
+            if (its == null ? section != null : !its.equals(section)) {
+                if (section != null) {
+                    b.popContext();
+                }
+                b.setRegion(its); // Alt+Up and Alt+Down go from one to the next
+                if (its != null) {
+                    b.pushContext(its);
+                }
+                section = its;
+            }
             if (page.partOrder != null && page.partOrder.defaults().contains(s.key)) {
                 partRow(b, page, (CategorySetting) s);
             } else {
                 control(b, s);
             }
+        }
+        if (section != null) {
+            b.popContext();
+            b.setRegion(null);
         }
         b.popContext();
     }
