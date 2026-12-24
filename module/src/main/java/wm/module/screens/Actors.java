@@ -317,6 +317,15 @@ public final class Actors {
         return entries == null ? null : entries.get(a);
     }
 
+    /**
+     * The game's clearing out of hover tips on what is not on the stage, twice
+     * a second. An EntityTooltip sets it off itself while it is made, and so
+     * may lose the tips of its own words: held inactive meanwhile.
+     */
+    public static com.worldwalkergames.util.Iteration sweep(LegacyViewDependencies d) {
+        return Game.field(d.tooltipManager, TooltipManager.class, "iteration");
+    }
+
     public static boolean hasTooltip(Actor a) {
         return entry(a) != null;
     }
@@ -341,7 +350,15 @@ public final class Actors {
                     "tooltipProvider");
             Actor target = Game.field(e, ENTRY, "target");
             if (provider != null) {
-                Actor shown = provider.getTooltipForTarget(target);
+                Actor shown;
+                com.worldwalkergames.util.Iteration sweep = sweep(Game.root());
+                boolean was = sweep.active;
+                sweep.active = false;
+                try {
+                    shown = provider.getTooltipForTarget(target);
+                } finally {
+                    sweep.active = was;
+                }
                 if (shown != null) {
                     out.addAll(lines(shown));
                 }

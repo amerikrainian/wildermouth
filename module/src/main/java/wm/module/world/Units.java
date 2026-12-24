@@ -238,8 +238,7 @@ public final class Units {
     /** The lines of the game's tooltip for it, abilities and all, by {@link Parts}, its name left out. */
     public static Map<String, List<String>> sections(LegacyViewDependencies d, Entity e, EntityTooltip.Mode mode) {
         Map<String, List<String>> out = new HashMap<String, List<String>>();
-        EntityTooltip tip = new EntityTooltip(d, mode);
-        tip.setCharacter(e);
+        EntityTooltip tip = tip(d, e, mode);
         Table body = Game.field(tip, EntityTooltip.class, "tooltipBody");
         if (body == null) {
             return out; // the player has the game's tooltips off
@@ -341,10 +340,22 @@ public final class Units {
         }
     }
 
+    private static EntityTooltip tip(LegacyViewDependencies d, Entity e, EntityTooltip.Mode mode) {
+        com.worldwalkergames.util.Iteration sweep = Actors.sweep(d);
+        boolean was = sweep.active;
+        sweep.active = false;
+        try {
+            EntityTooltip tip = new EntityTooltip(d, mode);
+            tip.setCharacter(e);
+            return tip;
+        } finally {
+            sweep.active = was;
+        }
+    }
+
     /** The game's own tooltip for it, abilities and all, a line each. */
     public static List<String> tooltip(LegacyViewDependencies d, Entity e, EntityTooltip.Mode mode) {
-        EntityTooltip tip = new EntityTooltip(d, mode);
-        tip.setCharacter(e);
+        EntityTooltip tip = tip(d, e, mode);
         List<String> lines = Actors.lines(tip);
         lines.remove(Actors.clean(d.gameStrings.ui("tooltip.characterSheet"))); // a mouse's way in
         return lines;
