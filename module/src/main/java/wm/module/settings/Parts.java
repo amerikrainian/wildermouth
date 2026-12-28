@@ -71,6 +71,8 @@ public final class Parts {
     public static final String DEFENSE = "defense";
     public static final String HEROES = "heroes";
     public static final String WORK = "work";
+    /** How far the work is, and the days it will take yet: not said again as time runs. */
+    public static final String PROGRESS = "progress";
     public static final String ARRIVAL = "arrival";
     public static final String WAY = "way";
     public static final String TERRAIN = "terrain";
@@ -199,16 +201,16 @@ public final class Parts {
         }
 
         List<String> land = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, SITES, LANDMARKS, PROVIDES, THREATS, INCURSION, DEFENSE, HEROES,
-                WORK, ARRIVAL, WAY, TERRAIN);
+                WORK, PROGRESS, ARRIVAL, WAY, TERRAIN);
         a.readout(Announcements.MAP, LAND, join(land, Arrays.asList(EXITS)));
         List<String> mapTip = Arrays.asList(VITALS, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS);
         List<String> around = Arrays.asList(ROUTES, NEIGHBOURS, REGION);
         a.buffer(LAND, join(land, Arrays.asList(EXITS), mapTip, around));
         List<String> unscouted = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, THREATS, INCURSION, DEFENSE, HEROES,
-                WORK, ARRIVAL, WAY, TERRAIN, EXITS);
+                WORK, PROGRESS, ARRIVAL, WAY, TERRAIN, EXITS);
         a.readout(Announcements.MAP, UNSCOUTED, unscouted);
         a.buffer(UNSCOUTED, join(unscouted, mapTip, around));
-        List<String> border = Arrays.asList(CROSSING, LABEL, WORK, WAY, EXITS);
+        List<String> border = Arrays.asList(CROSSING, LABEL, WORK, PROGRESS, WAY, EXITS);
         a.readout(Announcements.MAP, BORDER, border);
         a.buffer(BORDER, join(border, mapTip, Arrays.asList(NEIGHBOURS)));
         List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DESTINATION, DAYS_LEFT, PLACE, PLAYER));

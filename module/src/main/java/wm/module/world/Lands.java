@@ -394,6 +394,7 @@ public final class Lands {
         List<String> work = new ArrayList<String>();
         actions(d, Status.any(e), work);
         put(out, Parts.WORK, work);
+        put(out, Parts.PROGRESS, progress(d, e, tile));
         return out;
     }
 
@@ -639,9 +640,45 @@ public final class Lands {
         for (int i = 0; status != null && i < status.activeActions.size; i++) {
             Entity action = d.entities.entity(status.activeActions.get(i));
             if (action != null && (action.contains(Event.class) || action.contains(Job.class))) {
-                parts.add(Units.name(d, action));
+                Job job = Job.any(action);
+                parts.add(job != null && job.jobState != Job.JobState.valid && job.laborProgress > 0
+                        ? Loc.get("ui", "overland.stalled", "what", Units.name(d, action)) : Units.name(d, action));
             }
         }
+    }
+
+    // How full the banner of each job here is: "40 percent done, 5 days left". Not those that only wait to be taken.
+    private static List<String> progress(LegacyViewDependencies d, Entity e, OverlandTile tile) {
+        List<Status> on = new ArrayList<Status>();
+        on.add(Status.any(e));
+        Array<Site> sites = tile != null && tile.biome.passable && scouted(tile) ? tile.filterContents(Site.class)
+                : new Array<Site>();
+        for (int i = 0; i < sites.size; i++) {
+            on.add(Status.any(sites.get(i).entity()));
+        }
+        List<String> out = new ArrayList<String>();
+        List<String> names = new ArrayList<String>();
+        for (Status status : on) {
+            for (int i = 0; status != null && i < status.activeActions.size; i++) {
+                Job job = Job.any(d.entities, status.activeActions.get(i));
+                if (job == null || job.effect == null || job.effect.labor() == null
+                        || job.jobState != Job.JobState.valid && job.laborProgress <= 0) {
+                    continue;
+                }
+                float done = job.overallProgress(new com.worldwalkergames.legacy.game.action.IReadOnlyRoleMap.LookupHost(
+                        d.entities, job.choices));
+                String how = job.laborProgress <= 0 ? Loc.get("ui", "overland.not_begun")
+                        : Loc.get("ui", "overland.done", "n", (int) (100 * done));
+                int days = daysLeft(d, job);
+                out.add(days <= 0 ? how : Actors.join(Arrays.asList(how,
+                        Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days))));
+                names.add(Units.name(d, job.entity()));
+            }
+        }
+        for (int i = 0; out.size() > 1 && i < out.size(); i++) {
+            out.set(i, Loc.get("ui", "overland.site", "name", names.get(i), "what", out.get(i)));
+        }
+        return out;
     }
 
     /** The game's tooltip for it, then the lands around it and its part of the region, by {@link Parts}. */
