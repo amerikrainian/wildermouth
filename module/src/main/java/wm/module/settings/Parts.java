@@ -62,6 +62,8 @@ public final class Parts {
     public static final String CROSSING = "crossing";
     public static final String LAND_STATE = "land_state";
     public static final String SITES = "sites";
+    /** The pictures events left on the map. */
+    public static final String LANDMARKS = "landmarks";
     /** What its sites bring in at the chapter's end, or would. */
     public static final String PROVIDES = "provides";
     public static final String THREATS = "threats";
@@ -194,7 +196,7 @@ public final class Parts {
             a.off("tiles." + kind, REACH, WALLING_CHANGE);
         }
 
-        List<String> land = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, SITES, PROVIDES, THREATS, INCURSION, DEFENSE, HEROES,
+        List<String> land = Arrays.asList(CROSSING, LABEL, GOALS, LAND_STATE, SITES, LANDMARKS, PROVIDES, THREATS, INCURSION, DEFENSE, HEROES,
                 WORK, ARRIVAL, WAY, TERRAIN);
         a.readout(Announcements.MAP, LAND, join(land, Arrays.asList(EXITS)));
         List<String> mapTip = Arrays.asList(VITALS, SUMMARY, ABILITIES, EXPLAINED, INTERFUSIONS, MEANINGS);

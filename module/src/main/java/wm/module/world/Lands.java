@@ -30,8 +30,10 @@ import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
 import com.worldwalkergames.legacy.game.action.Action;
 import com.worldwalkergames.legacy.game.model.GameType;
+import com.worldwalkergames.legacy.game.model.RememberedPlace;
 import com.worldwalkergames.legacy.game.model.status.AspectInstance;
 import com.worldwalkergames.legacy.game.model.status.Status;
+import com.worldwalkergames.legacy.game.world.model.MapFeature;
 import com.worldwalkergames.legacy.game.world.model.OverlandTile;
 import com.worldwalkergames.legacy.game.world.model.TileContents;
 
@@ -360,6 +362,7 @@ public final class Lands {
             }
             put(out, Parts.LAND_STATE, state);
             put(out, Parts.SITES, sites);
+            put(out, Parts.LANDMARKS, scouted(tile) ? landmarks(d, tile) : new ArrayList<String>());
             put(out, Parts.PROVIDES, scouted(tile) ? provides(d, tile) : new ArrayList<String>());
             List<String> foes = new ArrayList<String>();
             Array<Threat> threats = tile.filterContents(Threat.class);
@@ -548,12 +551,18 @@ public final class Lands {
             }
             boolean held = sites.get(i).lurkingThreat != null;
             boolean works = status.hasAspect("workingStation");
-            boolean barren = tile.condition == OverlandTile.Condition.flooded
-                    || tile.condition == OverlandTile.Condition.desolate;
-            out.add(Loc.get("ui", barren ? "overland.provides_nothing"
+            out.add(Loc.get("ui", barren(tile) ? "overland.provides_nothing"
                     : works ? held ? "overland.provides_retaken" : "overland.provides"
                             : held ? "overland.provides_captured" : "overland.provides_developed", "what", what));
             names.add(Units.name(d, sites.get(i).entity()));
+        }
+        for (Entity place : remembered(d, tile)) {
+            Status status = Status.any(place);
+            String what = status == null ? null : resources(d, status);
+            if (what != null) {
+                out.add(Loc.get("ui", barren(tile) ? "overland.provides_nothing" : "overland.provides", "what", what));
+                names.add(landmark(place));
+            }
         }
         for (int i = 0; out.size() > 1 && i < out.size(); i++) {
             if (names.get(i) != null) {
@@ -561,6 +570,48 @@ public final class Lands {
             }
         }
         return out;
+    }
+
+    private static boolean barren(OverlandTile tile) {
+        return tile.condition == OverlandTile.Condition.flooded || tile.condition == OverlandTile.Condition.desolate;
+    }
+
+    // ---- what events left behind, "eagle on a crag": a picture the game has no name for ----
+
+    private static List<Entity> remembered(LegacyViewDependencies d, OverlandTile tile) {
+        List<Entity> out = new ArrayList<Entity>();
+        Array<EID> contents = tile.contents();
+        for (int i = 0; i < contents.size; i++) {
+            Entity e = d.entities.entity(contents.get(i));
+            if (e != null && e.contains(RememberedPlace.class) && MapFeature.any(e) != null) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
+    private static List<String> landmarks(LegacyViewDependencies d, OverlandTile tile) {
+        List<String> out = new ArrayList<String>();
+        for (Entity place : remembered(d, tile)) {
+            out.add(landmark(place));
+        }
+        return out;
+    }
+
+    private static final Set<String> unnamed = new java.util.HashSet<String>();
+
+    private static String landmark(Entity place) {
+        MapFeature picture = MapFeature.any(place);
+        String id = picture.info == null ? "" : picture.info.id;
+        String key = id.replace("remembered_", "remembered.");
+        String name = Loc.getOrDefault("ui", key, "");
+        if (!name.isEmpty()) {
+            return name;
+        }
+        if (unnamed.add(id)) { // a mod's, or an update's
+            wm.contracts.WmLog.error("no words for the remembered place " + id, null);
+        }
+        return Loc.get("ui", "overland.landmark");
     }
 
     // "2 Hides, 1 Ingot"; null for none.

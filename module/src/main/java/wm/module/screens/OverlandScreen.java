@@ -384,7 +384,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
 
     // Said again whenever one changes; not the days, which count down as time runs.
     private static final List<String> LIVE = Arrays.asList(Parts.LABEL, Parts.GOALS, Parts.LAND_STATE, Parts.SITES,
-            Parts.PROVIDES, Parts.THREATS, Parts.INCURSION, Parts.DEFENSE, Parts.HEROES, Parts.WORK);
+            Parts.LANDMARKS, Parts.PROVIDES, Parts.THREATS, Parts.INCURSION, Parts.DEFENSE, Parts.HEROES, Parts.WORK);
 
     // crossing: said ahead of the name, where several lands lie one way: what is between, or for a border the
     // land beyond, since two rivers may share a name.
