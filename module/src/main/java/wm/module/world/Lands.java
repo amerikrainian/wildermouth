@@ -23,6 +23,7 @@ import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Job;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.Party;
+import com.worldwalkergames.legacy.game.campaign.model.ResourceType;
 import com.worldwalkergames.legacy.game.campaign.model.Site;
 import com.worldwalkergames.legacy.game.campaign.model.Threat;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
@@ -359,6 +360,7 @@ public final class Lands {
             }
             put(out, Parts.LAND_STATE, state);
             put(out, Parts.SITES, sites);
+            put(out, Parts.PROVIDES, scouted(tile) ? provides(d, tile) : new ArrayList<String>());
             List<String> foes = new ArrayList<String>();
             Array<Threat> threats = tile.filterContents(Threat.class);
             for (int i = 0; i < threats.size; i++) {
@@ -531,6 +533,52 @@ public final class Lands {
             }
             actions(d, Status.any(site.entity()), parts);
         }
+    }
+
+    // The icons the game draws under a site: "provides 1 Ingot if developed". Each by its name where there are several.
+    private static List<String> provides(LegacyViewDependencies d, OverlandTile tile) {
+        Array<Site> sites = tile.filterContents(Site.class);
+        List<String> out = new ArrayList<String>();
+        List<String> names = new ArrayList<String>();
+        for (int i = 0; i < sites.size; i++) {
+            Status status = Status.any(sites.get(i).entity());
+            String what = status == null || status.hasAspect("destroyedTown") ? null : resources(d, status);
+            if (what == null) {
+                continue;
+            }
+            boolean held = sites.get(i).lurkingThreat != null;
+            boolean works = status.hasAspect("workingStation");
+            boolean barren = tile.condition == OverlandTile.Condition.flooded
+                    || tile.condition == OverlandTile.Condition.desolate;
+            out.add(Loc.get("ui", barren ? "overland.provides_nothing"
+                    : works ? held ? "overland.provides_retaken" : "overland.provides"
+                            : held ? "overland.provides_captured" : "overland.provides_developed", "what", what));
+            names.add(Units.name(d, sites.get(i).entity()));
+        }
+        for (int i = 0; out.size() > 1 && i < out.size(); i++) {
+            if (names.get(i) != null) {
+                out.set(i, Loc.get("ui", "overland.site", "name", names.get(i), "what", out.get(i)));
+            }
+        }
+        return out;
+    }
+
+    // "2 Hides, 1 Ingot"; null for none.
+    private static String resources(LegacyViewDependencies d, Status status) {
+        List<String> out = new ArrayList<String>();
+        for (AspectInstance a : status.aspects.values()) {
+            ResourceType type = a.aspect.id.startsWith("stationProvides")
+                    ? ResourceType.lookupByProvidesAspect(a.aspect.id) : null;
+            if (type != null && a.value >= 1) {
+                out.add(amount(d, type, (int) a.value));
+            }
+        }
+        return out.isEmpty() ? null : Actors.join(out);
+    }
+
+    /** "3 Hides". */
+    public static String amount(LegacyViewDependencies d, ResourceType type, int n) {
+        return n + " " + Actors.clean(d.gameStrings.dynamic(n == 1 ? type.singularKey : type.pluralKey));
     }
 
     // The work under way and the events waiting on a land or site.
