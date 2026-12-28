@@ -29,6 +29,7 @@ public final class WmAgent {
     private static void start(String args, Instrumentation inst) {
         WmLog.info("agent starting on java " + System.getProperty("java.version")
                 + " (" + System.getProperty("java.vm.name") + ")");
+        keepAccessBridgeOut();
         try {
             installHooks(inst);
         } catch (Throwable t) {
@@ -40,6 +41,15 @@ public final class WmAgent {
         } catch (Throwable t) {
             WmLog.error("host boot failed", t);
         }
+    }
+
+    /**
+     * Screen reader users often have the Java Access Bridge enabled (~/.accessibility.properties). AWT loads it when
+     * something first opens a link, shows a file or uses the clipboard, and the bundled Java 8's bridge then crashes
+     * the game. The game has no AWT windows for it to read. Must be set before AWT starts; the property wins over the file.
+     */
+    private static void keepAccessBridgeOut() {
+        System.setProperty("javax.accessibility.assistive_technologies", "");
     }
 
     private static void installHooks(Instrumentation inst) {
