@@ -42,11 +42,11 @@ function Get-ChangelogSection {
         [string]$ChangelogPath,
 
         [Parameter(Mandatory = $true)]
-        [string]$ReleaseTitle
+        [string]$SectionTitle
     )
 
     $lines = Get-Content -LiteralPath $ChangelogPath
-    $heading = "## $ReleaseTitle"
+    $heading = "## $SectionTitle"
     $startIndex = -1
 
     for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -92,7 +92,7 @@ $releaseDir = Join-Path $root "releases"
 $changelogPath = Join-Path $root "CHANGELOG.md"
 $zipPath = Join-Path $releaseDir "Wildermouth-$VersionTag.zip"
 $installerPath = Join-Path $releaseDir "WildermouthInstaller.exe"
-$releaseTitle = $VersionTag.Substring(1) # as CHANGELOG.md heads its sections
+$releaseTitle = $VersionTag.Substring(1)
 
 Push-Location $root
 try {
@@ -114,7 +114,7 @@ try {
         Fail "Tag '$VersionTag' does not exist on remote 'origin'."
     }
 
-    $releaseNotes = Get-ChangelogSection -ChangelogPath $changelogPath -ReleaseTitle $releaseTitle
+    $releaseNotes = Get-ChangelogSection -ChangelogPath $changelogPath -SectionTitle "V$releaseTitle"
     $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "Wildermouth-$VersionTag-release-notes.md"
     # UTF-8 without a byte-order mark: Set-Content -Encoding UTF8 writes one, and gh keeps it in the release body.
     [System.IO.File]::WriteAllText($notesFile, $releaseNotes, (New-Object System.Text.UTF8Encoding $false))
