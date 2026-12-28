@@ -18,6 +18,7 @@ import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
 import com.worldwalkergames.legacy.game.campaign.model.GameSettings;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
+import com.worldwalkergames.legacy.game.campaign.model.Party;
 import com.worldwalkergames.legacy.game.campaign.model.ResourceType;
 import com.worldwalkergames.legacy.game.campaign.ui.CampaignHud;
 import com.worldwalkergames.legacy.game.common.UISelectionState;
@@ -166,6 +167,14 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             choosingFrom = null;
             nav.focusNode(landId(pad.land()), true);
         }
+        if (partyInHand != null && d.entities.entity(partyInHand) == null) {
+            partyInHand = null; // disbanded, or arrived: its commands are gone, and the land it is on is told
+            abilities.leave();
+            if (partyAt != null && !aiming(d)) {
+                go(d, partyAt);
+                nav.focusNode(landId(partyAt), true);
+            }
+        }
         map(b, d);
         abilities.emit(b, d, OverlandScreen.<AbilityBar>part("abilityBar"), new AbilityNodes.Chosen() {
             @Override
@@ -268,6 +277,9 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
     public void tick() {
         LegacyViewDependencies d = campaign();
         UISelectionState s = d == null ? null : UISelectionState.any(d.entities);
+        if (s != null && nav.screen() == this) {
+            parties(d, s);
+        }
         EID now = s == null ? null : s.selectedEntity();
         if (now == null ? selected == null : now.equals(selected)) {
             return;
@@ -626,7 +638,60 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             };
             b.addItem(ControlId.structural(CompositeKey.of("hero", hero.id.toString())), vt);
         }
+        for (final Party party : Party.all(d.entities)) {
+            if (party.members.size() > 1) { // the game takes a party of one for its hero
+                b.addItem(ControlId.structural(CompositeKey.of("party", party.id().toString())), party(d, party));
+            }
+        }
         b.popContext();
+    }
+
+    // A party has commands of its own, to disband or patrol: Enter goes to them, as a click on its coins selects it.
+    private NodeVtable party(final LegacyViewDependencies d, final Party party) {
+        NodeVtable vt = new NodeVtable();
+        vt.controlType = ControlTypes.TEXT;
+        FactNodes.give(vt, Announcements.MAP + "." + Parts.MAP_HERO, new FactNodes.Facts() {
+            @Override
+            public Map<String, String> of(String readout) {
+                return Lands.party(d, party);
+            }
+        }, null, Parts.MAP_HERO);
+        vt.onActivate = new Runnable() {
+            @Override
+            public void run() {
+                UISelectionState.any(d.entities).selectEntity(party.id());
+                d.api.stopTime();
+                partyTaken = party.id();
+            }
+        };
+        return vt;
+    }
+
+    private EID partyTaken; // selected, its commands not in the bar yet
+    private EID partyInHand;
+    private EID partyAt;
+
+    private void parties(LegacyViewDependencies d, UISelectionState s) {
+        EID now = s.selectedEntity();
+        boolean party = now != null && Party.byId(d.entities, now) != null;
+        partyInHand = party ? now : null;
+        if (party) {
+            java.util.Iterator<EID> members = Party.byId(d.entities, now).members.iterator();
+            OverlandTile at = members.hasNext() ? OverlandTile.best(d.entities, members.next()) : null;
+            partyAt = at == null ? null : at.id();
+        }
+        if (partyTaken != null) {
+            AbilityBar bar = part("abilityBar");
+            if (!partyTaken.equals(now)) {
+                partyTaken = null;
+            } else if (now.equals(Game.field(bar, AbilityBar.class, "showing"))
+                    && Game.<Array<?>>field(bar, AbilityBar.class, "buttons").size > 0) {
+                partyTaken = null;
+                nav.focusStop(AbilityNodes.STOP);
+            }
+        } else if (party && onMap() && s.getSelectedAction() == null) {
+            go(d, here); // back on the land, or the command given: what can be done is the land's again
+        }
     }
 
     // ---- the calendar: time, countdowns, goals, stores, the top bar ----

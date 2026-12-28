@@ -727,6 +727,29 @@ public final class Lands {
         return out;
     }
 
+    /** Two or more on the way together, whom the map takes as one: "Party of Aym, Worla", their orders, where. */
+    public static Map<String, String> party(LegacyViewDependencies d, Party party) {
+        Map<String, String> out = new java.util.LinkedHashMap<String, String>();
+        List<String> names = new ArrayList<String>();
+        List<String> places = new ArrayList<String>();
+        for (Hero hero : Hero.allInPlay(d.entities)) {
+            if (party.members.contains(hero.id())) {
+                names.add(Actors.clean(d.gameStrings.shortName(d.entities, hero.entity())));
+                OverlandTile at = OverlandTile.best(d.entities, hero.entity());
+                String place = at == null ? null : Units.name(d, at.entity());
+                if (place != null && !places.contains(place)) {
+                    places.add(place);
+                }
+            }
+        }
+        put(out, Parts.LABEL, Loc.get("ui", "overland.party", "names", Actors.join(names)));
+        if (party.orders.size > 0) {
+            put(out, Parts.TASK, Actors.clean(d.gameStrings.orderSummary(d.entities, party.orders.getItemAt(0))));
+        }
+        put(out, Parts.PLACE, places);
+        return out;
+    }
+
     /** Name, class and vitals alone, as the Omenroad's page has its heroes. */
     public static Map<String, String> who(LegacyViewDependencies d, Entity hero, String id) {
         Map<String, String> out = new java.util.LinkedHashMap<String, String>();

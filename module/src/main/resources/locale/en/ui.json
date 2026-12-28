@@ -418,6 +418,7 @@
   "remembered.turtlesAllTheWayDown": "giant turtle with a carved shell",
   "remembered.waterling": "stream between hills",
   "remembered.worldsApart": "waterfall between standing stones",
+  "overland.party": "Party of {names}",
   "overland.site": "{name} {what}",
   "overland.infested": "infested",
   "overland.incursion": "incursion coming, size {n}",
