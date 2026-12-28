@@ -261,7 +261,7 @@ public final class Lands {
 
     /** What makes a land worth a visit; one may be listed under several. */
     public enum Interest {
-        goals, events, threats, incursions, sites, work, unscouted, heroes
+        goals, events, threats, incursions, sites, work, jobs, unscouted, heroes
     }
 
     public static boolean of(LegacyViewDependencies d, Interest why, OverlandTile tile, Map<EID, String> goals) {
@@ -286,6 +286,13 @@ public final class Lands {
                     }
                 }
                 return false;
+            case jobs:
+                for (Entity action : actions(d, tile)) {
+                    if (action.contains(Job.class) && !begun(Job.of(action))) {
+                        return true;
+                    }
+                }
+                return !Banners.of(d, tile).isEmpty();
             case threats:
                 return tile.countContents(Threat.class) > 0;
             case sites:
@@ -409,6 +416,8 @@ public final class Lands {
         actions(d, Status.any(e), work);
         put(out, Parts.WORK, work);
         put(out, Parts.PROGRESS, tile == null ? new ArrayList<String>() : progress(d, tile));
+        List<String> jobs = tile == null || !tile.biome.passable ? new ArrayList<String>() : Banners.of(d, tile);
+        put(out, Parts.JOBS, jobs.isEmpty() ? null : Loc.get("ui", "overland.jobs", "jobs", Actors.join(jobs)));
         return out;
     }
 
