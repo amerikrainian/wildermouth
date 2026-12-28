@@ -7,6 +7,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+
+import javax.net.ssl.HttpsURLConnection;
 
 import wm.contracts.WmLog;
 import wm.core.update.UpdateCheck;
@@ -73,10 +76,13 @@ final class UpdateChecker {
         }
     }
 
-    private static String fetch(String url) throws IOException {
+    private static String fetch(String url) throws IOException, GeneralSecurityException {
         URLConnection c = new URL(url).openConnection();
         c.setConnectTimeout(TIMEOUT_MS);
         c.setReadTimeout(TIMEOUT_MS);
+        if (c instanceof HttpsURLConnection) {
+            ((HttpsURLConnection) c).setSSLSocketFactory(Roots.sockets());
+        }
         if (c instanceof HttpURLConnection) {
             c.setRequestProperty("User-Agent", "wildermouth-mod");
             c.setRequestProperty("Accept", "application/vnd.github+json");
