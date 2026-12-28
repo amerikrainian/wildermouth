@@ -30,6 +30,7 @@ import com.worldwalkergames.legacy.game.campaign.model.Threat;
 import com.worldwalkergames.legacy.game.campaign.model.event.Event;
 import com.worldwalkergames.legacy.game.common.ui.EntityTooltip;
 import com.worldwalkergames.legacy.game.action.Action;
+import com.worldwalkergames.legacy.game.model.DoomTrack;
 import com.worldwalkergames.legacy.game.model.GameType;
 import com.worldwalkergames.legacy.game.model.RememberedPlace;
 import com.worldwalkergames.legacy.game.model.status.AspectInstance;
@@ -390,7 +391,7 @@ public final class Lands {
             Array<Threat> threats = tile.filterContents(Threat.class);
             for (int i = 0; i < threats.size; i++) {
                 if (threats.get(i).inhabitingSite == null || !scouted(tile)) {
-                    foes.add(Units.name(d, threats.get(i).entity()));
+                    foes.add(foe(d, threats.get(i)));
                 }
             }
             if (Status.of(tile).hasAnyAspect("infestedTile")) {
@@ -547,6 +548,21 @@ public final class Lands {
         }
     }
 
+    private static String foe(LegacyViewDependencies d, Threat threat) {
+        return Loc.get("ui", "overland.strength", "who", Units.name(d, threat.entity()), "n", strength(d, threat));
+    }
+
+    // As the game's tooltip of a threat counts it: with the lands it infests, and the calamities still to be drawn.
+    private static int strength(LegacyViewDependencies d, Threat threat) {
+        int out = threat.getStrength(true);
+        DoomTrack track = DoomTrack.any(d.entities);
+        if (track != null && threat.useExtraChapterCards
+                && (threat.specificTracks == null || threat.specificTracks.isEmpty())) {
+            out += track.numExtraCardsToDraw(threat.flavor);
+        }
+        return out;
+    }
+
     private static void sites(LegacyViewDependencies d, OverlandTile tile, List<String> parts) {
         Array<Site> sites = tile.filterContents(Site.class);
         for (int i = 0; i < sites.size; i++) {
@@ -557,8 +573,10 @@ public final class Lands {
             }
             Threat threat = site.lurkingThreat == null ? null : Threat.byId(d.entities, site.lurkingThreat);
             if (threat != null) {
-                parts.add(Actors.clean(d.gameStrings.ui("characterTip.occupiedSite",
-                        d.gameStrings.bestName(d.entities, threat))));
+                // "Occupied by Raging Gorgons." ends in a stop of its own.
+                parts.add(Loc.get("ui", "overland.strength", "who", Actors.clean(d.gameStrings.ui(
+                        "characterTip.occupiedSite", d.gameStrings.bestName(d.entities, threat))).replaceAll("\\.$", ""),
+                        "n", strength(d, threat)));
             }
             actions(d, Status.any(site.entity()), parts);
         }

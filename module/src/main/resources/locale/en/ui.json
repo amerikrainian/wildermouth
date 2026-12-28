@@ -432,6 +432,7 @@
   "overland.locked": "locked",
   "overland.capstone": "chapter's final fight",
   "overland.keystone": "plot fight",
+  "overland.strength": "{who}, strength {n}",
   "overland.site": "{name} {what}",
   "overland.infested": "infested",
   "overland.incursion": "incursion coming, size {n}",
