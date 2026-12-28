@@ -22,6 +22,7 @@ import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Job;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
+import com.worldwalkergames.legacy.game.campaign.model.Order;
 import com.worldwalkergames.legacy.game.campaign.model.Party;
 import com.worldwalkergames.legacy.game.campaign.model.ResourceType;
 import com.worldwalkergames.legacy.game.campaign.model.Site;
@@ -387,6 +388,7 @@ public final class Lands {
             for (int i = 0; i < heroes.size; i++) {
                 here.add(Actors.clean(strings.shortName(d.entities, heroes.get(i).entity())));
             }
+            here.addAll(bound(d, tile));
             put(out, Parts.HEROES, here);
         }
         List<String> work = new ArrayList<String>();
@@ -708,6 +710,8 @@ public final class Lands {
         if (job != null) {
             String task = Actors.clean(d.gameStrings.getJobCurrentTask(d.entities, job.effect, job.choices));
             put(out, Parts.TASK, task != null ? task : Actors.clean(d.gameStrings.abilityName(job.effect)));
+            String to = bound(d, hero.id);
+            put(out, Parts.DESTINATION, to == null ? null : Loc.get("ui", "overland.bound", "land", to));
             int days = daysLeft(d, job);
             if (days > 0) {
                 put(out, Parts.DAYS_LEFT, Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days));
@@ -716,7 +720,7 @@ public final class Lands {
             // As the game's own card has it: a party's orders, else idle.
             Party party = Party.findPartyForMember(d.entities, hero.id);
             put(out, Parts.TASK, party != null && party.orders.size > 0
-                    ? Actors.clean(d.gameStrings.orderSummary(d.entities, party.orders.getItemAt(0)))
+                    ? order(d, party, hero.id)
                     : Actors.clean(d.gameStrings.ui("currentActivity.idleHero")));
         }
         OverlandTile at = OverlandTile.best(d.entities, hero);
@@ -724,6 +728,66 @@ public final class Lands {
             put(out, Parts.PLACE, Units.name(d, at.entity()));
         }
         Units.player(d, hero, out);
+        return out;
+    }
+
+    // ---- who is going where: the game draws the way, and a flag where it ends ----
+
+    // The lands a hero has yet to come to, the last where they are bound; empty for one who is there or stays.
+    private static List<EID> way(LegacyViewDependencies d, EID hero) {
+        List<EID> out = new ArrayList<EID>();
+        Party party = Party.findPartyForMember(d.entities, hero);
+        for (int i = 0; party != null && i < party.groups.size; i++) {
+            Party.TravelGroup group = party.groups.get(i);
+            for (int n = 0; group.members.contains(hero, false) && n < group.path.size; n++) {
+                EID land = group.path.getItemAt(n);
+                if (!land.equals(group.currentTile)) {
+                    out.add(land);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static String bound(LegacyViewDependencies d, EID hero) {
+        List<EID> way = way(d, hero);
+        return way.isEmpty() ? null : Units.name(d, d.entities.entity(way.get(way.size() - 1)));
+    }
+
+    // "Aym, Worla on the way here"
+    private static List<String> bound(LegacyViewDependencies d, OverlandTile tile) {
+        List<String> names = new ArrayList<String>();
+        for (Hero hero : Hero.allInPlay(d.entities)) {
+            List<EID> way = way(d, hero.id());
+            if (!way.isEmpty() && way.get(way.size() - 1).equals(tile.id())) {
+                names.add(Actors.clean(d.gameStrings.shortName(d.entities, hero.entity())));
+            }
+        }
+        return names.isEmpty() ? names : Arrays.asList(Loc.get("ui", "overland.bound_here", "names", Actors.join(names)));
+    }
+
+    // "Travel to Rowan Plains", where the game has only "Travel to destination".
+    private static String order(LegacyViewDependencies d, Party party, EID hero) {
+        Order order = party.orders.getItemAt(0);
+        String to = order.type == Order.Type.travel ? bound(d, hero) : null;
+        return Actors.clean(to == null ? d.gameStrings.orderSummary(d.entities, order)
+                : d.gameStrings.ui("orderSummaryTravelTo", to));
+    }
+
+    /** "route: Rowan Plains, Knightwild", for a hero or the members of a party on their way. */
+    public static List<String> route(LegacyViewDependencies d, Iterable<EID> heroes) {
+        List<String> out = new ArrayList<String>();
+        for (EID hero : heroes) {
+            List<String> names = new ArrayList<String>();
+            for (EID land : way(d, hero)) {
+                names.add(Units.name(d, d.entities.entity(land)));
+            }
+            String line = names.isEmpty() ? null
+                    : Loc.get("ui", "overland.route", "lands", Actors.join(names));
+            if (line != null && !out.contains(line)) {
+                out.add(line);
+            }
+        }
         return out;
     }
 
@@ -744,7 +808,7 @@ public final class Lands {
         }
         put(out, Parts.LABEL, Loc.get("ui", "overland.party", "names", Actors.join(names)));
         if (party.orders.size > 0) {
-            put(out, Parts.TASK, Actors.clean(d.gameStrings.orderSummary(d.entities, party.orders.getItemAt(0))));
+            put(out, Parts.TASK, order(d, party, party.members.iterator().next()));
         }
         put(out, Parts.PLACE, places);
         return out;

@@ -613,8 +613,10 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             vt.sections = new Supplier<Map<String, List<String>>>() {
                 @Override
                 public Map<String, List<String>> get() {
-                    return Units.sections(d, hero,
+                    Map<String, List<String>> out = Units.sections(d, hero,
                             com.worldwalkergames.legacy.game.common.ui.EntityTooltip.Mode.overland);
+                    out.put(Parts.ROUTES, Lands.route(d, Arrays.asList(hero.id)));
+                    return out;
                 }
             };
             vt.onActivate = new Runnable() {
@@ -656,6 +658,14 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 return Lands.party(d, party);
             }
         }, null, Parts.MAP_HERO);
+        vt.sections = new Supplier<Map<String, List<String>>>() {
+            @Override
+            public Map<String, List<String>> get() {
+                Map<String, List<String>> out = new HashMap<String, List<String>>();
+                out.put(Parts.ROUTES, Lands.route(d, party.members));
+                return out;
+            }
+        };
         vt.onActivate = new Runnable() {
             @Override
             public void run() {

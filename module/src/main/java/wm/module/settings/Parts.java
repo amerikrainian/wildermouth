@@ -77,6 +77,8 @@ public final class Parts {
     public static final String EXITS = "exits";
     public static final String OCCUPATION = "occupation";
     public static final String TASK = "task";
+    /** Where one with work to do is still going. */
+    public static final String DESTINATION = "destination";
     public static final String DAYS_LEFT = "days_left";
     public static final String PLACE = "place";
     public static final String MARKED = "marked";
@@ -209,9 +211,9 @@ public final class Parts {
         List<String> border = Arrays.asList(CROSSING, LABEL, WORK, WAY, EXITS);
         a.readout(Announcements.MAP, BORDER, border);
         a.buffer(BORDER, join(border, mapTip, Arrays.asList(NEIGHBOURS)));
-        List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DAYS_LEFT, PLACE, PLAYER));
+        List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DESTINATION, DAYS_LEFT, PLACE, PLAYER));
         a.readout(Announcements.MAP, MAP_HERO, join(mapHero, Arrays.asList(AnnouncementKinds.POSITION)));
-        a.buffer(MAP_HERO, join(mapHero, mapTip));
+        a.buffer(MAP_HERO, join(mapHero, Arrays.asList(ROUTES), mapTip));
         a.readout(Announcements.MAP, STOP, Arrays.asList(MARKED, LABEL, STOP_STATE, LEADS_TO, GIVES_UP,
                 AnnouncementKinds.POSITION));
 
