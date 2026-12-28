@@ -5,8 +5,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -288,9 +290,9 @@ public final class Lands {
         return tile.getVisibilityState(null) == TileContents.TileVisibility.visible;
     }
 
-    /** What the game's goals point out on its map: the land, and the goal's name. */
+    /** What the game's goals point out on its map: the land, and the names of the goals there. */
     public static Map<EID, String> goals(LegacyViewDependencies d) {
-        Map<EID, String> out = new HashMap<EID, String>();
+        Map<EID, Set<String>> found = new HashMap<EID, Set<String>>();
         for (Objective goal : Objective.all(d.entities)) {
             if (goal.type != GameType.CAMPAIGN || !(goal.visible || goal.feedbackVisibleAnyway)) {
                 continue;
@@ -301,10 +303,19 @@ public final class Lands {
                 for (int t = 0; targets != null && t < targets.size; t++) {
                     OverlandTile at = targets.get(t).bestTile(d.entities);
                     if (at != null) {
-                        out.put(at.id(), Actors.clean(d.gameStrings.objectiveName(d.entities, goal)));
+                        Set<String> there = found.get(at.id());
+                        if (there == null) {
+                            there = new LinkedHashSet<String>();
+                            found.put(at.id(), there);
+                        }
+                        there.add(Actors.clean(d.gameStrings.objectiveName(d.entities, goal)));
                     }
                 }
             }
+        }
+        Map<EID, String> out = new HashMap<EID, String>();
+        for (Map.Entry<EID, Set<String>> land : found.entrySet()) {
+            out.put(land.getKey(), Actors.join(new ArrayList<String>(land.getValue())));
         }
         return out;
     }
