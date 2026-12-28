@@ -17,6 +17,7 @@ import com.worldwalkergames.legacy.control.AccountClient;
 import com.worldwalkergames.legacy.control.ClientContext;
 import com.worldwalkergames.legacy.control.HostInfo;
 import com.worldwalkergames.legacy.control.IAccountClient;
+import com.worldwalkergames.legacy.game.PlayerPresenceDTO;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.ui.CalamitiesPopup;
@@ -26,6 +27,7 @@ import com.worldwalkergames.legacy.game.mission.model.Participant;
 import com.worldwalkergames.legacy.game.model.Attachments;
 import com.worldwalkergames.legacy.game.model.Controlled;
 import com.worldwalkergames.legacy.game.model.player.PlayerModel;
+import com.worldwalkergames.legacy.game.world.model.OverlandTile;
 import com.worldwalkergames.legacy.server.ServerContext.PublicServerParticipant;
 import com.worldwalkergames.legacy.ui.credits.GameResultsDisplay;
 import com.worldwalkergames.legacy.ui.credits.GameResultsScreen;
@@ -407,6 +409,30 @@ public final class Company {
             }
             running = 0;
         }
+    }
+
+    // ---- where on the map the others are, which it shows in their colors ----
+
+    /** The other players who have a land or border, or someone or something on it, selected or under their pointer. */
+    static List<String> watching(LegacyViewDependencies d, EID land) {
+        List<String> out = new ArrayList<String>();
+        for (RemotePlayerPresence other : d.entities.components(RemotePlayerPresence.class)) {
+            PlayerPresenceDTO.SelectedEntity at = other.getSelectedEntity();
+            Participant p = Participant.findPlayer(d.entities, other.playerId);
+            if (at != null && p != null && p.isActive && p.playerModel != null
+                    && (on(d, at.selected, land) || on(d, at.hovered, land))) {
+                out.add(p.playerModel.name);
+            }
+        }
+        return out;
+    }
+
+    private static boolean on(LegacyViewDependencies d, EID what, EID land) {
+        if (what == null || d.entities.entity(what) == null) {
+            return false;
+        }
+        OverlandTile tile = what.equals(land) ? null : OverlandTile.best(d.entities, what);
+        return what.equals(land) || tile != null && tile.id().equals(land);
     }
 
     // ---- whose hero it is ----

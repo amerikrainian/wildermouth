@@ -262,12 +262,15 @@ public final class Lands {
 
     /** What makes a land worth a visit; one may be listed under several. */
     public enum Interest {
-        goals, events, threats, incursions, sites, work, jobs, unscouted, heroes
+        goals, events, threats, incursions, sites, work, jobs, unscouted, heroes, players
     }
 
     public static boolean of(LegacyViewDependencies d, Interest why, OverlandTile tile, Map<EID, String> goals) {
         if (why == Interest.goals) {
             return goals.containsKey(tile.id());
+        }
+        if (why == Interest.players) {
+            return !Company.watching(d, tile.id()).isEmpty();
         }
         if (!tile.biome.passable) {
             return false;
@@ -420,6 +423,9 @@ public final class Lands {
         put(out, Parts.PROGRESS, tile == null ? new ArrayList<String>() : progress(d, tile));
         List<String> jobs = tile == null || !tile.biome.passable ? new ArrayList<String>() : Banners.of(d, tile);
         put(out, Parts.JOBS, jobs.isEmpty() ? null : Loc.get("ui", "overland.jobs", "jobs", Actors.join(jobs)));
+        List<String> players = Company.watching(d, id);
+        put(out, Parts.WATCHED, players.isEmpty() ? null
+                : Loc.get("ui", "overland.watched", "names", Actors.join(players)));
         return out;
     }
 
