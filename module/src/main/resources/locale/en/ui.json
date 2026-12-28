@@ -361,6 +361,8 @@
   "overland.provides_developed": "provides {what} if developed",
   "overland.provides_captured": "provides {what} if captured and developed",
   "overland.provides_nothing": "provides nothing now, else {what}",
+  "overland.chapter_end": "{when}: {what}",
+  "overland.gain": "{what} (+{n})",
   "overland.site": "{name} {what}",
   "overland.infested": "infested",
   "overland.incursion": "incursion coming, size {n}",

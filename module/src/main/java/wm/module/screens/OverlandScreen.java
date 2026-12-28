@@ -15,6 +15,7 @@ import com.worldwalkergames.engine.Entity;
 import com.worldwalkergames.legacy.context.LegacyViewDependencies;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignResources;
 import com.worldwalkergames.legacy.game.campaign.model.CampaignTime;
+import com.worldwalkergames.legacy.game.campaign.model.GameSettings;
 import com.worldwalkergames.legacy.game.campaign.model.Hero;
 import com.worldwalkergames.legacy.game.campaign.model.Objective;
 import com.worldwalkergames.legacy.game.campaign.model.ResourceType;
@@ -686,6 +687,14 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 }
             });
         }
+        if (chapterEnd(d) != null) {
+            b.addLabel(ControlId.structural("chapter_end"), new Supplier<String>() {
+                @Override
+                public String get() {
+                    return chapterEnd(d);
+                }
+            });
+        }
         Actor company = part("companyNameLabel");
         Actor bar = company == null ? null : company.getParent();
         while (bar != null && !(bar instanceof com.worldwalkergames.legacy.game.common.ui.OptionButton)) {
@@ -728,10 +737,31 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
                 .entrySet()) {
             int n = e.getValue().amount;
             if (n != 0) {
-                out.add(n + " " + Actors.clean(d.gameStrings.dynamic(n == 1 ? e.getKey().singularKey
-                        : e.getKey().pluralKey)));
+                out.add(Lands.amount(d, e.getKey(), n));
             }
         }
         return out.isEmpty() ? null : Actors.join(out);
+    }
+
+    // The other half of the game's resource card, "At Chapter's End: 3 Ingots (+2)": what will be owned if the
+    // stations are held, without what there will be none of.
+    private static String chapterEnd(LegacyViewDependencies d) {
+        if (!d.entities.hasAny(CampaignResources.class)
+                || GameSettings.getScenarioGameType(d.entities) == GameType.DUNGEON) {
+            return null;
+        }
+        CampaignResources resources = CampaignResources.in(d.entities);
+        int[] more = resources.getPotentialResources();
+        List<String> out = new ArrayList<String>();
+        for (ResourceType type : ResourceType.values()) {
+            int gain = more[type.ordinal()];
+            int n = resources.value(type) + gain;
+            if (type.consumable && type != ResourceType.legacyPoints && n != 0) {
+                out.add(gain == 0 ? Lands.amount(d, type, n)
+                        : Loc.get("ui", "overland.gain", "what", Lands.amount(d, type, n), "n", gain));
+            }
+        }
+        return out.isEmpty() ? null : Loc.get("ui", "overland.chapter_end", "when",
+                Actors.clean(d.gameStrings.ui("intervalLabors.resourcesHeaderAtChapterEnd")), "what", Actors.join(out));
     }
 }
