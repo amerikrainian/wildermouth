@@ -508,7 +508,7 @@ public final class OverlandScreen extends AccessScreen implements PointsScreen {
             Array<OverlandTile> all = OverlandTile.allInPlay(d.entities);
             List<EID> out = new ArrayList<EID>();
             for (int i = 0; i < all.size; i++) {
-                if (Lands.of(Lands.Interest.valueOf(category), all.get(i), goals)) {
+                if (Lands.of(d, Lands.Interest.valueOf(category), all.get(i), goals)) {
                     out.add(all.get(i).id());
                 }
             }

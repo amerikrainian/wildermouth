@@ -261,10 +261,10 @@ public final class Lands {
 
     /** What makes a land worth a visit; one may be listed under several. */
     public enum Interest {
-        goals, threats, incursions, sites, unscouted, heroes
+        goals, events, threats, incursions, sites, work, unscouted, heroes
     }
 
-    public static boolean of(Interest why, OverlandTile tile, Map<EID, String> goals) {
+    public static boolean of(LegacyViewDependencies d, Interest why, OverlandTile tile, Map<EID, String> goals) {
         if (why == Interest.goals) {
             return goals.containsKey(tile.id());
         }
@@ -272,6 +272,20 @@ public final class Lands {
             return false;
         }
         switch (why) {
+            case events:
+                for (Entity action : actions(d, tile)) {
+                    if (action.contains(Event.class)) {
+                        return true;
+                    }
+                }
+                return false;
+            case work:
+                for (Entity action : actions(d, tile)) {
+                    if (action.contains(Job.class) && begun(Job.of(action))) {
+                        return true;
+                    }
+                }
+                return false;
             case threats:
                 return tile.countContents(Threat.class) > 0;
             case sites:
@@ -394,7 +408,7 @@ public final class Lands {
         List<String> work = new ArrayList<String>();
         actions(d, Status.any(e), work);
         put(out, Parts.WORK, work);
-        put(out, Parts.PROGRESS, progress(d, e, tile));
+        put(out, Parts.PROGRESS, tile == null ? new ArrayList<String>() : progress(d, tile));
         return out;
     }
 
@@ -647,33 +661,48 @@ public final class Lands {
         }
     }
 
-    // How full the banner of each job here is: "40 percent done, 5 days left". Not those that only wait to be taken.
-    private static List<String> progress(LegacyViewDependencies d, Entity e, OverlandTile tile) {
+    // Those of the land itself, and of its sites where they are known.
+    private static List<Entity> actions(LegacyViewDependencies d, OverlandTile tile) {
         List<Status> on = new ArrayList<Status>();
-        on.add(Status.any(e));
-        Array<Site> sites = tile != null && tile.biome.passable && scouted(tile) ? tile.filterContents(Site.class)
-                : new Array<Site>();
+        on.add(Status.any(tile));
+        Array<Site> sites = tile.biome.passable && scouted(tile) ? tile.filterContents(Site.class) : new Array<Site>();
         for (int i = 0; i < sites.size; i++) {
             on.add(Status.any(sites.get(i).entity()));
         }
-        List<String> out = new ArrayList<String>();
-        List<String> names = new ArrayList<String>();
+        List<Entity> out = new ArrayList<Entity>();
         for (Status status : on) {
             for (int i = 0; status != null && i < status.activeActions.size; i++) {
-                Job job = Job.any(d.entities, status.activeActions.get(i));
-                if (job == null || job.effect == null || job.effect.labor() == null
-                        || job.jobState != Job.JobState.valid && job.laborProgress <= 0) {
-                    continue;
+                Entity action = d.entities.entity(status.activeActions.get(i));
+                if (action != null) {
+                    out.add(action);
                 }
-                float done = job.overallProgress(new com.worldwalkergames.legacy.game.action.IReadOnlyRoleMap.LookupHost(
-                        d.entities, job.choices));
-                String how = job.laborProgress <= 0 ? Loc.get("ui", "overland.not_begun")
-                        : Loc.get("ui", "overland.done", "n", (int) (100 * done));
-                int days = daysLeft(d, job);
-                out.add(days <= 0 ? how : Actors.join(Arrays.asList(how,
-                        Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days))));
-                names.add(Units.name(d, job.entity()));
             }
+        }
+        return out;
+    }
+
+    // Not one that only waits for someone to take it.
+    private static boolean begun(Job job) {
+        return job.jobState == Job.JobState.valid || job.laborProgress > 0;
+    }
+
+    // How full the banner of each job here is: "40 percent done, 5 days left".
+    private static List<String> progress(LegacyViewDependencies d, OverlandTile tile) {
+        List<String> out = new ArrayList<String>();
+        List<String> names = new ArrayList<String>();
+        for (Entity action : actions(d, tile)) {
+            Job job = Job.any(action);
+            if (job == null || job.effect == null || job.effect.labor() == null || !begun(job)) {
+                continue;
+            }
+            float done = job.overallProgress(new com.worldwalkergames.legacy.game.action.IReadOnlyRoleMap.LookupHost(
+                    d.entities, job.choices));
+            String how = job.laborProgress <= 0 ? Loc.get("ui", "overland.not_begun")
+                    : Loc.get("ui", "overland.done", "n", (int) (100 * done));
+            int days = daysLeft(d, job);
+            out.add(days <= 0 ? how : Actors.join(Arrays.asList(how,
+                    Loc.get("ui", days == 1 ? "overland.day_left" : "overland.days_left", "n", days))));
+            names.add(Units.name(d, action));
         }
         for (int i = 0; out.size() > 1 && i < out.size(); i++) {
             out.set(i, Loc.get("ui", "overland.site", "name", names.get(i), "what", out.get(i)));

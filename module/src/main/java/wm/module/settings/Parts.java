@@ -210,7 +210,7 @@ public final class Parts {
                 WORK, PROGRESS, ARRIVAL, WAY, TERRAIN, EXITS);
         a.readout(Announcements.MAP, UNSCOUTED, unscouted);
         a.buffer(UNSCOUTED, join(unscouted, mapTip, around));
-        List<String> border = Arrays.asList(CROSSING, LABEL, WORK, PROGRESS, WAY, EXITS);
+        List<String> border = Arrays.asList(CROSSING, LABEL, WORK, WAY, EXITS);
         a.readout(Announcements.MAP, BORDER, border);
         a.buffer(BORDER, join(border, mapTip, Arrays.asList(NEIGHBOURS)));
         List<String> mapHero = join(Arrays.asList(LABEL, OCCUPATION), VITAL, Arrays.asList(TASK, DESTINATION, DAYS_LEFT, PLACE, PLAYER));
