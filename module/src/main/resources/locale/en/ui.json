@@ -433,6 +433,7 @@
   "overland.capstone": "chapter's final fight",
   "overland.keystone": "plot fight",
   "overland.strength": "{who}, strength {n}",
+  "overland.ambush": "ambush risk",
   "overland.site": "{name} {what}",
   "overland.infested": "infested",
   "overland.incursion": "incursion coming, size {n}",

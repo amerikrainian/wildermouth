@@ -396,6 +396,7 @@ public final class Lands {
             }
             if (Status.of(tile).hasAnyAspect("infestedTile")) {
                 foes.add(Loc.get("ui", "overland.infested"));
+                foes.add(ambush(tile) ? Loc.get("ui", "overland.ambush") : null);
             }
             put(out, Parts.THREATS, foes);
             List<String> armies = new ArrayList<String>();
@@ -546,6 +547,16 @@ public final class Lands {
                         Actors.join(names)));
             }
         }
+    }
+
+    // One or two heroes on an infested land: the game draws an eye over them.
+    private static boolean ambush(OverlandTile tile) {
+        int here = 0;
+        Array<Hero> heroes = tile.filterContents(Hero.class);
+        for (int i = 0; i < heroes.size; i++) {
+            here += heroes.get(i).aliveAndActive() ? 1 : 0;
+        }
+        return here > 0 && here < 3;
     }
 
     private static String foe(LegacyViewDependencies d, Threat threat) {
